@@ -163,6 +163,11 @@ label.f{display:grid;gap:5px;font-weight:700;font-size:14px}
 .big-img{width:100%;max-height:320px;object-fit:contain;background:#fff;border-radius:14px}
 .addp{font-size:26px;color:var(--blue)}
 .allok{display:grid;justify-items:center;gap:8px;padding:34px 16px;border:1.5px dashed var(--line);border-radius:18px;color:var(--green);font-size:18px}
+.asbar{position:sticky;top:0;z-index:30;background:#f3b453;color:#1d1300;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px max(12px,4vw);padding-top:calc(6px + env(safe-area-inset-top,0px));font-size:14px}
+.asbar .btn{background:#1d1300;color:#fff;border-color:#1d1300}
+.asbar~.top{top:calc(48px + env(safe-area-inset-top,0px))}
+.asgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.asgrid .btn{height:auto;padding:10px;display:grid;justify-items:start;gap:0;white-space:normal;text-align:start}.asgrid small{color:var(--soft);font-weight:600}
 .allok svg{width:56px;height:56px}
 .cover{aspect-ratio:1;display:grid;place-items:center;padding:16px;color:#fff;text-align:center;font-weight:800;font-size:18px;line-height:1.25;border:0;width:100%;font-family:inherit}
 .cover.pk{background:linear-gradient(150deg,#0b63c5,#063a77)}

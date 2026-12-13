@@ -129,7 +129,7 @@ function render() {
 }
 function topBar(work, links) {
   const n = cartCount(), cust = !PAGES[ME.role];
-  return `<header class="top ${work ? "room" : ""}"><div class="wrap">
+  return `${REAL ? `<div class="asbar"><span>👁 <b>${esc(ME.name)}</b> · ${roleName(ME.role)}</span><button class="btn sm" type="button" data-a="asback">${I.back}${esc(REAL.name)}</button></div>` : ""}<header class="top ${work ? "room" : ""}"><div class="wrap">
     <a class="logo" href="${cust ? "#shop" : HOME(ME.role)}" aria-label="Vertex Dental Supply"><img src="img/logo.jpg" alt="Vertex Dental Supply"></a>
     <nav class="tabs" aria-label="${tr("Menu")}">${links}</nav><div style="flex:1"></div>
     ${cust ? `<button class="icon" type="button" data-a="cart" aria-label="${tr("Cart")}">${I.cart}<b ${n ? "" : "hidden"}>${n}</b></button>` : ""}
@@ -491,7 +491,7 @@ function expDlg(id) {
 }
 function dTeam() {
   const row = u => `<button class="li" type="button" data-a="uedit" data-v="${u.id}"><span class="tb user">${esc(initials(u.name))}</span><div class="tx"><b>${esc(u.name)} ${u.on ? "" : `<span class="pill p-off">${tr("Off")}</span>`}</b><span class="note" dir="ltr" style="unicode-bidi:plaintext">${esc(u.email)}</span></div><span class="note">${u.role === "rep" ? (u.target ? num(u.target) : "") : u.role === "student" ? tr("Stage {0}", u.stage) : roleName(u.role)}</span></button>`;
-  const cust = D.users.filter(u => u.role === "doctor" || u.role === "student");
+  const cust = D.users.filter(u => (u.role === "doctor" || u.role === "student") && !u.demo);
   return `<div class="row" style="margin-bottom:12px"><button class="btn pri" type="button" data-a="unew" data-v="rep">${I.plus}${tr("Rep")}</button><button class="btn" type="button" data-a="unew" data-v="admin">${I.plus}${tr("Admin")}</button></div>
   <h2 class="h2">${tr("Reps")}</h2><div class="list" style="margin-bottom:18px">${reps().map(row).join("") || `<p class="muted" style="padding:14px">${tr("Nothing yet")}</p>`}</div>
   <h2 class="h2">${tr("Owner & admins")}</h2><div class="list" style="margin-bottom:18px">${D.users.filter(u => u.role === "owner" || u.role === "admin").map(row).join("")}</div>
@@ -567,13 +567,15 @@ function menuDlg() {
   const li = (a, ic, label, v = "", cls = "") => `<button class="li ${cls}" type="button" data-a="${a}" data-v="${v}">${I[ic]}<div class="tx"><b>${label}</b></div></button>`;
   openDlg(`<div class="dlg menu">${dhead(esc(ME.name))}<div class="in"><p class="muted">${roleName(ME.role)}${ME.role === "student" ? " · " + tr("Stage {0}", ME.stage) : ""} · <span dir="ltr">${esc(ME.email)}</span></p>
     ${langBtns()}
+    ${owner ? `<h3 class="h2" style="margin-top:6px">👁 ${tr("See as")}</h3><div class="asgrid">${D.users.filter(u => u.role !== "owner" && !u.demo && (u.role === "admin" || u.role === "rep")).map(u => `<button class="btn" type="button" data-a="viewas" data-v="${u.id}"><b>${esc(u.name)}</b><small>${roleName(u.role)}</small></button>`).join("")}
+      <button class="btn" type="button" data-a="viewdemo" data-v="doctor"><b>${tr("Doctor")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="student"><b>${tr("Student")}</b><small>${tr("Example")}</small></button></div>` : ""}
     <div class="list">
       ${staff ? `<a class="li" href="#shop" data-a="close">${I.shop}<div class="tx"><b>${tr("Customer view")}</b></div></a>` : ""}
       ${ME.role === "student" ? `<div class="li">${I.stage}<div class="tx"><b>${tr("Stage")}</b></div><select data-i="mystage" style="width:90px">${STAGES.map(s => `<option value="${s}" ${ME.stage === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>` : ""}
       ${owner ? li("csv", "file", tr("Excel: sales"), "tx") + li("csv", "file", tr("Excel: stock"), "stock") + li("csv", "file", tr("Excel: spends"), "exp") + li("json", "pdf", tr("Backup")) + `<label class="li" style="cursor:pointer;position:relative">${I.file}<div class="tx"><b>${tr("Restore backup")}</b></div><input type="file" accept=".json,application/json" data-i="restore" class="vh"></label>` : ""}
       ${li("mypw", "key", tr("Change password"))}
       ${owner ? li("fresh", "trash", tr("Delete all data"), "", "red") : ""}
-      ${li("out", "out", tr("Sign out"), "", "red")}
+      ${REAL ? li("asback", "back", tr("Back to my account")) : li("out", "out", tr("Sign out"), "", "red")}
     </div></div></div>`);
 }
 function pwDlg() {
@@ -691,7 +693,14 @@ const A = {
   who(v) { U.who = v; render(); },
   ustage(v) { U.stage = +v; render(); },
   menu: menuDlg,
-  out() { signOut(); U.who = "doctor"; U.tab = "in"; U.err = ""; CART = []; D2.sell = newDraft(); D2.buy = newDraft(); closeDlg(); location.hash = ""; render(); },
+  viewas(v) { const u = user(v); if (!u || !isOwner()) return; REAL = ME; ME = u; try { localStorage.setItem(KEY + "-as", u.id); } catch {} U.sn = 40; loadCart(); closeDlg(); location.hash = PAGES[u.role] ? HOME(u.role) : "#shop"; render(); toast("👁 " + u.name); },
+  viewdemo(v) {
+    const id = "u-demo-" + v; let u = user(id);
+    if (!u) { u = {id, name:v === "doctor" ? "Example Doctor" : "Example Student", email:id + "@example", phone:"", role:v, stage:v === "student" ? 1 : 0, target:0, salt:"", hash:"", on:true, demo:true, at:Date.now()}; D.users.push(u); save(); }
+    A.viewas(id);
+  },
+  asback() { if (!REAL) return; ME = REAL; REAL = null; try { localStorage.removeItem(KEY + "-as"); } catch {} loadCart(); closeDlg(); location.hash = HOME("owner"); render(); },
+  out() { if (REAL) return A.asback(); signOut(); U.who = "doctor"; U.tab = "in"; U.err = ""; CART = []; D2.sell = newDraft(); D2.buy = newDraft(); closeDlg(); location.hash = ""; render(); },
   mypw: pwDlg,
   async pwsave() { const f = $("#pwF"); if (await sha(ME.salt + ":" + f.elements.old.value) !== ME.hash) return toast(tr("Old password is wrong.")); if (f.elements.pw.value.length < 6) return toast(tr("Password needs at least 6 characters.")); await setPassword(ME, f.elements.pw.value); closeDlg(); toast("✓"); },
   cat(v) { U.cat = v; render(); },

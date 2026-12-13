@@ -163,8 +163,14 @@ function save() {
 }
 
 /* ---------- Accounts ---------- */
-let ME = null;
-function restoreSession() { try { const id = localStorage.getItem(KEY + "-me"); const u = id && user(id); if (u && u.on) ME = u; } catch {} }
+let ME = null, REAL = null;   // REAL = the owner while they look at another account
+function restoreSession() {
+  try {
+    const id = localStorage.getItem(KEY + "-me"); const u = id && user(id); if (u && u.on) ME = u;
+    const as = localStorage.getItem(KEY + "-as"), v = as && user(as);
+    if (ME && ME.role === "owner" && v) { REAL = ME; ME = v; }
+  } catch {}
+}
 async function signIn(email, pw) {
   const u = D.users.find(x => x.email.toLowerCase() === email.trim().toLowerCase());
   if (!u || !u.hash || !u.on) return tr("Wrong email or password.");
@@ -184,5 +190,5 @@ async function createUser({name, email, phone, pw, role, stage, target}) {
   return [u, ""];
 }
 async function setPassword(u, pw) { u.salt = salt(); u.hash = await sha(u.salt + ":" + pw); save(); }
-function signOut() { ME = null; try { localStorage.removeItem(KEY + "-me"); } catch {} }
+function signOut() { ME = null; REAL = null; try { localStorage.removeItem(KEY + "-me"); localStorage.removeItem(KEY + "-as"); } catch {} }
 const roleName = r => tr({owner:"Owner", admin:"Admin", rep:"Representative", doctor:"Doctor", student:"Student"}[r] || r);
