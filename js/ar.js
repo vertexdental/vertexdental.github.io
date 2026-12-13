@@ -1,6 +1,8 @@
 "use strict";
 /* Arabic text. English is the key. Item names and prices stay in English. */
 const AR = {
+"See money (sales, profit, spends)":"يرى المال (المبيعات، الربح، المصاريف)",
+"Money":"المال",
 "Forgot password?":"نسيت كلمة المرور؟",
 "Check your email":"تحقق من بريدك",
 "We sent a link to {0}. Open it, then come back and tap the button.":"أرسلنا رابطاً إلى {0}. افتحه ثم ارجع واضغط الزر.",

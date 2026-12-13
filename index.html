@@ -67,7 +67,9 @@ a{color:var(--blue)}
 .atabs button{height:40px;border:0;border-radius:9px;background:none;color:#c8d6ea;font-weight:700;cursor:pointer}
 .atabs button[aria-pressed=true]{background:#fff;color:#0e1a2b}
 .auth label.f{color:#e6eef9}
-.auth input,.auth select{background:#ffffffeb;color:#0e1a2b;border-color:transparent}
+.auth input.auth-in,.auth input[type],.auth select{background:#06111fb3;color:#fff;-webkit-text-fill-color:#fff;border:1px solid #ffffff38;caret-color:#fff}
+.auth input::placeholder{color:#9fb0c6;-webkit-text-fill-color:#9fb0c6}
+.auth input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #0b1b33 inset;-webkit-text-fill-color:#fff}
 .auth .lbl{color:#c8d6ea;margin-bottom:6px;font-weight:700;font-size:14px}
 .who2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .who2 button{border:1.5px solid #ffffff40;background:#ffffff10;color:#fff;border-radius:14px;padding:12px 10px;cursor:pointer;font-weight:700;text-align:center;display:grid;gap:4px;justify-items:center}
@@ -299,6 +301,7 @@ dialog::backdrop{background:var(--shade)}
 @media (prefers-reduced-motion:reduce){.toast,.fade,.bar i,.hb .t i,.ring .fg{animation:none;transition:none}}
 .splash{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}.splash img{width:120px;border-radius:24px}.spin{width:28px;height:28px;border:3px solid var(--line,#ddd);border-top-color:var(--pri,#0b6);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .linkbtn{background:none;border:0;color:#9cc4ff;font-weight:700;font-size:14px;padding:6px;cursor:pointer;text-decoration:underline;font-family:inherit}
+.vxb{display:inline-block;margin-inline-start:6px;padding:1px 7px;border-radius:999px;background:var(--blue2);color:var(--blue);font-size:11px;font-weight:800;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -308,9 +311,9 @@ dialog::backdrop{background:var(--shade)}
 <script src="js/fb/app.js"></script>
 <script src="js/fb/auth.js"></script>
 <script src="js/fb/firestore.js"></script>
-<script src="js/ar.js?v=7"></script>
-<script src="js/ku.js?v=7"></script>
-<script src="js/core.js?v=7"></script>
-<script src="js/views.js?v=7"></script>
+<script src="js/ar.js?v=8"></script>
+<script src="js/ku.js?v=8"></script>
+<script src="js/core.js?v=8"></script>
+<script src="js/views.js?v=8"></script>
 </body>
 </html>

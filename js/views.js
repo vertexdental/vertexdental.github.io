@@ -77,11 +77,11 @@ const okCount = () => waitPosts().length + waitCmts().length + (isOwner() ? wait
 /* ---------- Routing ---------- */
 const NAV = {
   owner:[["o/sales","Sales","sell",["o/sell"]],["o/stock","Stock","stock",["o/buy"]],["o/ok","Approve","ok"],["o/data","Data","data"],["shop","Shop","shop"]],
-  admin:[["a/rc","Receipts","sell",["a/new"]],["a/ok","Approve","ok"],["a/cat","Catalogue","book"],["shop","Shop","shop"]],
+  admin:[["a/rc","Receipts","sell",["a/new"]],["a/ok","Approve","ok"],["a/money","Money","data"],["a/cat","Catalogue","book"],["shop","Shop","shop"]],
   rep:[["r/home","My month","target"],["r/new","New receipt","plus"],["r/cat","Catalogue","book"],["shop","Shop","shop"]]
 };
-const ALL_PAGES = {owner:["o/sales","o/sell","o/stock","o/buy","o/ok","o/data"], admin:["a/rc","a/new","a/ok","a/cat"], rep:["r/home","r/new","r/cat"]};
-const NEEDS = {"a/new":"rc", "r/new":"rc", "a/ok":"posts", "r/cat":"cat", "a/cat":"cat"};   // page -> permission it needs
+const ALL_PAGES = {owner:["o/sales","o/sell","o/stock","o/buy","o/ok","o/data"], admin:["a/rc","a/new","a/ok","a/money","a/cat"], rep:["r/home","r/new","r/cat"]};
+const NEEDS = {"a/new":"rc", "r/new":"rc", "a/ok":"posts", "r/cat":"cat", "a/cat":"cat", "a/money":"money"};   // page -> permission it needs
 const allowed = k => !NEEDS[k] || can(NEEDS[k]);
 const PAGES = new Proxy(ALL_PAGES, {get:(o, r) => o[r] && o[r].filter(allowed)});
 const navOf = r => NAV[r].filter(([k]) => allowed(k));
@@ -103,7 +103,7 @@ function route() {
   const ok = custTabs().map(t => t[0]);
   return {k:"store", p:ok.includes(h) ? h : "shop"};
 }
-const VIEWS = {"a/cat":() => vCatalogue(), "o/sales":vSales, "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":vStock, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "o/data":vData, "a/rc":vMine, "r/home":vRepHome, "r/cat":vCatalogue};
+const VIEWS = {"a/money":() => head(tr("Money")) + dOver(), "a/cat":() => vCatalogue(), "o/sales":vSales, "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":vStock, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "o/data":vData, "a/rc":vMine, "r/home":vRepHome, "r/cat":vCatalogue};
 
 let lastR = "";
 function render() {
@@ -238,11 +238,12 @@ function vCommunity() {
     ${feed.length ? feed.map(postCard).join("") : empty(tr("No posts yet"))}</div>`;
 }
 const visCmts = p => (p.comments || []).filter(c => c.status === "approved" || !c.status || (c.status === "pending" && c.by === ME.id));
+const vxb = x => x.vx || ["owner", "admin", "rep"].includes((user(x.by) || {}).role) ? `<span class="vxb" title="Vertex Dental">✓ Vertex</span>` : "";
 function postCard(p) {
   const liked = p.likes.includes(ME.id), open = U.openCmt === p.id, cs = visCmts(p);
-  return `<article class="post"><div><b dir="auto">${esc(p.author)}</b> <span class="muted">· ${fmtTime(p.at)}</span></div><p class="txt" dir="auto">${esc(p.text)}</p>
+  return `<article class="post"><div><b dir="auto">${esc(p.author)}</b>${vxb(p)} <span class="muted">· ${fmtTime(p.at)}</span></div><p class="txt" dir="auto">${esc(p.text)}</p>
     <div class="row"><button class="btn sm" type="button" data-a="like" data-v="${p.id}" aria-pressed="${liked}">${liked ? "♥" : "♡"} ${p.likes.length}</button><button class="btn sm" type="button" data-a="cmt" data-v="${p.id}">${I.community} ${cs.length}</button><button class="btn sm no" type="button" data-a="report" data-v="${p.id}">${tr("Report")}</button></div>
-    ${open ? `<div class="stack" style="gap:8px">${cs.map(c => `<div class="cmt"><b dir="auto">${esc(c.author)}</b> ${c.status === "pending" ? pill("pending") : ""}<br><span dir="auto">${esc(c.text)}</span></div>`).join("")}
+    ${open ? `<div class="stack" style="gap:8px">${cs.map(c => `<div class="cmt"><b dir="auto">${esc(c.author)}</b>${vxb(c)} ${c.status === "pending" ? pill("pending") : ""}<br><span dir="auto">${esc(c.text)}</span></div>`).join("")}
       <form class="pick" data-cform="${p.id}" style="margin:0"><input type="text" name="c" maxlength="400" placeholder="${tr("Comment…")}" required dir="auto" aria-label="${tr("Comment…")}"><button class="btn pri sm" type="submit">${tr("Send")}</button></form></div>` : ""}</article>`;
 }
 function orderCard(t, staff) {
@@ -459,7 +460,7 @@ function vApprove() {
   ${sec(tr("Comments"), cm.length, cm.map(([p, c]) => `<article class="post"><div class="note" dir="auto">↳ ${esc(p.text.slice(0, 70))}${p.text.length > 70 ? "…" : ""}</div><div><b dir="auto">${esc(c.author)}</b></div><p class="txt" dir="auto">${esc(c.text)}</p>
       <div class="row"><button class="btn go sm" type="button" data-a="cset" data-v="${p.id}|${c.id}|approved">${tr("OK")}</button><button class="btn no sm" type="button" data-a="cset" data-v="${p.id}|${c.id}|hidden">${tr("Hide")}</button></div></article>`).join(""))}
   ${live.length ? `<section class="sec"><h2 class="h2">${tr("Live posts")}</h2><div class="stack">${live.map(p => `<article class="post"><div>${roomP(p)} <b dir="auto">${esc(p.author)}</b> <button class="btn no sm" type="button" data-a="pset" data-v="${p.id}|hidden" style="float:inline-end">${tr("Hide")}</button></div><p class="txt" dir="auto">${esc(p.text)}</p>
-      ${(p.comments || []).filter(c => c.status === "approved" || !c.status).map(c => `<div class="cmt row" style="justify-content:space-between;flex-wrap:nowrap"><span><b dir="auto">${esc(c.author)}</b>: <span dir="auto">${esc(c.text)}</span></span><button class="btn no sm" type="button" data-a="cset" data-v="${p.id}|${c.id}|hidden">${tr("Hide")}</button></div>`).join("")}</article>`).join("")}</div></section>` : ""}`;
+      ${(p.comments || []).filter(c => c.status === "approved" || !c.status).map(c => `<div class="cmt row" style="justify-content:space-between;flex-wrap:nowrap"><span><b dir="auto">${esc(c.author)}</b>${vxb(c)}: <span dir="auto">${esc(c.text)}</span></span><button class="btn no sm" type="button" data-a="cset" data-v="${p.id}|${c.id}|hidden">${tr("Hide")}</button></div>`).join("")}</article>`).join("")}</div></section>` : ""}`;
 }
 
 /* Owner: Data */
@@ -522,7 +523,7 @@ function dTeam() {
   <h2 class="h2">${tr("Team")} · ${team.length}</h2><div class="list" style="margin-bottom:18px">${team.map(row).join("")}</div>
   <h2 class="h2">${tr("Customers")} · ${cust.length}</h2>${cust.length ? `<div class="list">${cust.slice(0, 200).map(row).join("")}</div>` : `<p class="muted">${tr("Nothing yet")}</p>`}`;
 }
-const PERMS = [["rc", "Make receipts"], ["posts", "Approve posts"], ["cat", "Catalogue"]];
+const PERMS = [["rc", "Make receipts"], ["posts", "Approve posts"], ["cat", "Catalogue"], ["money", "See money (sales, profit, spends)", "admin"]];
 let UD = null;   // the person being edited
 function userDlg(id) {
   if (id) { const u = user(id); if (!u) return; UD = {...u, perms:permsOf(u)}; }
@@ -532,7 +533,7 @@ function userDlg(id) {
     <p class="muted"><span dir="ltr">${esc(u.email)}</span>${u.phone ? ` · <span dir="ltr">${esc(u.phone)}</span>` : ""}</p>
     ${me ? "" : `<div><div class="lbl">${tr("Type")}</div><div class="chips" role="group" style="flex-wrap:wrap">${types.map(([k, l]) => `<button class="chip" type="button" data-a="utype" data-v="${k}" aria-pressed="${u.role === k}">${l}</button>`).join("")}</div></div>`}
     ${u.role === "student" ? `<label class="f">${tr("Stage")}<select name="stage">${STAGES.map(x => `<option value="${x}" ${u.stage === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>` : ""}
-    ${u.role === "admin" || u.role === "rep" ? `<div><div class="lbl">${tr("What can they do?")}</div>${PERMS.map(([k, l]) => `<label class="ck"><input type="checkbox" data-i="uperm" data-k="${k}" ${u.perms.includes(k) ? "checked" : ""}> ${tr(l)}</label>`).join("")}
+    ${u.role === "admin" || u.role === "rep" ? `<div><div class="lbl">${tr("What can they do?")}</div>${PERMS.filter(x => !x[2] || x[2] === u.role).map(([k, l]) => `<label class="ck"><input type="checkbox" data-i="uperm" data-k="${k}" ${u.perms.includes(k) ? "checked" : ""}> ${tr(l)}</label>`).join("")}
       <p class="note">${tr("Their receipts always wait for your OK.")}</p></div>` : ""}
     <label class="f">${tr("Name")}<input type="text" name="name" value="${esc(u.name)}"></label>
     <label class="f">${tr("Phone")}<input type="tel" name="phone" value="${esc(u.phone || "")}" dir="ltr"></label>
@@ -854,7 +855,7 @@ const A = {
     save(); closeDlg(); toast("✓"); render();
   },
   expdel(v, b) { if (!arm(b)) return; D.expenses = D.expenses.filter(x => x.id !== v); save(); closeDlg(); render(); },
-  uedit(v) { userDlg(v); },
+  uedit(v) { if (isOwner()) userDlg(v); },
   utype(v) { const f = $("#userF"); if (f) { UD.name = f.elements.name.value; UD.phone = f.elements.phone.value; } UD.role = v; UD.perms = DEF_PERMS[v] ? [...DEF_PERMS[v]] : []; if (v === "student" && !UD.stage) UD.stage = 1; userDlg(); },
   usave() {
     const f = $("#userF"), g = n => f.elements[n], u = user(UD.id); if (!u) return;
@@ -953,10 +954,10 @@ document.addEventListener("submit", async e => {
   if (f.id === "postF") {
     const text = f.elements.text.value.trim(); if (!text) return;
     const staff = !!PAGES[ME.role], room = staff ? U.view : ME.role;
-    D.posts.unshift({id:uid("p"), room, by:ME.id, author:ME.name, text, at:Date.now(), status:staff ? "approved" : "pending", likes:[], comments:[], reports:0});
+    D.posts.unshift({id:uid("p"), room, by:ME.id, author:ME.name, text, at:Date.now(), status:staff ? "approved" : "pending", likes:[], comments:[], reports:0, vx:staff});
     save(); toast(staff ? "✓" : tr("Sent. Shown after approval.")); render(); return;
   }
-  if (f.dataset.cform) { const p = D.posts.find(x => x.id === f.dataset.cform), text = f.elements.c.value.trim(); if (p && text) { const staff = !!PAGES[ME.role]; p.comments.push({id:uid("m"), by:ME.id, author:ME.name, text, at:Date.now(), status:staff ? "approved" : "pending"}); save(); if (!staff) toast(tr("Sent. Shown after approval.")); render(); } }
+  if (f.dataset.cform) { const p = D.posts.find(x => x.id === f.dataset.cform), text = f.elements.c.value.trim(); if (p && text) { const staff = !!PAGES[ME.role]; p.comments.push({id:uid("m"), by:ME.id, author:ME.name, text, at:Date.now(), status:staff ? "approved" : "pending", vx:staff}); save(); if (!staff) toast(tr("Sent. Shown after approval.")); render(); } }
 });
 $("#dlg").addEventListener("click", e => { if (e.target === e.currentTarget) closeDlg(); });
 let AFTER = null;

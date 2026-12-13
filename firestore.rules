@@ -6,16 +6,13 @@ service cloud.firestore {
     function signed() { return request.auth != null; }
     function prof() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
     function role() {
-      return signed() && (request.auth.token.email_verified == true || request.auth.token.email == 'owner@vertexdental.iq')
+      return signed() && request.auth.token.email_verified == true
         && exists(/databases/$(db)/documents/users/$(request.auth.uid)) && prof().on == true ? prof().role : 'none';
     }
     function owner() { return role() == 'owner'; }
     function team() { return role() in ['owner', 'admin', 'rep']; }
     function member() { return role() != 'none'; }
     function can(p) { return owner() || (team() && p in prof().perms); }
-    function staffRole(email) {
-      return email == 'owner@vertexdental.iq' ? 'owner' : 'none';
-    }
     function nd() { return request.resource.data; }
     function od() { return resource.data; }
 
@@ -24,9 +21,9 @@ service cloud.firestore {
     match /packages/{id} { allow read: if true; allow write: if owner(); }
     match /courses/{id}  { allow read: if true; allow write: if owner(); }
 
-    // Costs, profit and spends: owner only
-    match /sec/{id}      { allow read, write: if owner(); }
-    match /expenses/{id} { allow read, write: if owner(); }
+    // Costs, profit and spends: the owner, and admins the owner allows to see money
+    match /sec/{id}      { allow read: if can('money'); allow write: if owner(); }
+    match /expenses/{id} { allow read: if can('money'); allow write: if owner(); }
 
     // Saved clinics: the team
     match /clients/{id}  { allow read, write: if team(); }
@@ -55,8 +52,7 @@ service cloud.firestore {
       allow read: if team() || (signed() && request.auth.uid == uid);
       allow create: if owner()
         || (signed() && request.auth.uid == uid && nd().on == true && nd().email == request.auth.token.email
-            && (nd().role == staffRole(request.auth.token.email)
-                || (staffRole(request.auth.token.email) == 'none' && nd().role in ['doctor', 'student'])));
+            && nd().role in ['doctor', 'student']);
       allow update: if owner()
         || (signed() && request.auth.uid == uid && nd().role == od().role && nd().on == od().on && nd().email == od().email && nd().perms == od().perms);
       allow delete: if owner();
