@@ -68,6 +68,8 @@ const AR = {
 "No ideas yet":"لا توجد أفكار بعد",
 "Idea":"فكرة",
 "Next":"التالي",
+"Week report":"تقرير الأسبوع",
+"Or tap an old task":"أو اختر مهمة سابقة",
 "The Wolf":"الذئب",
 "Only you can see this.":"أنت فقط من يرى هذا.",
 "New task…":"مهمة جديدة…",

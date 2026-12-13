@@ -68,6 +68,8 @@ const KU = {
 "No ideas yet":"هێشتا بیرۆکە نییە",
 "Idea":"بیرۆکە",
 "Next":"دواتر",
+"Week report":"ڕاپۆرتی هەفتە",
+"Or tap an old task":"یان کارێکی کۆن هەڵبژێرە",
 "The Wolf":"گورگ",
 "Only you can see this.":"تەنها تۆ ئەمە دەبینیت.",
 "New task…":"کاری نوێ…",

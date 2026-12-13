@@ -587,19 +587,21 @@ function wWeek() {
     return `<button class="wday${k === sel ? " on" : ""}${k === today ? " now" : ""}" type="button" data-a="wday" data-v="${k}"><small>${d.toLocaleDateString(loc(), {weekday:"short"})}</small><b>${d.getDate()}</b><span class="wmini">${k <= today && b ? `<i style="width:${pct(a, b)}%"></i>` : ""}</span></button>`; }).join("");
   const list = all.filter(x => wOn(x, sel)), fut = sel > today, sd = list.filter(x => (x.dn || []).includes(sel)).length, sn = list.length;
   const groups = G.map(g => {
-    const l = list.filter(x => x.cat === g.id), d = l.filter(x => (x.dn || []).includes(sel)).length, rest = all.filter(x => x.cat === g.id && !wOn(x, sel)).length, shut = (U.wshut || []).includes(g.id);
-    return `<section class="wg" style="--c:${g.color}"><button class="wgh" type="button" data-a="wshut" data-v="${g.id}" aria-expanded="${!shut}"><span>${esc(g.icon)}</span><b dir="auto">${esc(tr(g.name))}${g.fixed ? ` <small class="wfix">🔒 ${tr("every day")}</small>` : ""}</b><em dir="ltr">${l.length ? `${d}/${l.length}` : ""}</em><i>${shut ? "▸" : "▾"}</i></button>
-    ${l.length ? `<div class="wbar sm"><i style="width:${pct(d, l.length)}%;background:${g.color}"></i></div>` : ""}
-    ${shut ? "" : `${l.map(x => { const ok = (x.dn || []).includes(sel); return `<div class="wt wrow${ok ? " done" : ""}"><button class="wck" type="button" data-a="wck" data-v="${x.id}" aria-pressed="${ok}" ${fut ? "disabled" : ""} aria-label="${tr("Done")}">${ok ? "✓" : ""}</button><button class="wtx" type="button" data-a="wtedit" data-v="${x.id}" dir="auto">${esc(x.text)}</button><button class="x" type="button" data-a="wtoff" data-v="${x.id}" aria-label="${tr("Remove")}">×</button></div>`; }).join("")}
-    <div class="row wga"><button class="linkbtn" type="button" data-a="wtadd" data-v="${g.id}">+ ${tr("Add")}</button>${rest ? `<button class="linkbtn" type="button" data-a="wpick" data-v="${g.id}">↺ ${tr("Old tasks")} (${rest})</button>` : ""}</div>`}</section>`; }).join("");
-  const cats = G.map(g => { let a = 0, b = 0; for (const d of days) { const k = dayKey(d); if (k > today) continue; for (const x of all) if (x.cat === g.id && wOn(x, k)) { b++; if ((x.dn || []).includes(k)) a++; } } return [g, a, b]; }).filter(x => x[2]);
+    const l = list.filter(x => x.cat === g.id), d = l.filter(x => (x.dn || []).includes(sel)).length, shut = (U.wshut || []).includes(g.id);
+    return `<section class="wg${l.length ? "" : " e"}" style="--c:${g.color}"><div class="wgh"><button class="wgn" type="button" data-a="wshut" data-v="${g.id}" aria-expanded="${!shut}"><span>${esc(g.icon)}</span><b dir="auto">${esc(tr(g.name))}${g.fixed ? " <small>🔒</small>" : ""}</b>${l.length ? `<em dir="ltr">${d}/${l.length}</em>` : ""}</button><button class="wplus" type="button" data-a="wtadd" data-v="${g.id}" aria-label="${tr("Add")}">+</button></div>
+    ${shut ? "" : l.map(x => { const ok = (x.dn || []).includes(sel); return `<div class="wt wrow${ok ? " done" : ""}"><button class="wck" type="button" data-a="wck" data-v="${x.id}" aria-pressed="${ok}" ${fut ? "disabled" : ""} aria-label="${tr("Done")}">${ok ? "✓" : ""}</button><button class="wtx" type="button" data-a="wtedit" data-v="${x.id}" dir="auto">${esc(x.text)}</button></div>`; }).join("")}</section>`; }).join("");
   return `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><button class="btn" type="button" data-a="wwk" data-v="-7" aria-label="${tr("Last week")}">‹</button><b>${fmtDate(days[0])} – ${fmtDate(days[6])}</b><button class="btn" type="button" data-a="wwk" data-v="7" aria-label="${tr("Next week")}">›</button></div>
   <div class="wweek">${bar}</div>
-  <div class="wsc2"><div class="panel wsc"><small>${sel === today ? tr("Today") : dayName(sel, {weekday:"long"})}</small><b dir="ltr">${fut ? "–" : pct(sd, sn) + "%"}</b><span class="note" dir="ltr">${fut ? tr("Not started") : `${sd}/${sn}`}</span></div><div class="panel wsc"><small>${tr("This week")}</small><b dir="ltr">${pct(wd, wt)}%</b><span class="note" dir="ltr">${wd}/${wt}</span></div></div>
+  <div class="wsum"><span>${sel === today ? tr("Today") : dayName(sel, {weekday:"long"})} <b dir="ltr">${fut ? "–" : `${sd}/${sn}`}</b></span><span>${tr("This week")} <b dir="ltr">${pct(wd, wt)}%</b></span></div>
   ${all.length ? "" : `<section class="panel" style="text-align:center;margin-bottom:12px"><p class="muted" style="margin-top:0">${tr("Add your prayers and Quran reading as fixed tasks, every day.")}</p><button class="btn pri" type="button" data-a="wseed">${I.plus}${tr("Add prayers and Quran")}</button></section>`}
   ${groups}
-  <button class="btn" type="button" data-a="wgroups" style="width:100%;margin-top:4px">⚙️ ${tr("My groups")}</button>
-  ${cats.length ? `<section class="panel" style="margin-top:16px"><h2 class="h2" style="margin-top:0">${tr("My week by group")}</h2>${cats.map(([g, a, b]) => `<div class="wrep"><span dir="auto">${esc(g.icon)} ${esc(tr(g.name))}</span><b dir="ltr">${pct(a, b)}%</b><div class="wbar sm"><i style="width:${pct(a, b)}%;background:${g.color}"></i></div></div>`).join("")}</section>` : ""}`;
+  <div class="row" style="gap:8px;margin-top:12px"><button class="btn" type="button" data-a="wgroups" style="flex:1">⚙️ ${tr("My groups")}</button><button class="btn" type="button" data-a="wrep" style="flex:1">📊 ${tr("Week report")}</button></div>`;
+}
+function wRepDlg() {
+  const today = dayKey(), ws = wkStart(fromKey(U.wd || today)), all = wTasks();
+  const days = [...Array(7)].map((_, i) => dayKey(new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + i, 12))).filter(k => k <= today);
+  const rows = wGroups().map(g => { let a = 0, b = 0; for (const k of days) for (const x of all) if (x.cat === g.id && wOn(x, k)) { b++; if ((x.dn || []).includes(k)) a++; } return [g, a, b]; }).filter(x => x[2]);
+  openDlg(`<div class="dlg">${dhead("📊 " + tr("Week report"))}<div class="in">${rows.map(([g, a, b]) => `<div class="wrep"><span dir="auto">${esc(g.icon)} ${esc(tr(g.name))}</span><b dir="ltr">${pct(a, b)}%</b><div class="wbar sm"><i style="width:${pct(a, b)}%;background:${g.color}"></i></div></div>`).join("") || `<p class="muted">${tr("Nothing yet")}</p>`}</div></div>`);
 }
 let TD = null;
 function wTaskDlg(id, cat) {
@@ -611,7 +613,8 @@ function wTaskDlg(id, cat) {
     <label class="f">${tr("Group")}<select data-i="td" data-k="cat">${wGroups().map(g => `<option value="${g.id}" ${g.id === TD.cat ? "selected" : ""}>${esc(g.icon)} ${esc(tr(g.name))}</option>`).join("")}</select></label>
     <div class="f">${tr("Repeat on")}<div class="chips" style="flex-wrap:wrap;padding-bottom:0">${dn.map((n, i) => `<button class="chip" type="button" data-a="tdday" data-v="${i}" aria-pressed="${TD.days.includes(i)}">${n}</button>`).join("")}</div>
     <div class="row" style="gap:14px"><button class="linkbtn" type="button" data-a="tdall" data-v="1">${tr("Every day")}</button><button class="linkbtn" type="button" data-a="tdall" data-v="0">${tr("Only one day")}</button></div>
-    <p class="note" style="margin:4px 0 0">${TD.days.length ? (TD.days.length === 7 ? "🔒 " + tr("Every day") : "") : TD.id ? "" : tr("Only on {0}.", dayName(sel))}</p></div></div>
+    <p class="note" style="margin:4px 0 0">${TD.days.length ? (TD.days.length === 7 ? "🔒 " + tr("Every day") : "") : TD.id ? "" : tr("Only on {0}.", dayName(sel))}</p></div>
+    ${TD.id ? "" : (() => { const l = wTasks().filter(x => x.cat === TD.cat && !wOn(x, sel)).reverse().slice(0, 30); return l.length ? `<div class="f">↺ ${tr("Or tap an old task")}<div class="chips" style="flex-wrap:wrap;padding-bottom:0">${l.map(x => `<button class="chip" type="button" data-a="wpickadd" data-v="${x.id}" dir="auto">${esc(x.text)}</button>`).join("")}</div></div>` : ""; })()}</div>
     <footer>${TD.id ? `<button class="btn no" type="button" data-a="wtdel" data-v="${TD.id}">${I.trash}</button>` : ""}<button class="btn pri" type="button" data-a="wtsave">${tr("Save")}</button></footer></form>`);
 }
 function wPickDlg(c) {
@@ -952,6 +955,7 @@ const A = {
   },
   wtdel(v, b) { if (!arm(b)) return; D.wolf = D.wolf.filter(y => y.id !== v); save(); closeDlg(); render(); },
   wpick(v) { wPickDlg(v); },
+  wrep() { wRepDlg(); },
   wpickadd(v) { const x = D.wolf.find(y => y.id === v), k = U.wd || dayKey(); if (!x) return; x.on = [...new Set([...(x.on || []).filter(d => d >= dayKey(new Date(Date.now() - 400 * 864e5))), k])]; x.at = Math.min(x.at, fromKey(k).getTime() - 12 * 36e5); save(); closeDlg(); toast("✓"); render(); },
   wseed() { const t = Date.now() - 864e5 * 7; WSEED.forEach(([cat, text], i) => D.wolf.push({id:uid("w"), k:"task", cat, text, days:[0, 1, 2, 3, 4, 5, 6], on:[], dn:[], at:t + i})); save(); render(); },
   wgroups() { wGroupsDlg(); },
@@ -1118,7 +1122,7 @@ const IN = {
   pq(e) { U.pq = e.value; render(); const i = document.querySelector("[data-i=pq]"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } },
   ofee(e) { const t = D.tx.find(x => x.id === e.dataset.v); if (t) { t.fee = Math.max(0, Math.round(+e.value || 0)); save(); } },
   omsg(e) { const t = D.tx.find(x => x.id === e.dataset.v); if (t) { t.msg = e.value; save(); } },
-  td(e) { TD[e.dataset.k] = e.value; },
+  td(e) { TD[e.dataset.k] = e.value; if (e.dataset.k === "cat") wTaskDlg(); },
   gd(e) { GD[e.dataset.k] = e.value; },
   gdfix(e) { GD.fixed = e.checked; },
   diary(e) { const k = e.dataset.v, t = e.value.trim(); let x = D.wolf.find(y => y.k === "diary" && y.day === k); if (!x && !t) return; if (!x) { x = {id:"d" + k, k:"diary", day:k, at:Date.now()}; D.wolf.push(x); } if (x.text === t) return; x.text = t; save(); },
