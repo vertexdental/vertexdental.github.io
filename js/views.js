@@ -23,6 +23,7 @@ const I = {
   key:svg('<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/>'),
   file:svg('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>'),
   book:svg('<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>'),
+  map:svg('<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>'),
   wolf:svg('<path d="M4 3l4 5h8l4-5v9l-3 5-5 4-5-4-3-5z"/><path d="M9 12h.01M15 12h.01M10 16l2 1.5 2-1.5"/>'),
   trash:svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')
 };
@@ -77,11 +78,11 @@ const okCount = () => waitPosts().length + waitCmts().length + (isOwner() ? wait
 
 /* ---------- Routing ---------- */
 const NAV = {
-  owner:[["o/sales","Sales","sell",["o/sell"]],["o/stock","Stock","stock",["o/buy"]],["o/ok","Approve","ok"],["o/data","Data","data"],["o/wolf","The Wolf","wolf"],["shop","Shop","shop"]],
-  admin:[["a/rc","Receipts","sell",["a/new"]],["a/ok","Approve","ok"],["a/money","Money","data"],["a/cat","Catalogue","book"],["shop","Shop","shop"]],
-  rep:[["r/home","My month","target"],["r/new","New receipt","plus"],["r/cat","Catalogue","book"],["shop","Shop","shop"]]
+  owner:[["o/sales","Sales","sell",["o/sell"]],["o/stock","Stock","stock",["o/buy"]],["o/ok","Approve","ok"],["o/data","Data","data"],["o/wolf","The Wolf","wolf"],["x/map","Survey","map"],["shop","Shop","shop"]],
+  admin:[["a/rc","Receipts","sell",["a/new"]],["a/ok","Approve","ok"],["a/money","Money","data"],["a/cat","Catalogue","book"],["x/map","Survey","map"],["shop","Shop","shop"]],
+  rep:[["r/home","My month","target"],["r/new","New receipt","plus"],["r/cat","Catalogue","book"],["x/map","Survey","map"],["shop","Shop","shop"]]
 };
-const ALL_PAGES = {owner:["o/sales","o/sell","o/stock","o/buy","o/ok","o/data","o/wolf"], admin:["a/rc","a/new","a/ok","a/money","a/cat"], rep:["r/home","r/new","r/cat"]};
+const ALL_PAGES = {owner:["o/sales","o/sell","o/stock","o/buy","o/ok","o/data","o/wolf","x/map"], admin:["a/rc","a/new","a/ok","a/money","a/cat","x/map"], rep:["r/home","r/new","r/cat","x/map"]};
 const NEEDS = {"a/new":"rc", "r/new":"rc", "a/ok":"posts", "r/cat":"cat", "a/cat":"cat", "a/money":"money"};   // page -> permission it needs
 const allowed = k => !NEEDS[k] || can(NEEDS[k]);
 const PAGES = new Proxy(ALL_PAGES, {get:(o, r) => o[r] && o[r].filter(allowed)});
@@ -104,7 +105,7 @@ function route() {
   const ok = custTabs().map(t => t[0]);
   return {k:"store", p:ok.includes(h) ? h : "shop"};
 }
-const VIEWS = {"o/wolf":vWolf, "a/money":() => head(tr("Money")) + dOver(), "a/cat":() => vCatalogue(), "o/sales":vSales, "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":vStock, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "o/data":vData, "a/rc":vMine, "r/home":vRepHome, "r/cat":vCatalogue};
+const VIEWS = {"x/map":vSurvey, "o/wolf":vWolf, "a/money":() => head(tr("Money")) + dOver(), "a/cat":() => vCatalogue(), "o/sales":vSales, "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":vStock, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "o/data":vData, "a/rc":vMine, "r/home":vRepHome, "r/cat":vCatalogue};
 
 let lastR = "";
 function render() {
@@ -543,6 +544,57 @@ function userDlg(id) {
     <footer>${u.id !== (REAL || ME).id ? `<button class="btn no" type="button" data-a="udel" aria-label="${tr("Delete")}">${I.trash}</button>` : ""}<button class="btn pri" type="button" data-a="usave">${tr("Save")}</button></footer></form>`);
 }
 
+/* ---------- Survey: the dentists and clinics of Sulaymaniyah, zone by zone (team only: collection "team") ---------- */
+const ZPOS = [[457,370],[333,480],[290,615],[247,465],[210,562],[104,465],[77,702],[181,834],[333,834],[425,605],[731,380],[591,615],[539,763],[680,667],[797,615],[425,964],[619,960],[813,845],[893,703],[783,1010],[925,906],[1053,792],[783,1112],[1046,990]];
+const ZST = [["new", "🆕", "Not visited"], ["visit", "👋", "Visited"], ["cust", "✅", "Customer"]];
+const clinics = () => D.team.filter(x => x.k === "clinic");
+const phones = s => (String(s || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).match(/\+?\d[\d ]{6,}\d/g) || []).map(x => x.replace(/ /g, ""));
+const waNum = p => p.startsWith("+") ? p.slice(1) : p.startsWith("0") ? "964" + p.slice(1) : p;
+function surveySeed() {   // the owner's first sample (zone 8), put online once
+  if (!isOwner() || !TEAMREADY || D.team.some(x => x.k === "seed")) return;
+  setTimeout(() => { if (D.team.some(x => x.k === "seed")) return; const at = Date.now();
+    D.team.push({id:"seed", k:"seed", at},
+      {id:"cz8a", k:"clinic", zone:8, name:"کلینکی د کۆژیر نامیق محمد", docs:"د کۆژیر نامیق محمد\nد سینا عثمان عبداالە", hours:"هەموو رۆژانێکی هەفتە جگە لە هەینی، هەردوو د دائەنیشن لە ١-٩", addr:"دوو سایدی عوال", phone:"07748147357 - 07748147358", note:"", st:"new", by:ME.id, byName:ME.name, at:at + 1},
+      {id:"cz8b", k:"clinic", zone:8, name:"د الاء عبدلقادر علی", docs:"د الاء عبدلقادر علی", hours:"هەموو رۆژانێکی هەفتە ١:٣٠-٩", addr:"بیدایەتی جادەی عەوال تەنیشت دۆدرمەی ئیتالیا", phone:"07704021197", note:"", st:"new", by:ME.id, byName:ME.name, at:at + 2});
+    save(); render(); }, 0);
+}
+function vSurvey() {
+  surveySeed();
+  const all = clinics(), z = +U.zone || 0, q = (U.zq || "").trim().toLowerCase();
+  const cnt = n => all.filter(x => x.zone === n).length;
+  const st = k => all.filter(x => (x.st || "new") === k).length;
+  const marks = ZPOS.map(([x, y], i) => { const n = i + 1, c = cnt(n); return `<button class="zm${z === n ? " on" : ""}" type="button" data-a="zone" data-v="${n}" style="left:${x / 12.42}%;top:${y / 12.23}%" aria-label="${tr("Zone {0}", n)}">${c ? `<b>${c}</b>` : ""}</button>`; }).join("");
+  const list = q ? all.filter(x => [x.name, x.docs, x.phone, x.addr, x.note].join(" ").toLowerCase().includes(q)) : z ? all.filter(x => x.zone === z) : [];
+  return `${head("🗺️ " + tr("Survey"))}<p class="note" style="margin:-8px 0 12px">${tr("Sulaymaniyah · dentists and clinics by zone")} · 🔒 ${tr("Team only")}</p>
+  <div class="zst"><div><b dir="ltr">${all.length}</b><span>${tr("Clinics")}</span></div><div><b dir="ltr">${st("new")}</b><span>🆕 ${tr("Not visited")}</span></div><div><b dir="ltr">${st("visit")}</b><span>👋 ${tr("Visited")}</span></div><div><b dir="ltr">${st("cust")}</b><span>✅ ${tr("Customer")}</span></div></div>
+  <div class="row" style="justify-content:space-between;align-items:center;margin:4px 0 8px"><span class="note">${tr("Tap a zone on the map")}</span><button class="btn" type="button" data-a="mz">${U.mz ? "➖ " + tr("Smaller") : "➕ " + tr("Bigger")}</button></div>
+  <div class="smapw"><div class="smap" style="width:${U.mz ? 230 : 100}%"><img src="img/suly-zones.jpg" alt="${tr("Map of Sulaymaniyah zones")}" width="1242" height="1223">${marks}</div></div>
+  <div class="zgrid">${ZPOS.map((_, i) => { const n = i + 1, c = cnt(n); return `<button class="chip" type="button" data-a="zone" data-v="${n}" aria-pressed="${z === n}">${n}${c ? ` <span class="pill">${c}</span>` : ""}</button>`; }).join("")}</div>
+  <input type="search" data-i="zq" value="${esc(U.zq || "")}" placeholder="🔎 ${tr("Search name, doctor or phone…")}" dir="auto" style="margin:10px 0 12px" aria-label="${tr("Search")}">
+  ${z || q ? `<div class="row" id="zlist" style="justify-content:space-between;align-items:center;margin-bottom:10px;scroll-margin-top:80px"><h2 class="h2" style="margin:0">${q ? tr("Search") : tr("Zone {0}", z)} · ${list.length}</h2>${z && !q ? `<button class="btn pri" type="button" data-a="cladd">${I.plus}${tr("Add clinic")}</button>` : ""}</div>
+  ${list.length ? list.map(clCard).join("") : empty(tr("No clinics yet"), z && !q ? tr("Tap “Add clinic” to write the first one.") : "")}` : ""}`;
+}
+function clCard(x) {
+  const s = ZST.find(t => t[0] === (x.st || "new")) || ZST[0];
+  return `<section class="panel ccard"><div class="row" style="justify-content:space-between;gap:8px;align-items:flex-start"><div><b class="cname" dir="auto">${esc(x.name)}</b><div class="note">${tr("Zone {0}", x.zone)} · ${s[1]} ${tr(s[2])}</div></div><button class="btn" type="button" data-a="cledit" data-v="${x.id}">✎</button></div>
+  ${x.docs ? `<p class="cl" dir="auto">🦷 ${esc(x.docs).replace(/\n/g, "<br>🦷 ")}</p>` : ""}
+  ${x.hours ? `<p class="cl" dir="auto">🕒 ${esc(x.hours)}</p>` : ""}
+  ${x.addr ? `<p class="cl" dir="auto">📍 ${esc(x.addr)}</p>` : ""}
+  ${x.note ? `<p class="cl" dir="auto">📝 ${esc(x.note)}</p>` : ""}
+  ${phones(x.phone).length ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${phones(x.phone).map(p => `<a class="btn" href="tel:${p}" dir="ltr">📞 ${p}</a><a class="btn go" href="https://wa.me/${waNum(p)}" target="_blank" rel="noopener" aria-label="WhatsApp ${p}">WhatsApp</a>`).join("")}</div>` : ""}
+  <p class="note" style="margin:8px 0 0">${tr("By {0}", esc(x.byName || ""))} · ${fmtDate(x.up || x.at)}</p></section>`;
+}
+let CL = null;
+function clDlg(id) {
+  if (id !== undefined) { const x = id ? clinics().find(y => y.id === id) : null; CL = x ? clone(x) : {id:"", k:"clinic", zone:+U.zone || 1, name:"", docs:"", hours:"", addr:"", phone:"", note:"", st:"new"}; }
+  const f = (k, l, t = "text") => `<label class="f">${l}${t === "area" ? `<textarea data-i="cl" data-k="${k}" rows="3" dir="auto">${esc(CL[k] || "")}</textarea>` : `<input type="${t}" data-i="cl" data-k="${k}" value="${esc(CL[k] || "")}" dir="auto">`}</label>`;
+  openDlg(`<form class="dlg" id="clF">${dhead(CL.id ? tr("Edit clinic") : tr("Add clinic"))}<div class="in">
+    <label class="f">${tr("Zone")}<select data-i="cl" data-k="zone">${ZPOS.map((_, i) => `<option value="${i + 1}" ${CL.zone === i + 1 ? "selected" : ""}>${tr("Zone {0}", i + 1)}</option>`).join("")}</select></label>
+    ${f("name", tr("Clinic name"))}${f("docs", tr("Doctors (one on each line)"), "area")}${f("hours", tr("Days and hours"))}${f("addr", tr("Address"))}${f("phone", tr("Phone numbers"), "tel")}
+    <div class="f">${tr("Status")}<div class="chips" style="flex-wrap:wrap;padding-bottom:0">${ZST.map(([k, ic, l]) => `<button class="chip" type="button" data-a="clst" data-v="${k}" aria-pressed="${(CL.st || "new") === k}">${ic} ${tr(l)}</button>`).join("")}</div></div>
+    ${f("note", tr("Note"), "area")}</div>
+    <footer>${CL.id && isOwner() ? `<button class="btn no" type="button" data-a="cldel" data-v="${CL.id}">${I.trash}</button>` : ""}<button class="btn pri" type="button" data-a="clsave">${tr("Save")}</button></footer></form>`);
+}
 /* ---------- The Wolf: the owner's private to-do list and money ---------- */
 const WIN = ["Salary", "Business", "Gift", "Other"], WOUT = ["Food", "Transport", "Home", "Family", "Health", "Shopping", "Bills", "Other"];
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -935,6 +987,20 @@ const A = {
   wshut(v) { const s = new Set(U.wshut || []); s.has(v) ? s.delete(v) : s.add(v); U.wshut = [...s]; render(); },
   wck(v) { const x = D.wolf.find(y => y.id === v), p = wPage(); if (!x || !p) return; const k = wWk() + "|" + p.id, s = new Set(x.dn || []); s.has(k) ? s.delete(k) : s.add(k); x.dn = [...s].sort().slice(-300); save(); render(); },
   wpg(v) { U.wp = v; render(); },
+  zone(v) { U.zone = U.zone == v ? 0 : +v; U.zq = ""; render(); const e = $("#zlist"); if (e) e.scrollIntoView({behavior:"smooth"}); },
+  mz() { U.mz = !U.mz; render(); },
+  cladd() { clDlg(""); },
+  cledit(v) { clDlg(v); },
+  clst(v) { CL.st = v; clDlg(); },
+  clsave() {
+    if (!(CL.name || "").trim() && !(CL.docs || "").trim()) return toast(tr("Write the clinic or doctor name."));
+    for (const k of ["name", "docs", "hours", "addr", "phone", "note"]) CL[k] = String(CL[k] || "").trim();
+    CL.zone = +CL.zone || 1; CL.up = Date.now();
+    const x = CL.id && D.team.find(y => y.id === CL.id);
+    if (x) Object.assign(x, CL); else D.team.push({...CL, id:uid("c"), by:ME.id, byName:ME.name, at:Date.now()});
+    U.zone = CL.zone; save(); closeDlg(); toast("✓"); render();
+  },
+  cldel(v, b) { if (!arm(b)) return; D.team = D.team.filter(y => y.id !== v); save(); closeDlg(); render(); },
   wpedit(v) { wPageDlg(v); },
   wpsave() {
     const name = (PG.name || "").trim(); if (!name) return toast(tr("Write a name."));
@@ -1120,6 +1186,8 @@ const IN = {
   omsg(e) { const t = D.tx.find(x => x.id === e.dataset.v); if (t) { t.msg = e.value; save(); } },
   td(e) { TD[e.dataset.k] = e.value; if (e.dataset.k === "cat") wTaskDlg(); },
   pg(e) { PG.name = e.value; },
+  cl(e) { CL[e.dataset.k] = e.dataset.k === "zone" ? +e.value : e.value; },
+  zq(e) { U.zq = e.value; render(); const i = document.querySelector("[data-i=zq]"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } },
   gd(e) { GD[e.dataset.k] = e.value; },
   gdfix(e) { GD.fixed = e.checked; },
   diary(e) { const k = e.dataset.v, t = e.value.trim(); let x = D.wolf.find(y => y.k === "diary" && y.day === k); if (!x && !t) return; if (!x) { x = {id:"d" + k, k:"diary", day:k, at:Date.now()}; D.wolf.push(x); } if (x.text === t) return; x.text = t; save(); },
@@ -1131,7 +1199,7 @@ const IN = {
   async photo(e) { const f = e.files && e.files[0]; if (!f) return; if (f.size > 8e6) return toast(tr("Choose a smaller photo.")); try { PHOTO = await shrink(f); const p = $("#iprev"); p.src = PHOTO; p.hidden = false; } catch { toast(tr("That photo could not be read.")); } },
   restore(e) { const f = e.files && e.files[0]; if (!f) return; f.text().then(t => { const j = JSON.parse(t); if (!j || j.v !== 4 || !Array.isArray(j.tx)) throw 0; for (const k of ["products", "packages", "courses", "tx", "expenses", "posts", "clients"]) if (Array.isArray(j[k])) D[k] = j[k]; save(); closeDlg(); toast("✓"); render(); }).catch(() => toast(tr("That file is not a Vertex backup."))); }
 };
-const TYPING = new Set(["pq","q","cq","stq","cf","dq","dset","dline","pd","pdl","omsg","ofee","td","gd","pg"]);
+const TYPING = new Set(["pq","q","cq","stq","cf","dq","dset","dline","pd","pdl","omsg","ofee","td","gd","pg","cl","zq"]);
 
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-a]"); if (!b || b.disabled) return;
@@ -1155,6 +1223,7 @@ document.addEventListener("submit", async e => {
   if (f.id === "wtkF") return A.wtsave();
   if (f.id === "wgF") return A.wgsave();
   if (f.id === "wpF") return A.wpsave();
+  if (f.id === "clF") return A.clsave();
   if (f.id === "wiF") { const t = f.elements.t.value.trim(); if (t) { D.wolf.push({id:uid("w"), k:"idea", text:t, at:Date.now()}); save(); render(); toast("✓"); } return; }
   if (f.id === "wieF") { const x = D.wolf.find(y => y.id === f.dataset.id), t = f.elements.t.value.trim(); if (x && t) { x.text = t; save(); } closeDlg(); render(); return; }
   if (f.id === "wtF") { const t = f.elements.t.value.trim(); if (t) { D.wolf.push({id:uid("w"), k:"todo", text:t, day:dayKey(), done:false, at:Date.now()}); save(); render(); const i = $("#wtF input"); if (i) i.focus(); } return; }
