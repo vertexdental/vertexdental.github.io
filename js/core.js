@@ -152,13 +152,13 @@ function blank() {
    Every record is one Firestore document: {j: the record as JSON, plus a few plain fields the
    security rules check}. The plain fields win over the JSON. Costs live in "sec" (owner only). */
 const FB_CFG = {apiKey:"AIzaSyDDDT8qftrnt8quSt5GLJfIvU869gQsB9k", authDomain:"vertex-dental-9fbf1.firebaseapp.com", projectId:"vertex-dental-9fbf1", storageBucket:"vertex-dental-9fbf1.firebasestorage.app", messagingSenderId:"674788364631", appId:"1:674788364631:web:aee226557cbae60e86ae12"};
-const COLS = ["products", "packages", "courses", "tx", "expenses", "posts", "clients", "users"];
+const COLS = ["products", "packages", "courses", "tx", "expenses", "posts", "clients", "users", "wolf"];
 const TOP = {tx:["by", "status", "channel"], users:["role", "on", "email", "perms"], posts:["by", "status"]};
 const SECRET = {products:1, courses:1, tx:1};
 let FB = null, ON = false, READY = false, NEEDV = false, UNSUB = [], LAST = {}, LASTS = {}, PUB = {}, SEC = {}, PENDING = null, SEEDED = false;
 const clone = o => JSON.parse(JSON.stringify(o));
 const docId = (c, r) => c === "tx" ? (r._k || (r._k = uid("t"))) : r.id;
-function emptyD() { return {v:4, seq:{S:0, B:0, O:0}, products:[], packages:[], courses:[], tx:[], expenses:[], posts:[], clients:[], users:[]}; }
+function emptyD() { return {v:4, seq:{S:0, B:0, O:0}, products:[], packages:[], courses:[], tx:[], expenses:[], posts:[], clients:[], users:[], wolf:[]}; }
 function split(c, r) {
   const o = clone(r); let sec = null;
   if (c === "products" || c === "courses") { sec = {cost:o.cost || 0}; delete o.cost; }
@@ -175,7 +175,7 @@ function joinRec(c, d, sj) {
 }
 const SORT = {
   products:(a, b) => (+a.id.slice(1) || 0) - (+b.id.slice(1) || 0),
-  tx:(a, b) => b.at - a.at, posts:(a, b) => b.at - a.at, expenses:(a, b) => a.at - b.at,
+  wolf:(a, b) => a.at - b.at, tx:(a, b) => b.at - a.at, posts:(a, b) => b.at - a.at, expenses:(a, b) => a.at - b.at,
   users:(a, b) => (a.at || 0) - (b.at || 0), clients:(a, b) => a.name.localeCompare(b.name)
 };
 function rebuild(c) {
@@ -233,6 +233,7 @@ function startAll(me) {
     listen("tx", db.collection("tx")); listen("clients", db.collection("clients")); listen("users", db.collection("users"), () => { if (owner && !REAL) restoreSession(); }); }
   else { listen("tx", db.collection("tx").where("by", "==", me.id)); listenMe(db.collection("users").doc(me.id)); }
   if (money) listen("expenses", db.collection("expenses"));
+  if (owner) listen("wolf", db.collection("wolf"));   // the owner's private to-do list and money
 }
 const PAGES_ROLES = new Set(["owner", "admin", "rep"]);
 /* First time the owner signs in: put the item list online (from this phone's old data if it has any) */

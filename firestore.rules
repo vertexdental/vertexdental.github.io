@@ -28,6 +28,9 @@ service cloud.firestore {
     // Saved clinics: the team
     match /clients/{id}  { allow read, write: if team(); }
 
+    // The Wolf: the owner's private to-do list and money
+    match /wolf/{id}     { allow read, write: if owner(); }
+
     // Community
     match /posts/{id} {
       allow read: if signed();

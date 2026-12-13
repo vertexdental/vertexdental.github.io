@@ -23,6 +23,7 @@ const I = {
   key:svg('<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/>'),
   file:svg('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>'),
   book:svg('<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>'),
+  wolf:svg('<path d="M4 3l4 5h8l4-5v9l-3 5-5 4-5-4-3-5z"/><path d="M9 12h.01M15 12h.01M10 16l2 1.5 2-1.5"/>'),
   trash:svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')
 };
 const TOOTH = '<svg viewBox="0 0 40 46" fill="none" stroke="#fff" stroke-width="2.5"><path d="M10 4c-6 0-8 6-7 12 1 7 3 26 8 26 4 0 4-14 9-14s5 14 9 14c5 0 7-19 8-26 1-6-1-12-7-12-5 0-6 3-10 3S15 4 10 4z"/></svg>';
@@ -76,11 +77,11 @@ const okCount = () => waitPosts().length + waitCmts().length + (isOwner() ? wait
 
 /* ---------- Routing ---------- */
 const NAV = {
-  owner:[["o/sales","Sales","sell",["o/sell"]],["o/stock","Stock","stock",["o/buy"]],["o/ok","Approve","ok"],["o/data","Data","data"],["shop","Shop","shop"]],
+  owner:[["o/sales","Sales","sell",["o/sell"]],["o/stock","Stock","stock",["o/buy"]],["o/ok","Approve","ok"],["o/data","Data","data"],["o/wolf","The Wolf","wolf"],["shop","Shop","shop"]],
   admin:[["a/rc","Receipts","sell",["a/new"]],["a/ok","Approve","ok"],["a/money","Money","data"],["a/cat","Catalogue","book"],["shop","Shop","shop"]],
   rep:[["r/home","My month","target"],["r/new","New receipt","plus"],["r/cat","Catalogue","book"],["shop","Shop","shop"]]
 };
-const ALL_PAGES = {owner:["o/sales","o/sell","o/stock","o/buy","o/ok","o/data"], admin:["a/rc","a/new","a/ok","a/money","a/cat"], rep:["r/home","r/new","r/cat"]};
+const ALL_PAGES = {owner:["o/sales","o/sell","o/stock","o/buy","o/ok","o/data","o/wolf"], admin:["a/rc","a/new","a/ok","a/money","a/cat"], rep:["r/home","r/new","r/cat"]};
 const NEEDS = {"a/new":"rc", "r/new":"rc", "a/ok":"posts", "r/cat":"cat", "a/cat":"cat", "a/money":"money"};   // page -> permission it needs
 const allowed = k => !NEEDS[k] || can(NEEDS[k]);
 const PAGES = new Proxy(ALL_PAGES, {get:(o, r) => o[r] && o[r].filter(allowed)});
@@ -103,7 +104,7 @@ function route() {
   const ok = custTabs().map(t => t[0]);
   return {k:"store", p:ok.includes(h) ? h : "shop"};
 }
-const VIEWS = {"a/money":() => head(tr("Money")) + dOver(), "a/cat":() => vCatalogue(), "o/sales":vSales, "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":vStock, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "o/data":vData, "a/rc":vMine, "r/home":vRepHome, "r/cat":vCatalogue};
+const VIEWS = {"o/wolf":vWolf, "a/money":() => head(tr("Money")) + dOver(), "a/cat":() => vCatalogue(), "o/sales":vSales, "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":vStock, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "o/data":vData, "a/rc":vMine, "r/home":vRepHome, "r/cat":vCatalogue};
 
 let lastR = "";
 function render() {
@@ -542,6 +543,50 @@ function userDlg(id) {
     <footer>${u.id !== (REAL || ME).id ? `<button class="btn no" type="button" data-a="udel" aria-label="${tr("Delete")}">${I.trash}</button>` : ""}<button class="btn pri" type="button" data-a="usave">${tr("Save")}</button></footer></form>`);
 }
 
+/* ---------- The Wolf: the owner's private to-do list and money ---------- */
+const WIN = ["Salary", "Business", "Gift", "Other"], WOUT = ["Food", "Transport", "Home", "Family", "Health", "Shopping", "Bills", "Other"];
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+function vWolf() {
+  const tabs = [["todo", tr("Today")], ["money", tr("Money")]];
+  return `${head("🐺 " + tr("The Wolf"))}<p class="note" style="margin:-8px 0 12px">🔒 ${tr("Only you can see this.")}</p>
+  <div class="chips" data-keep="wtab" style="margin-bottom:14px">${tabs.map(([k, l]) => `<button class="chip" type="button" data-a="wtab" data-v="${k}" aria-pressed="${(U.wtab || "todo") === k}">${l}</button>`).join("")}</div>
+  ${U.wtab === "money" ? wMoney() : wTodo()}`;
+}
+function wTodo() {
+  const today = dayKey(), all = D.wolf.filter(x => x.k === "todo");
+  const old = all.filter(x => !x.done && x.day < today), now = all.filter(x => x.day === today && !x.done), done = all.filter(x => x.done && x.doneDay === today);
+  const row = x => `<div class="li wt${x.done ? " done" : ""}"><button class="wck" type="button" data-a="wdone" data-v="${x.id}" aria-pressed="${!!x.done}" aria-label="${tr("Done")}">${x.done ? "✓" : ""}</button><div class="tx"><b dir="auto">${esc(x.text)}</b>${x.day < today && !x.done ? `<span class="note">${fmtDate(new Date(x.day + "T12:00"))}</span>` : ""}</div><button class="x" type="button" data-a="wdel" data-v="${x.id}" aria-label="${tr("Remove")}">×</button></div>`;
+  const n = now.length + old.length, d = done.length;
+  return `<form class="pick" id="wtF" style="margin-bottom:14px"><input type="text" name="t" maxlength="200" placeholder="${tr("New task…")}" dir="auto" aria-label="${tr("New task…")}" required><button class="btn pri" type="submit">${I.plus}</button></form>
+  ${n + d ? `<div class="wbar"><i style="width:${Math.round(d / (n + d) * 100)}%"></i></div><p class="note" style="margin:6px 0 14px">${tr("{0} of {1} done today", d, n + d)}</p>` : ""}
+  ${old.length ? `<h2 class="h2">${tr("Not done from before")}</h2><div class="list" style="margin-bottom:16px">${old.map(row).join("")}</div>` : ""}
+  <h2 class="h2">${tr("Today")}</h2>${now.length ? `<div class="list" style="margin-bottom:16px">${now.map(row).join("")}</div>` : `<p class="muted" style="margin:0 0 16px">${d ? "🎉 " + tr("All done!") : tr("Nothing yet")}</p>`}
+  ${d ? `<h2 class="h2">${tr("Done")}</h2><div class="list">${done.map(row).join("")}</div>` : ""}`;
+}
+function wMoney() {
+  const months = [0, 1, 2].map(i => addMonths(som(), -i)), m = months[U.wm || 0], f = m.getTime(), t = addMonths(m, 1).getTime();
+  const list = D.wolf.filter(x => x.k === "money" && x.at >= f && x.at < t).sort((a, b) => b.at - a.at);
+  const inn = list.filter(x => x.in).reduce((s, x) => s + x.amount, 0), out = list.filter(x => !x.in).reduce((s, x) => s + x.amount, 0);
+  const all = D.wolf.filter(x => x.k === "money").reduce((s, x) => s + (x.in ? x.amount : -x.amount), 0);
+  const byCat = {}; for (const x of list) if (!x.in) byCat[x.cat] = (byCat[x.cat] || 0) + x.amount;
+  const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+  return `<div class="row" style="justify-content:space-between;margin-bottom:12px">${seg("wm", U.wm || 0, months.map((x, i) => [i, fmtMonth(x)]))}</div>
+  <div class="row" style="gap:8px;margin-bottom:14px"><button class="btn go" type="button" data-a="wmadd" data-v="in" style="flex:1">${I.plus}${tr("Money in")}</button><button class="btn no" type="button" data-a="wmadd" data-v="out" style="flex:1">− ${tr("Money out")}</button></div>
+  <div class="big">${fig(tr("In"), inn)}${fig(tr("Out"), out, "red")}${fig(tr("Left this month"), inn - out, "hero" + (inn - out < 0 ? " neg" : ""))}${fig(tr("All my money"), all)}</div>
+  ${cats.length ? `<section class="panel" style="margin-bottom:14px"><h2 class="h2" style="margin-top:0">${tr("Where it went")}</h2>${cats.map(([c, v]) => `<div class="wcat"><span>${tr(c)}</span><b dir="ltr">${num(v)}</b><i style="width:${Math.round(v / out * 100)}%"></i></div>`).join("")}</section>` : ""}
+  ${list.length ? `<div class="list">${list.map(x => `<button class="li" type="button" data-a="wmedit" data-v="${x.id}"><span class="tb ${x.in ? "inc" : "exp"}">${x.in ? "+" : "−"}</span><div class="tx"><b>${tr(x.cat)}</b><span class="note">${fmtDate(x.at)}${x.note ? " · " + esc(x.note) : ""}</span></div><b class="${x.in ? "up" : "dn"}" dir="ltr">${x.in ? "+" : "−"}${num(x.amount)}</b></button>`).join("")}</div>` : empty(tr("Nothing yet"))}`;
+}
+function wMoneyDlg(id, dir) {
+  const x = id ? D.wolf.find(y => y.id === id) : {id:"", in:dir === "in", at:Date.now(), cat:dir === "in" ? WIN[0] : WOUT[0], amount:"", note:""};
+  const d = new Date(x.at), dv = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  openDlg(`<form class="dlg" id="wmF" data-id="${x.id}" data-in="${x.in ? 1 : ""}">${dhead(x.in ? tr("Money in") : tr("Money out"))}<div class="in">
+    <label class="f">${tr("Amount")} (IQD)<input type="number" inputmode="numeric" name="amount" value="${x.amount}" min="0" step="1000"></label>
+    <label class="f">${tr("Type")}<select name="cat">${(x.in ? WIN : WOUT).map(c => `<option value="${c}" ${c === x.cat ? "selected" : ""}>${tr(c)}</option>`).join("")}</select></label>
+    <label class="f">${tr("Date")}<input type="date" name="date" value="${dv}"></label>
+    <label class="f">${tr("Note")}<input type="text" name="note" value="${esc(x.note)}" dir="auto"></label></div>
+    <footer>${id ? `<button class="btn no" type="button" data-a="wmdel" data-v="${id}">${I.trash}</button>` : ""}<button class="btn pri" type="button" data-a="wmsave">${tr("Save")}</button></footer></form>`);
+}
+
 /* Packages and courses */
 let PD = null;
 function packDlg(id) {
@@ -786,6 +831,21 @@ const A = {
   sf(v) { U.sf = v; U.sn = 40; render(); },
   stab(v) { U.stab = v; U.sn = 40; render(); },
   dtab(v) { U.dtab = v; render(); },
+  wtab(v) { U.wtab = v; render(); },
+  wm(v) { U.wm = +v; render(); },
+  wdone(v) { const x = D.wolf.find(y => y.id === v); if (!x) return; x.done = !x.done; x.doneDay = x.done ? dayKey() : ""; save(); render(); },
+  wdel(v) { D.wolf = D.wolf.filter(y => y.id !== v); save(); render(); },
+  wmadd(v) { wMoneyDlg("", v); },
+  wmedit(v) { wMoneyDlg(v); },
+  wmdel(v, b) { if (!arm(b)) return; D.wolf = D.wolf.filter(y => y.id !== v); save(); closeDlg(); render(); },
+  wmsave() {
+    const f = $("#wmF"), g = n => f.elements[n], amount = Math.round(+g("amount").value || 0);
+    if (!amount) return toast(tr("Enter the amount."));
+    const [y, mo, dd] = (g("date").value || "").split("-").map(Number); const at = y ? new Date(y, mo - 1, dd, 12).getTime() : Date.now();
+    const o = {at, cat:g("cat").value, amount, note:g("note").value.trim()};
+    if (f.dataset.id) Object.assign(D.wolf.find(x => x.id === f.dataset.id), o); else D.wolf.push({id:uid("w"), k:"money", in:!!f.dataset.in, ...o});
+    save(); closeDlg(); toast("✓"); render();
+  },
   more() { U.sn += 40; render(); },
   em(v) { U.em = +v; render(); },
   rc: v => rcDlg(v),
@@ -952,6 +1012,7 @@ document.addEventListener("submit", async e => {
     if (!U.err) { loadCart(); location.hash = PAGES[ME.role] ? HOME(ME.role) : "#shop"; toast(tr("Welcome, {0}", ME.name)); }
     render(); return;
   }
+  if (f.id === "wtF") { const t = f.elements.t.value.trim(); if (t) { D.wolf.push({id:uid("w"), k:"todo", text:t, day:dayKey(), done:false, at:Date.now()}); save(); render(); const i = $("#wtF input"); if (i) i.focus(); } return; }
   if (f.id === "postF") {
     const text = f.elements.text.value.trim(); if (!text) return;
     const staff = !!PAGES[ME.role], room = staff ? U.view : ME.role;

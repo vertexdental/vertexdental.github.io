@@ -184,7 +184,7 @@ label.f{display:grid;gap:5px;font-weight:700;font-size:14px}
 .li .end{text-align:end;white-space:nowrap}
 button.li{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:start;cursor:pointer;font:inherit}
 .tb{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none;font-weight:800}
-.tb.pack{background:#0b63c5}.tb.course{background:#0d7f57}.tb.exp{background:var(--red2);color:var(--red)}.tb.user{background:var(--blue2);color:var(--blue);border-radius:50%}
+.tb.pack{background:#0b63c5}.tb.course{background:#0d7f57}.tb.exp{background:var(--red2);color:var(--red)}.tb.inc{background:var(--green2);color:var(--green)}.tb.user{background:var(--blue2);color:var(--blue);border-radius:50%}
 .tb svg{width:24px;height:24px}
 .pill{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;white-space:nowrap;vertical-align:1px}
 .p-sale,.p-done,.p-delivered{background:var(--green2);color:var(--green)}.p-buy,.p-rejected,.p-cancelled{background:var(--red2);color:var(--red)}.p-pending,.p-new{background:var(--amber2);color:var(--amber)}.p-off{background:var(--panel);color:var(--soft)}.p-approved,.p-preparing,.p-out{background:var(--blue2);color:var(--blue)}
@@ -302,6 +302,13 @@ dialog::backdrop{background:var(--shade)}
 .splash{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}.splash img{width:120px;border-radius:24px}.spin{width:28px;height:28px;border:3px solid var(--line,#ddd);border-top-color:var(--pri,#0b6);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .linkbtn{background:none;border:0;color:#9cc4ff;font-weight:700;font-size:14px;padding:6px;cursor:pointer;text-decoration:underline;font-family:inherit}
 .vxb{display:inline-block;margin-inline-start:6px;padding:1px 7px;border-radius:999px;background:var(--blue2);color:var(--blue);font-size:11px;font-weight:800;vertical-align:1px}
+.wt{display:flex;align-items:center;gap:12px}.wt.done b{text-decoration:line-through;color:var(--soft)}
+.wck{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid var(--line);background:var(--card);color:#fff;font-weight:900;cursor:pointer;display:grid;place-items:center}
+.wck[aria-pressed=true]{background:var(--go);border-color:var(--go)}
+.wt .x{margin-inline-start:auto;background:none;border:0;color:var(--soft);font-size:22px;cursor:pointer;padding:0 6px}
+.wbar{height:10px;border-radius:99px;background:var(--panel);overflow:hidden}.wbar i{display:block;height:100%;background:var(--go);border-radius:99px;transition:width .4s}
+.wcat{position:relative;display:flex;justify-content:space-between;padding:8px 10px;margin-bottom:6px;border-radius:9px;overflow:hidden;font-weight:700}
+.wcat i{position:absolute;inset:0 auto 0 0;background:var(--red2);z-index:0}.wcat span,.wcat b{position:relative;z-index:1}
 </style>
 </head>
 <body>
@@ -311,9 +318,9 @@ dialog::backdrop{background:var(--shade)}
 <script src="js/fb/app.js"></script>
 <script src="js/fb/auth.js"></script>
 <script src="js/fb/firestore.js"></script>
-<script src="js/ar.js?v=9"></script>
-<script src="js/ku.js?v=9"></script>
-<script src="js/core.js?v=9"></script>
-<script src="js/views.js?v=9"></script>
+<script src="js/ar.js?v=10"></script>
+<script src="js/ku.js?v=10"></script>
+<script src="js/core.js?v=10"></script>
+<script src="js/views.js?v=10"></script>
 </body>
 </html>
