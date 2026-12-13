@@ -3,7 +3,7 @@
    Data is shared online with Firebase (see "Shared online data" below). */
 
 const SEED = [[1,"Alwings Dental Bib Roll",7000,"Protection"],[2,"Barrier Film - Blue",13000,"Protection"],[3,"Barrier Film - White",13000,"Protection"],[4,"Chair Cover",8000,"Protection"],[5,"Cotton Roll - 600 pcs",5500,"Disposables"],[6,"Cotton Roll - 2,000 pcs",20000,"Disposables"],[7,"Disposable Hairnets - 100 pcs",3500,"Protection"],[8,"Dental Bib 3-Layer X125",5500,"Protection"],[9,"Disposable Apron Roll",7000,"Protection"],[10,"Disposable Gown X10",14000,"Protection"],[11,"Ear-Loop Mask",3500,"Protection"],[12,"Face Shield X10",6500,"Protection"],[13,"Inspir Gloves X300",19000,"Protection"],[14,"Non-Woven Sponges 2x2",3000,"Disposables"],[15,"Torna Dental Bib",5000,"Protection"],[16,"BMS Articulating Paper",9500,"Clinical"],[17,"Plastic Cheek Retractor",2500,"Clinical"],[18,"Dental Mirrors - 100 pcs",6500,"Disposables"],[19,"Disposable Mirrors - 50 pcs",7000,"Disposables"],[20,"DSP Probe - 50 pcs",5000,"Clinical"],[21,"DSP Tweezers - 50 pcs",7000,"Clinical"],[22,"Air/Water Tips - 250 pcs",12000,"Disposables"],[23,"Air Syringe Tips - 250 pcs",13000,"Disposables"],[24,"Endo Needle",14000,"Endodontics"],[25,"Alwings Needle - 1 Hole",14000,"Endodontics"],[26,"B-F Needle",8000,"Endodontics"],[27,"NOP Needle - G27",8500,"Endodontics"],[28,"Saliva Ejector",7500,"Disposables"],[29,"Saliva Ejector - ASA Dent",5000,"Disposables"],[30,"Saliva Ejector - ASA Fresh",6000,"Disposables"],[31,"Saliva Ejector - Plus IT",5000,"Disposables"],[32,"Micro Applicators",3000,"Clinical"],[33,"Micro Brushes",2000,"Clinical"],[34,"Mixing Tips - Yellow",8800,"Clinical"],[35,"Plastic Wedges with Holes",5000,"Clinical"],[36,"Plastic Wedges with Holes - Discount",4500,"Clinical"],[37,"Alwings Sensor Sleeves - Size 1 Small",11000,"Protection"],[38,"Alwings Sensor Sleeves - Size 2 Large",11000,"Protection"],[39,"Smart Dam Silk Blue - Blue Pack",17000,"Materials"],[40,"Smart Dam Silk Blue - Green Pack",15000,"Materials"],[41,"Tokuso Glass Ionomer",64000,"Materials"],[42,"Topical Anesthetic Gel",7700,"Materials"],[43,"Impression Tray",4000,"Trays"],[44,"Fara Dent Impression Trays",3000,"Trays"],[45,"Shark Impression Trays",4000,"Trays"],[46,"Disposable Tray - Medium",3000,"Trays"],[47,"Brilliant Tray",4000,"Trays"],[48,"Towel Tray",6000,"Trays"],[49,"Torna Pleat Night Guard",16000,"Materials"],[50,"Pouch - 57x130 mm",4500,"Sterilization"],[51,"Alwings Pouch - 70x260 mm",7500,"Sterilization"],[52,"Opti Med Pouch - 90x260 mm",9500,"Sterilization"]];
-const STAFF = [{"id": "u-owner", "role": "owner", "name": "Ahmad", "email": "owner@vertexdental.iq", "salt": "0c16f8876e6bf793", "hash": "d4bc035cacb0a3aa5234559df25021c02b128a2911f1b136e58fb884cb5cc33d"}, {"id": "u-a1", "role": "admin", "name": "Admin 1", "email": "admin1@vertexdental.iq", "salt": "ac9c944c3e9c73c6", "hash": "c545cf3b44624f83bee484f278c729fff1773c1ba5103e9b747b12c0de8792a0"}, {"id": "u-a2", "role": "admin", "name": "Admin 2", "email": "admin2@vertexdental.iq", "salt": "b64aa2c6628b18f2", "hash": "ac06c98042d2ac4c105524d429d2693dfcd7cf4328b1d01fd77d404348ce1832"}, {"id": "u-a3", "role": "admin", "name": "Yusf", "email": "admin3@vertexdental.iq", "salt": "abe347e9050ca986", "hash": "3d5e8be6ca1c681ba02b20bc12b6dab12b18a47e8587e2cf6377b5f78e6ebeee"}, {"id": "u-r1", "role": "rep", "name": "Dr. Aso", "email": "aso.rep@vertexdental.iq", "salt": "37e45c76ca3a99d8", "hash": "8fd9faa2dbdf92c2693e5a88d40742479151f2ce12ed60d4cc084ad202128b99"}, {"id": "u-r2", "role": "rep", "name": "Dr. Omar", "email": "omar.rep@vertexdental.iq", "salt": "f4f743b17f82b54a", "hash": "c36b951bdb615f93f965a77e92c13989a2dc89780e4e1db4fcc7adbc1cba9202"}];
+const STAFF = [{"id": "u-owner", "role": "owner", "name": "Ahmad", "email": "owner@vertexdental.iq"}];   // everyone else makes their own account; the owner sets their type
 const KEY = "vx4";
 const LOW = 5;
 const STAGES = [1, 2, 3, 4, 5];
@@ -56,6 +56,9 @@ const packValue = p => p.items.reduce((s, [id, q]) => { const x = prod(id); retu
 const packCost = p => p.items.reduce((s, [id, q]) => { const x = prod(id); return s + (x ? x.cost * q : 0); }, 0);
 const packCount = p => p.items.reduce((s, [, q]) => s + q, 0);
 const unitCost = (k, id) => { const r = ref(k, id); return !r ? 0 : k === "item" ? r.cost : k === "pack" ? packCost(r) : (r.cost || 0); };
+const DEF_PERMS = {admin:["rc", "posts"], rep:["rc", "cat"]};
+const permsOf = u => !u ? [] : u.role === "owner" ? ["rc", "posts", "cat"] : Array.isArray(u.perms) ? u.perms : (DEF_PERMS[u.role] || []);
+const can = k => permsOf(ME).includes(k);
 const isStaff = u => u && (u.role === "owner" || u.role === "admin");
 function avail(k, id) {
   if (k === "course") return Infinity;
@@ -150,7 +153,7 @@ function blank() {
    security rules check}. The plain fields win over the JSON. Costs live in "sec" (owner only). */
 const FB_CFG = {apiKey:"AIzaSyDDDT8qftrnt8quSt5GLJfIvU869gQsB9k", authDomain:"vertex-dental-9fbf1.firebaseapp.com", projectId:"vertex-dental-9fbf1", storageBucket:"vertex-dental-9fbf1.firebasestorage.app", messagingSenderId:"674788364631", appId:"1:674788364631:web:aee226557cbae60e86ae12"};
 const COLS = ["products", "packages", "courses", "tx", "expenses", "posts", "clients", "users"];
-const TOP = {tx:["by", "status", "channel"], users:["role", "on", "email"], posts:["by", "status"]};
+const TOP = {tx:["by", "status", "channel"], users:["role", "on", "email", "perms"], posts:["by", "status"]};
 const SECRET = {products:1, courses:1, tx:1};
 let FB = null, ON = false, READY = false, UNSUB = [], LAST = {}, LASTS = {}, PUB = {}, SEC = {}, PENDING = null, SEEDED = false;
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -160,7 +163,7 @@ function split(c, r) {
   const o = clone(r); let sec = null;
   if (c === "products" || c === "courses") { sec = {cost:o.cost || 0}; delete o.cost; }
   if (c === "tx") { sec = {costTotal:o.costTotal || 0, lc:(o.lines || []).map(l => l.cost || 0)}; delete o.costTotal; (o.lines || []).forEach(l => { delete l.cost; }); }
-  const d = {j:JSON.stringify(o)}; for (const k of TOP[c] || []) d[k] = o[k] ?? null;
+  const d = {j:JSON.stringify(o)}; for (const k of TOP[c] || []) d[k] = k === "perms" ? (c === "users" ? permsOf(o) : o[k]) : o[k] ?? null;
   return [d, sec && JSON.stringify(sec)];
 }
 function joinRec(c, d, sj) {
@@ -184,9 +187,13 @@ function rebuild(c) {
   if (c === "products") for (const p of D.packages) if (p.price == null) p.price = packValue(p);
 }
 let redrawT = 0;
+let STARTED = "";   // my type when the listeners started
 function redraw() {
   if (REAL) { REAL = user(REAL.id) || REAL; ME = user(ME.id) || ME; }
   else if (ME) ME = user(ME.id) || ME;
+  const me = REAL || ME;
+  if (me && STARTED && me.role !== STARTED) { const m = {...me}; stopAll(); D.users = [m]; REAL = null; ME = m; startAll(m); try { location.hash = typeof PAGES !== "undefined" && PAGES[m.role] ? HOME(m.role) : "#shop"; } catch {} }
+  if (me && me.on === false) { U.err = tr("This account is off."); signOut(); return; }
   clearTimeout(redrawT);
   redrawT = setTimeout(() => {
     const a = document.activeElement;
@@ -212,15 +219,17 @@ function listenSec() {
     redraw();
   }, e => console.warn("sec", e.code)));
 }
-function stopAll() { UNSUB.forEach(f => f()); UNSUB = []; LAST = {}; LASTS = {}; PUB = {}; SEC = {}; D = emptyD(); }
+function stopAll() { STARTED = ""; UNSUB.forEach(f => f()); UNSUB = []; LAST = {}; LASTS = {}; PUB = {}; SEC = {}; D = emptyD(); }
 function startAll(me) {
-  const db = FB.db, team = PAGES_ROLES.has(me.role), owner = me.role === "owner";
+  const db = FB.db, team = PAGES_ROLES.has(me.role), owner = me.role === "owner"; STARTED = me.role;
   if (owner) listenSec();
   listen("products", db.collection("products"), snap => { if (owner && !SEEDED && !snap.metadata.fromCache) { SEEDED = true; if (snap.empty) seed(); } });
   listen("packages", db.collection("packages"));
   listen("courses", db.collection("courses"));
   listen("posts", db.collection("posts"));
-  if (team) { listen("tx", db.collection("tx")); listen("clients", db.collection("clients")); listen("users", db.collection("users"), () => { if (owner && !REAL) restoreSession(); }); }
+  if (team) {   // also watch my own account, so a change of type reaches me even if I lose access to the list
+    UNSUB.push(db.collection("users").doc(me.id).onSnapshot(d => { const r = d.data(); if (r && (r.role !== STARTED || r.on === false)) { PUB.users = PUB.users || {}; PUB.users[d.id] = r; rebuild("users"); redraw(); } }, () => {}));
+    listen("tx", db.collection("tx")); listen("clients", db.collection("clients")); listen("users", db.collection("users"), () => { if (owner && !REAL) restoreSession(); }); }
   else { listen("tx", db.collection("tx").where("by", "==", me.id)); listenMe(db.collection("users").doc(me.id)); }
   if (owner) listen("expenses", db.collection("expenses"));
 }

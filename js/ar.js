@@ -1,6 +1,12 @@
 "use strict";
 /* Arabic text. English is the key. Item names and prices stay in English. */
 const AR = {
+"People":"الأشخاص",
+"Everyone who made an account. Tap a person to make them Admin or Rep.":"كل من أنشأ حساباً. اضغط على شخص لتجعله مشرفاً أو مندوباً.",
+"What can they do?":"ماذا يستطيع أن يفعل؟",
+"Make receipts":"إنشاء وصولات",
+"Approve posts":"الموافقة على المنشورات",
+"Their receipts always wait for your OK.":"وصولاته تنتظر موافقتك دائماً.",
 "Loading":"جارٍ التحميل",
 "Not allowed.":"غير مسموح.",
 "Not saved. Check your internet.":"لم يُحفظ. تأكد من الإنترنت.",

@@ -1,6 +1,12 @@
 "use strict";
 /* Kurdish (Sorani) text. English is the key. Item names and prices stay in English. */
 const KU = {
+"People":"خەڵک",
+"Everyone who made an account. Tap a person to make them Admin or Rep.":"هەموو ئەوانەی هەژماریان دروستکردووە. کرتە لە کەسێک بکە بۆ ئەوەی بیکەیت بە بەڕێوەبەر یان نوێنەر.",
+"What can they do?":"دەتوانێت چی بکات؟",
+"Make receipts":"دروستکردنی پسوڵە",
+"Approve posts":"پەسەندکردنی پۆستەکان",
+"Their receipts always wait for your OK.":"پسوڵەکانی هەمیشە چاوەڕێی ڕەزامەندی تۆ دەکەن.",
 "Loading":"بارکردن",
 "Not allowed.":"ڕێگەپێنەدراوە.",
 "Not saved. Check your internet.":"پاشەکەوت نەکرا. ئینتەرنێت بپشکنە.",

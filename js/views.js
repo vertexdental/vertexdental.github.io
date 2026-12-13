@@ -77,10 +77,14 @@ const okCount = () => waitPosts().length + waitCmts().length + (isOwner() ? wait
 /* ---------- Routing ---------- */
 const NAV = {
   owner:[["o/sales","Sales","sell",["o/sell"]],["o/stock","Stock","stock",["o/buy"]],["o/ok","Approve","ok"],["o/data","Data","data"],["shop","Shop","shop"]],
-  admin:[["a/rc","Receipts","sell",["a/new"]],["a/ok","Approve","ok"],["shop","Shop","shop"]],
+  admin:[["a/rc","Receipts","sell",["a/new"]],["a/ok","Approve","ok"],["a/cat","Catalogue","book"],["shop","Shop","shop"]],
   rep:[["r/home","My month","target"],["r/new","New receipt","plus"],["r/cat","Catalogue","book"],["shop","Shop","shop"]]
 };
-const PAGES = {owner:["o/sales","o/sell","o/stock","o/buy","o/ok","o/data"], admin:["a/rc","a/new","a/ok"], rep:["r/home","r/new","r/cat"]};
+const ALL_PAGES = {owner:["o/sales","o/sell","o/stock","o/buy","o/ok","o/data"], admin:["a/rc","a/new","a/ok","a/cat"], rep:["r/home","r/new","r/cat"]};
+const NEEDS = {"a/new":"rc", "r/new":"rc", "a/ok":"posts", "r/cat":"cat", "a/cat":"cat"};   // page -> permission it needs
+const allowed = k => !NEEDS[k] || can(NEEDS[k]);
+const PAGES = new Proxy(ALL_PAGES, {get:(o, r) => o[r] && o[r].filter(allowed)});
+const navOf = r => NAV[r].filter(([k]) => allowed(k));
 const HOME = r => "#" + PAGES[r][0];
 function custTabs() {
   const role = PAGES[ME.role] ? U.view : ME.role;
@@ -99,7 +103,7 @@ function route() {
   const ok = custTabs().map(t => t[0]);
   return {k:"store", p:ok.includes(h) ? h : "shop"};
 }
-const VIEWS = {"o/sales":vSales, "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":vStock, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "o/data":vData, "a/rc":vMine, "r/home":vRepHome, "r/cat":vCatalogue};
+const VIEWS = {"a/cat":() => vCatalogue(), "o/sales":vSales, "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":vStock, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "o/data":vData, "a/rc":vMine, "r/home":vRepHome, "r/cat":vCatalogue};
 
 let lastR = "";
 function render() {
@@ -110,7 +114,7 @@ function render() {
   if (r.k === "auth") { app.innerHTML = vAuth(); lastR = ""; afterRender(); return; }
   let nav, body, bar = "";
   if (r.k === "work") {
-    nav = NAV[ME.role].map(([k, l, ic, sub = []]) => ({href:"#" + k, l, ic, on:k === r.p || sub.includes(r.p), n:k.endsWith("/ok") ? okCount() : k === "o/stock" ? lowItems().length : 0}));
+    nav = navOf(ME.role).map(([k, l, ic, sub = []]) => ({href:"#" + k, l, ic, on:k === r.p || sub.includes(r.p), n:k.endsWith("/ok") ? okCount() : k === "o/stock" ? lowItems().length : 0}));
     body = VIEWS[r.p]();
     if (/sell|new|buy/.test(r.p)) bar = `<div class="bar-act" id="bar">${draftBar(r.p === "o/buy" ? "buy" : "sell")}</div>`;
   } else {
@@ -274,7 +278,7 @@ function owedGroups(list) {
 /* Admin: my receipts */
 function vMine() {
   const mine = D.tx.filter(t => t.by === ME.id && t.type === "sale");
-  return `${head(tr("Receipts"), `<a class="btn go" href="#a/new">${I.plus}${tr("New receipt")}</a>`)}${listOf(mine, U.sn)}`;
+  return `${head(tr("Receipts"), can("rc") ? `<a class="btn go" href="#a/new">${I.plus}${tr("New receipt")}</a>` : "")}${listOf(mine, U.sn)}`;
 }
 /* Representative */
 function vRepHome() {
@@ -283,7 +287,7 @@ function vRepHome() {
   const rk = reps().filter(u => u.on).map(u => [u.id, repMonth(u.id)]).sort((a, b) => b[1] - a[1]), pos = rk.findIndex(x => x[0] === ME.id) + 1;
   return `<section class="panel hero-rep">${ring(v, t, true)}<div style="flex:1;min-width:170px"><span class="muted b">${fmtMonth(m)}</span><div class="bignum" dir="ltr"><span data-count="${v}">${num(v)}</span> <small>IQD</small></div>
     <div class="note">${t ? `${tr("Target")}: <span dir="ltr">${moneyT(t)}</span>` : tr("No target yet")}</div>${t ? `<div class="b" style="margin-top:6px">${left ? `${tr("Left")}: <span dir="ltr">${moneyT(left)}</span>` : `<span class="up">🎉 ${tr("Target reached")}</span>`}</div>` : ""}${rk.length > 1 && v > 0 ? `<div class="b" style="margin-top:6px">${["🥇","🥈","🥉"][pos - 1] || "🏅"} ${tr("Rank")}: ${pos} / ${rk.length}</div>` : ""}</div></section>
-  <a class="btn go wide big-btn" href="#r/new">${I.plus}${tr("New receipt")}</a>
+  ${can("rc") ? `<a class="btn go wide big-btn" href="#r/new">${I.plus}${tr("New receipt")}</a>` : ""}
   <h2 class="h2">${tr("My receipts")}</h2>${listOf(mine, U.sn)}`;
 }
 
@@ -309,7 +313,7 @@ function catDlg(id) {
   const p = prod(id); if (!p) return;
   openDlg(`<div class="dlg">${dhead(`<span dir="ltr" class="en">${esc(p.name)}</span>`)}<div class="in"><img src="${esc(p.img)}" alt="" class="big-img" style="max-height:60vh">${p.desc ? `<p>${esc(p.desc)}</p>` : ""}
     <div class="tot g"><span>${tr("Price")}</span><span>${money(p.price)}</span></div><p class="note">${p.stock > 0 ? tr("In stock") : tr("Sold out")}</p></div>
-    <footer><button class="btn go" type="button" data-a="cat2rc" data-v="${p.id}" ${p.stock > 0 ? "" : "disabled"}>${I.plus}${tr("Add to receipt")}</button></footer></div>`);
+    ${can("rc") ? `<footer><button class="btn go" type="button" data-a="cat2rc" data-v="${p.id}" ${p.stock > 0 ? "" : "disabled"}>${I.plus}${tr("Add to receipt")}</button></footer>` : ""}</div>`);
 }
 
 /* Sell / Buy receipt editor */
@@ -449,7 +453,7 @@ function period() {
 }
 const reps = () => D.users.filter(u => u.role === "rep");
 function vData() {
-  const tabs = [["over", tr("Overview")], ["spend", tr("Spends")], ["team", tr("Team")]];
+  const tabs = [["over", tr("Overview")], ["spend", tr("Spends")], ["team", tr("People")]];
   return `${head(tr("Data"))}<div class="chips" data-keep="dtab" style="margin-bottom:14px">${tabs.map(([k, l]) => `<button class="chip" type="button" data-a="dtab" data-v="${k}" aria-pressed="${U.dtab === k}">${l}</button>`).join("")}</div>
   ${({over:dOver, spend:dSpend, team:dTeam}[U.dtab] || dOver)()}`;
 }
@@ -491,23 +495,33 @@ function expDlg(id) {
     <footer>${id ? `<button class="btn no" type="button" data-a="expdel" data-v="${id}">${I.trash}</button>` : ""}<button class="btn pri" type="button" data-a="expsave">${tr("Save")}</button></footer></form>`);
 }
 function dTeam() {
-  const row = u => `<button class="li" type="button" data-a="uedit" data-v="${u.id}"><span class="tb user">${esc(initials(u.name))}</span><div class="tx"><b>${esc(u.name)} ${u.on ? "" : `<span class="pill p-off">${tr("Off")}</span>`}</b><span class="note" dir="ltr" style="unicode-bidi:plaintext">${esc(u.email)}</span></div><span class="note">${u.role === "rep" ? (u.target ? num(u.target) : "") : u.role === "student" ? tr("Stage {0}", u.stage) : roleName(u.role)}</span></button>`;
-  const cust = D.users.filter(u => (u.role === "doctor" || u.role === "student") && !u.demo);
-  return `<div class="row" style="margin-bottom:12px"><button class="btn pri" type="button" data-a="unew" data-v="rep">${I.plus}${tr("Rep")}</button><button class="btn" type="button" data-a="unew" data-v="admin">${I.plus}${tr("Admin")}</button></div>
-  <h2 class="h2">${tr("Reps")}</h2><div class="list" style="margin-bottom:18px">${reps().map(row).join("") || `<p class="muted" style="padding:14px">${tr("Nothing yet")}</p>`}</div>
-  <h2 class="h2">${tr("Owner & admins")}</h2><div class="list" style="margin-bottom:18px">${D.users.filter(u => u.role === "owner" || u.role === "admin").map(row).join("")}</div>
-  <h2 class="h2">${tr("Customers")} · ${cust.length}</h2>${cust.length ? `<div class="list">${cust.slice().reverse().slice(0, 100).map(row).join("")}</div>` : `<p class="muted">${tr("Nothing yet")}</p>`}`;
+  const q = (U.pq || "").trim().toLowerCase();
+  const hit = u => !q || (u.name + " " + u.email + " " + (u.phone || "")).toLowerCase().includes(q);
+  const tag = u => u.role === "rep" ? `<span class="pill p-done">${tr("Rep")}</span>` : u.role === "admin" ? `<span class="pill p-approved">${tr("Admin")}</span>` : u.role === "owner" ? `<span class="pill p-pending">${tr("Owner")}</span>` : `<span class="note">${u.role === "student" ? tr("Student") + " " + u.stage : tr("Doctor")}</span>`;
+  const row = u => `<button class="li" type="button" data-a="uedit" data-v="${u.id}"><span class="tb user">${esc(initials(u.name))}</span><div class="tx"><b>${esc(u.name)} ${u.on ? "" : `<span class="pill p-off">${tr("Off")}</span>`}</b><span class="note" dir="ltr" style="unicode-bidi:plaintext">${esc(u.email)}</span></div>${tag(u)}</button>`;
+  const ppl = D.users.filter(u => !u.demo && hit(u));
+  const team = ppl.filter(u => u.role === "owner" || u.role === "admin" || u.role === "rep"), cust = ppl.filter(u => u.role === "doctor" || u.role === "student").slice().reverse();
+  return `<p class="note" style="margin:-4px 0 12px">${tr("Everyone who made an account. Tap a person to make them Admin or Rep.")}</p>
+  <input type="search" data-i="pq" value="${esc(U.pq || "")}" placeholder="${tr("Search")}" style="margin-bottom:14px">
+  <h2 class="h2">${tr("Team")} · ${team.length}</h2><div class="list" style="margin-bottom:18px">${team.map(row).join("")}</div>
+  <h2 class="h2">${tr("Customers")} · ${cust.length}</h2>${cust.length ? `<div class="list">${cust.slice(0, 200).map(row).join("")}</div>` : `<p class="muted">${tr("Nothing yet")}</p>`}`;
 }
-function userDlg(id, role) {
-  const u = id ? user(id) : {id:"", name:"", email:"", phone:"", role, target:0, on:true};
-  openDlg(`<form class="dlg" id="userF" data-id="${u.id}" data-role="${u.role}">${dhead(id ? esc(u.name) : tr(role === "rep" ? "Rep" : "Admin"))}<div class="in">
-    ${id ? `<p class="muted">${roleName(u.role)} · <span dir="ltr">${esc(u.email)}</span></p>` : ""}
+const PERMS = [["rc", "Make receipts"], ["posts", "Approve posts"], ["cat", "Catalogue"]];
+let UD = null;   // the person being edited
+function userDlg(id) {
+  if (id) { const u = user(id); if (!u) return; UD = {...u, perms:permsOf(u)}; }
+  const u = UD, me = u.role === "owner";
+  const types = [["doctor", tr("Doctor")], ["student", tr("Student")], ["admin", tr("Admin")], ["rep", tr("Rep")]];
+  openDlg(`<form class="dlg" id="userF" data-id="${u.id}">${dhead(esc(u.name))}<div class="in">
+    <p class="muted"><span dir="ltr">${esc(u.email)}</span>${u.phone ? ` · <span dir="ltr">${esc(u.phone)}</span>` : ""}</p>
+    ${me ? "" : `<div><div class="lbl">${tr("Type")}</div><div class="chips" role="group" style="flex-wrap:wrap">${types.map(([k, l]) => `<button class="chip" type="button" data-a="utype" data-v="${k}" aria-pressed="${u.role === k}">${l}</button>`).join("")}</div></div>`}
+    ${u.role === "student" ? `<label class="f">${tr("Stage")}<select name="stage">${STAGES.map(x => `<option value="${x}" ${u.stage === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>` : ""}
+    ${u.role === "admin" || u.role === "rep" ? `<div><div class="lbl">${tr("What can they do?")}</div>${PERMS.map(([k, l]) => `<label class="ck"><input type="checkbox" data-i="uperm" data-k="${k}" ${u.perms.includes(k) ? "checked" : ""}> ${tr(l)}</label>`).join("")}
+      <p class="note">${tr("Their receipts always wait for your OK.")}</p></div>` : ""}
     <label class="f">${tr("Name")}<input type="text" name="name" value="${esc(u.name)}"></label>
-    ${id ? "" : `<label class="f">${tr("Email")}<input type="email" name="email" dir="ltr"></label>`}
-    <label class="f">${tr("Phone")}<input type="tel" name="phone" value="${esc(u.phone)}" dir="ltr"></label>
+    <label class="f">${tr("Phone")}<input type="tel" name="phone" value="${esc(u.phone || "")}" dir="ltr"></label>
     ${u.role === "rep" ? `<label class="f">${tr("Monthly target")} (IQD)<input type="number" inputmode="numeric" name="target" value="${u.target || ""}" step="50000" min="0"></label>` : ""}
-    <label class="f">${id ? tr("New password") : tr("Password")}<input type="text" name="pw" autocomplete="off" dir="ltr"></label>
-    ${id && u.role !== "owner" ? `<label class="ck"><input type="checkbox" name="on" ${u.on ? "checked" : ""}> ${tr("Active")}</label>` : ""}</div>
+    ${me ? "" : `<label class="ck"><input type="checkbox" name="on" ${u.on ? "checked" : ""}> ${tr("Active")}</label>`}</div>
     <footer><button class="btn pri" type="button" data-a="usave">${tr("Save")}</button></footer></form>`);
 }
 
@@ -821,23 +835,18 @@ const A = {
     save(); closeDlg(); toast("✓"); render();
   },
   expdel(v, b) { if (!arm(b)) return; D.expenses = D.expenses.filter(x => x.id !== v); save(); closeDlg(); render(); },
-  unew(v) { userDlg("", v); },
   uedit(v) { userDlg(v); },
-  async usave() {
-    const f = $("#userF"), g = n => f.elements[n];
-    if (f.dataset.id) {
-      const u = user(f.dataset.id);
-      u.name = g("name").value.trim() || u.name; u.phone = g("phone").value.trim();
-      if (g("target")) u.target = Math.round(+g("target").value || 0);
-      if (g("on")) u.on = g("on").checked;
-      const pw = g("pw").value;
-      if (pw) { if (pw.length < 6) return toast(tr("Password needs at least 6 characters.")); const err = await setPassword(u, pw); if (err) { save(); return toast(err); } }
-      save();
-    } else {
-      const [, err] = await createUser({name:g("name").value, email:g("email").value, phone:g("phone").value, pw:g("pw").value, role:f.dataset.role, target:g("target") ? g("target").value : 0});
-      if (err) return toast(err);
+  utype(v) { const f = $("#userF"); if (f) { UD.name = f.elements.name.value; UD.phone = f.elements.phone.value; } UD.role = v; UD.perms = DEF_PERMS[v] ? [...DEF_PERMS[v]] : []; if (v === "student" && !UD.stage) UD.stage = 1; userDlg(); },
+  usave() {
+    const f = $("#userF"), g = n => f.elements[n], u = user(UD.id); if (!u) return;
+    u.name = g("name").value.trim() || u.name; u.phone = g("phone").value.trim();
+    if (u.role !== "owner") {
+      u.role = UD.role; u.perms = u.role === "admin" || u.role === "rep" ? UD.perms : [];
+      u.stage = u.role === "student" ? +(g("stage") ? g("stage").value : UD.stage || 1) : 0;
+      u.target = u.role === "rep" && g("target") ? Math.round(+g("target").value || 0) : 0;
+      u.on = g("on").checked;
     }
-    closeDlg(); toast("✓"); render();
+    save(); closeDlg(); toast("✓"); render();
   },
   kedit(v) { packDlg(v || ""); },
   pdadd() { PD.items.push([D.products[0].id, 1]); packDlg(); },
@@ -889,6 +898,8 @@ const IN = {
   },
   dpaid(e) { D2[e.dataset.m].paid = e.checked; },
   dline(e) { const m = e.dataset.m, l = D2[m].lines[+e.dataset.n]; if (!l) return; const v = Math.max(0, Math.round(+e.value || 0)); l[e.dataset.k] = e.dataset.k === "qty" ? Math.max(1, v) : v; updDraft(m); },
+  uperm(e) { const k = e.dataset.k; UD.perms = UD.perms.filter(x => x !== k); if (e.checked) UD.perms.push(k); },
+  pq(e) { U.pq = e.value; render(); const i = document.querySelector("[data-i=pq]"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } },
   ofee(e) { const t = D.tx.find(x => x.id === e.dataset.v); if (t) { t.fee = Math.max(0, Math.round(+e.value || 0)); save(); } },
   omsg(e) { const t = D.tx.find(x => x.id === e.dataset.v); if (t) { t.msg = e.value; save(); } },
   pd(e) { PD[e.dataset.k] = e.dataset.k === "price" ? +e.value || 0 : e.value; },
@@ -899,7 +910,7 @@ const IN = {
   async photo(e) { const f = e.files && e.files[0]; if (!f) return; if (f.size > 8e6) return toast(tr("Choose a smaller photo.")); try { PHOTO = await shrink(f); const p = $("#iprev"); p.src = PHOTO; p.hidden = false; } catch { toast(tr("That photo could not be read.")); } },
   restore(e) { const f = e.files && e.files[0]; if (!f) return; f.text().then(t => { const j = JSON.parse(t); if (!j || j.v !== 4 || !Array.isArray(j.tx)) throw 0; for (const k of ["products", "packages", "courses", "tx", "expenses", "posts", "clients"]) if (Array.isArray(j[k])) D[k] = j[k]; save(); closeDlg(); toast("✓"); render(); }).catch(() => toast(tr("That file is not a Vertex backup."))); }
 };
-const TYPING = new Set(["q","cq","stq","cf","dq","dset","dline","pd","pdl","omsg","ofee"]);
+const TYPING = new Set(["pq","q","cq","stq","cf","dq","dset","dline","pd","pdl","omsg","ofee"]);
 
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-a]"); if (!b || b.disabled) return;
