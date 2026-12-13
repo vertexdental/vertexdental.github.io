@@ -105,6 +105,8 @@ const KU = {
 "Getting your shop ready…":"دوکانەکەت ئامادە دەکەین…",
 "Loading the latest prices…":"نوێترین نرخەکان بار دەکەین…",
 "Almost there…":"خەریکە تەواو دەبێت…",
+"Music":"مۆسیقا",
+"Howl":"لووراندن",
 "The Wolf":"گورگ",
 "Only you can see this.":"تەنها تۆ ئەمە دەبینیت.",
 "New task…":"کاری نوێ…",

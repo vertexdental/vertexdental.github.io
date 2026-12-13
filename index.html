@@ -300,6 +300,32 @@ dialog::backdrop{background:var(--shade)}
 @media (max-width:420px){.logo img{width:46px;height:40px;max-width:none;object-fit:cover;object-position:left center}}
 @media (prefers-reduced-motion:reduce){.toast,.fade,.bar i,.hb .t i,.ring .fg{animation:none;transition:none}}
 .spin{width:28px;height:28px;border:3px solid var(--line,#ddd);border-top-color:var(--pri,#0b6);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+
+/* The Wolf: night scene behind the page */
+#wolfbg{display:none;position:fixed;inset:0;z-index:0;pointer-events:none}#wolfbg svg{width:100%;height:100%;display:block}
+body.wolfpage{background:#03060f}.wolfpage #wolfbg{display:block}.wolfpage #app{position:relative;z-index:1}
+.wolfpage main{--bg:transparent;--ink:#eef3fa;--soft:#a7b6cb;--line:#ffffff1f;--panel:#0b1630c7;--card:#0d1a36d9;--blue:#7cb8ff;--blue2:#16305a;--green:#45d197;--green2:#103a2a;--red:#ff8a7a;--red2:#3e1d1a;color:var(--ink)}
+.wolfpage main .chip[aria-pressed=true]{background:#eef3fa;border-color:#eef3fa;color:#0b1630}
+.wolfpage main .wg,.wolfpage main .panel,.wolfpage main .li{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#wstars circle{animation:twk 3s ease-in-out infinite}
+@keyframes twk{50%{opacity:.15}}
+.wmglow{transform-origin:105px 165px;animation:mglow 5s ease-in-out infinite}@keyframes mglow{50%{transform:scale(1.12);opacity:.75}}
+.wcloud.c1{animation:cl1 46s linear infinite}.wcloud.c2{animation:cl2 70s linear infinite}
+@keyframes cl1{from{transform:translate(-120px,190px)}to{transform:translate(520px,190px)}}
+@keyframes cl2{from{transform:translate(520px,120px)}to{transform:translate(-140px,120px)}}
+.wfog.f1{animation:fog 14s ease-in-out infinite alternate}.wfog.f2{animation:fog 18s ease-in-out infinite alternate-reverse}@keyframes fog{to{transform:translateX(60px)}}
+.wshoot{opacity:0;animation:shoot 9s 3s linear infinite}@keyframes shoot{0%{opacity:0;transform:translate(0,0)}2%{opacity:1}8%{opacity:0;transform:translate(-160px,80px)}100%{opacity:0;transform:translate(-160px,80px)}}
+.weye{animation:eye 4s ease-in-out infinite}@keyframes eye{0%,90%,100%{opacity:1}94%{opacity:.1}}
+#wwolf .wwaves circle{fill:none;stroke:#9cd0ff;stroke-width:2;opacity:0}
+.howl #wwolf>path:first-child{transform-box:fill-box;transform-origin:50% 100%;animation:hw 3s ease-in-out}
+@keyframes hw{20%,70%{transform:translateY(-3px) scaleY(1.03)}}
+.howl .weye{fill:#e6f3ff;filter:drop-shadow(0 0 4px #9cd0ff)}
+.howl .wwaves circle{animation:wave 1.5s ease-out 2}.howl .wwaves circle:nth-child(2){animation-delay:.5s}.howl .wwaves circle:nth-child(3){animation-delay:1s}
+#wwolf .wwaves circle{transform-box:fill-box;transform-origin:center}
+@keyframes wave{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(7)}}
+.howl .wmglow{animation:mflare 3s ease-in-out}@keyframes mflare{40%{transform:scale(1.35);opacity:1}}
+.wsnd{display:flex;gap:8px}.wsnd .btn{min-width:46px;padding:0 12px}
+@media (prefers-reduced-motion:reduce){#wolfbg *{animation:none!important}}
 /* Loading screen */
 .splash{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;overflow:hidden;color:#fff;font-family:inherit;
   background:radial-gradient(120% 80% at 50% 38%,#1d4f9a 0%,#0b1b33 55%,#050c18 100%)}
@@ -370,6 +396,26 @@ dialog::backdrop{background:var(--shade)}
 </style>
 </head>
 <body>
+<div id="wolfbg" aria-hidden="true"><svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice">
+<defs><linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03060f"/><stop offset=".55" stop-color="#0b1d44"/><stop offset="1" stop-color="#1a3a78"/></linearGradient>
+<radialGradient id="wmg"><stop offset="0" stop-color="#bfe0ff" stop-opacity=".55"/><stop offset=".45" stop-color="#5aa0ff" stop-opacity=".18"/><stop offset="1" stop-color="#5aa0ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="wmoon" cx=".4" cy=".35"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#dbe9ff"/><stop offset="1" stop-color="#a9c6f0"/></radialGradient>
+<filter id="wblur"><feGaussianBlur stdDeviation="8"/></filter></defs>
+<rect width="400" height="800" fill="url(#wsky)"/>
+<g id="wstars"></g>
+<line class="wshoot" x1="300" y1="60" x2="350" y2="40" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+<circle class="wmglow" cx="105" cy="165" r="130" fill="url(#wmg)"/>
+<g class="wmoon"><circle cx="105" cy="165" r="46" fill="url(#wmoon)"/><circle cx="90" cy="150" r="8" fill="#c4d6f2" opacity=".6"/><circle cx="122" cy="180" r="11" fill="#c4d6f2" opacity=".5"/><circle cx="112" cy="146" r="4" fill="#c4d6f2" opacity=".6"/></g>
+<g class="wcloud c1" opacity=".55"><ellipse cx="0" cy="0" rx="70" ry="13" fill="#1d3768"/><ellipse cx="-25" cy="-8" rx="32" ry="12" fill="#1d3768"/><ellipse cx="22" cy="-10" rx="26" ry="11" fill="#1d3768"/></g>
+<g class="wcloud c2" opacity=".4"><ellipse cx="0" cy="0" rx="90" ry="12" fill="#22407a"/><ellipse cx="30" cy="-9" rx="36" ry="12" fill="#22407a"/></g>
+<path d="M0,600 L40,560 L80,585 L130,520 L175,575 L215,540 L260,590 L310,530 L360,570 L400,545 L400,800 L0,800 Z" fill="#0f2250"/>
+<path d="M0,660 L50,625 L95,650 L150,610 L200,655 L240,630 L290,668 L340,640 L400,660 L400,800 L0,800 Z" fill="#0a1838"/>
+<ellipse class="wfog f1" cx="120" cy="720" rx="200" ry="26" fill="#5b86c9" opacity=".18" filter="url(#wblur)"/>
+<path d="M150,800 L170,748 Q205,726 260,730 Q330,726 370,742 L400,760 L400,800 Z" fill="#03050b"/>
+<g id="wwolf" transform="translate(162,512) scale(.75)"><path d="M52,28 Q78,38 100,50 Q112,54 120,60 L128,28 L139,60 L151,38 L154,72 Q160,80 164,84 L174,90 L168,97 L180,104 L174,111 L186,120 L180,126 Q192,152 206,176 Q240,212 252,258 Q258,292 236,304 L262,302 Q292,304 300,316 L106,316 Q100,306 114,302 L116,258 Q116,236 110,214 Q102,196 104,178 L96,172 L103,164 L94,156 L100,148 L92,140 L98,130 Q92,110 94,98 L88,88 Q78,70 64,52 L76,58 Q86,64 94,68 L90,58 Q70,44 52,28 Z" fill="#03050b"/><path d="M150,316 Q146,270 160,238" stroke="#0a1838" stroke-width="3" fill="none"/><circle class="weye" cx="111" cy="66" r="2.6" fill="#9cd0ff"/>
+<g class="wwaves"><circle cx="50" cy="26" r="10"/><circle cx="50" cy="26" r="10"/><circle cx="50" cy="26" r="10"/></g></g>
+<ellipse class="wfog f2" cx="300" cy="770" rx="220" ry="24" fill="#5b86c9" opacity=".16" filter="url(#wblur)"/>
+</svg></div>
 <div id="app"><div class="splash" role="status"><div class="glow"></div><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="slogo"><span class="ring"></span><span class="ring r2"></span><span class="ic"><img src="img/icon-512.png" alt="Vertex Dental Supply"></span></div><div class="name" dir="ltr"><span style="animation-delay:0.45s">V</span><span style="animation-delay:0.53s">E</span><span style="animation-delay:0.61s">R</span><span style="animation-delay:0.69s">T</span><span style="animation-delay:0.77s">E</span><span style="animation-delay:0.85s">X</span></div><div class="vsub" dir="ltr">DENTAL SUPPLY</div><div class="bar"><i></i></div><div class="tips"><span>Getting your shop ready…</span><span>Loading the latest prices…</span><span>Almost there…</span></div></div></div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -378,7 +424,7 @@ dialog::backdrop{background:var(--shade)}
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 17;
+const APPV = 18;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -386,9 +432,9 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=17"></script>
-<script src="js/ku.js?v=17"></script>
-<script src="js/core.js?v=17"></script>
-<script src="js/views.js?v=17"></script>
+<script src="js/ar.js?v=18"></script>
+<script src="js/ku.js?v=18"></script>
+<script src="js/core.js?v=18"></script>
+<script src="js/views.js?v=18"></script>
 </body>
 </html>

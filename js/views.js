@@ -132,6 +132,7 @@ function render() {
     const on = e.querySelector('[aria-pressed="true"]');
     if (on) { const a = on.getBoundingClientRect(), b = e.getBoundingClientRect(); if (a.left < b.left || a.right > b.right) e.scrollLeft += (a.left < b.left ? a.left - b.left - 16 : a.right - b.right + 16); }
   });
+  wolfScene(r.k === "work" && r.p === "o/wolf");
   const key = r.k + r.p; if (key !== lastR) { if (lastR) window.scrollTo(0, 0); lastR = key; }
   afterRender();
 }
@@ -595,12 +596,59 @@ function clDlg(id) {
     ${f("note", tr("Note"), "area")}</div>
     <footer>${CL.id && isOwner() ? `<button class="btn no" type="button" data-a="cldel" data-v="${CL.id}">${I.trash}</button>` : ""}<button class="btn pri" type="button" data-a="clsave">${tr("Save")}</button></footer></form>`);
 }
+/* The Wolf: the night scene, music and sounds (made in the browser, no sound files) */
+const WS = {ctx:null, music:null, timer:0, on:localStorage.getItem("wolfSound") === "1"};
+function wsCtx() { if (!WS.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; WS.ctx = new C(); } if (WS.ctx.state === "suspended") WS.ctx.resume(); return WS.ctx; }
+function wsEcho(c, dest) { const d = c.createDelay(1), fb = c.createGain(), wet = c.createGain(); d.delayTime.value = .38; fb.gain.value = .38; wet.gain.value = .5; d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(dest); return d; }
+function musicStart() {
+  const c = wsCtx(); if (!c || WS.music) return;
+  const out = c.createGain(); out.gain.value = 0; out.gain.setTargetAtTime(.5, c.currentTime, 1.2); out.connect(c.destination);
+  const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 900; lp.connect(out);
+  const echo = wsEcho(c, out);
+  const CH = [[110, 130.8, 164.8], [87.3, 110, 130.8], [73.4, 87.3, 110], [82.4, 98, 123.5]];   // Am F Dm Em
+  const osc = []; for (let i = 0; i < 3; i++) for (const det of [-4, 4]) { const o = c.createOscillator(), g = c.createGain(); o.type = "triangle"; o.detune.value = det; o.frequency.value = CH[0][i]; g.gain.value = .07; o.connect(g); g.connect(lp); o.start(); osc.push([o, i]); }
+  const len = c.sampleRate * 2, buf = c.createBuffer(1, len, c.sampleRate), dat = buf.getChannelData(0); for (let i = 0; i < len; i++) dat[i] = Math.random() * 2 - 1;
+  const wind = c.createBufferSource(); wind.buffer = buf; wind.loop = true; const bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 420; bp.Q.value = .8; const wg = c.createGain(); wg.gain.value = .05;
+  const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = .08; lg.gain.value = 220; lfo.connect(lg); lg.connect(bp.frequency); lfo.start();
+  wind.connect(bp); bp.connect(wg); wg.connect(out); wind.start();
+  const BELL = [440, 523.3, 587.3, 659.3, 784, 880]; let step = 0;
+  WS.timer = setInterval(() => {
+    const t = c.currentTime; step++;
+    if (step % 4 === 0) { const ch = CH[(step / 4) % CH.length]; for (const [o, i] of osc) o.frequency.setTargetAtTime(ch[i], t, .8); }
+    if (Math.random() < .7) { const o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.value = BELL[Math.floor(Math.random() * BELL.length)]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.06, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + 2.2); o.connect(g); g.connect(out); g.connect(echo); o.start(t); o.stop(t + 2.3); }
+  }, 1600);
+  WS.music = {out, stop:() => { out.gain.setTargetAtTime(0, c.currentTime, .4); setTimeout(() => { osc.forEach(([o]) => o.stop()); wind.stop(); lfo.stop(); out.disconnect(); }, 1500); }};
+}
+function musicStop() { clearInterval(WS.timer); if (WS.music) { WS.music.stop(); WS.music = null; } }
+function howl() {
+  const c = wsCtx(); const bg = $("#wolfbg"); if (bg) { bg.classList.remove("howl"); void bg.offsetWidth; bg.classList.add("howl"); setTimeout(() => bg.classList.remove("howl"), 3100); }
+  if (!c) return; const t = c.currentTime, out = c.createGain(); out.gain.value = .9; out.connect(c.destination); const echo = wsEcho(c, out);
+  const f = c.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 2.5; const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.35, t + .5); g.gain.setValueAtTime(.35, t + 2.1); g.gain.linearRampToValueAtTime(0, t + 3);
+  f.connect(g); g.connect(out); g.connect(echo);
+  const vib = c.createOscillator(), vg = c.createGain(); vib.frequency.value = 5.5; vg.gain.value = 9; vib.connect(vg); vib.start(t); vib.stop(t + 3.1);
+  for (const [type, mul, vol] of [["sawtooth", 1, .35], ["sine", 1, .8], ["sine", 2, .15]]) {
+    const o = c.createOscillator(), og = c.createGain(); o.type = type; og.gain.value = vol;
+    o.frequency.setValueAtTime(320 * mul, t); o.frequency.linearRampToValueAtTime(520 * mul, t + .6); o.frequency.linearRampToValueAtTime(600 * mul, t + 1.7); o.frequency.linearRampToValueAtTime(430 * mul, t + 3);
+    vg.connect(o.frequency); o.connect(og); og.connect(f); o.start(t); o.stop(t + 3.1);
+  }
+  f.frequency.setValueAtTime(600, t); f.frequency.linearRampToValueAtTime(1100, t + 1.5); f.frequency.linearRampToValueAtTime(700, t + 3);
+}
+function chime(up = true) {
+  if (!WS.on) return; const c = wsCtx(); if (!c) return; const t = c.currentTime;
+  (up ? [659.3, 987.8] : [493.9]).forEach((fr, i) => { const o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.value = fr; g.gain.setValueAtTime(0, t + i * .09); g.gain.linearRampToValueAtTime(.18, t + i * .09 + .01); g.gain.exponentialRampToValueAtTime(.0001, t + i * .09 + .6); o.connect(g); g.connect(c.destination); o.start(t + i * .09); o.stop(t + i * .09 + .7); });
+}
+function wolfScene(on) {
+  document.body.classList.toggle("wolfpage", on);
+  const st = $("#wstars"); if (on && st && !st.childElementCount) st.innerHTML = Array.from({length:70}, () => `<circle cx="${(Math.random() * 400).toFixed(1)}" cy="${(Math.random() * 480).toFixed(1)}" r="${(Math.random() * 1.3 + .3).toFixed(2)}" fill="#fff" style="animation-delay:${(Math.random() * 3).toFixed(2)}s;animation-duration:${(2 + Math.random() * 3).toFixed(1)}s"/>`).join("");
+  if (!on) musicStop();
+  else if (WS.on && !WS.music) { const go = () => { document.removeEventListener("pointerdown", go, true); if (WS.on && document.body.classList.contains("wolfpage")) musicStart(); }; document.addEventListener("pointerdown", go, true); }
+}
 /* ---------- The Wolf: the owner's private to-do list and money ---------- */
 const WIN = ["Salary", "Business", "Gift", "Other"], WOUT = ["Food", "Transport", "Home", "Family", "Health", "Shopping", "Bills", "Other"];
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 function vWolf() {
   const tabs = [["week", "📅 " + tr("Week")], ["diary", "📖 " + tr("Diary")], ["ideas", "💡 " + tr("Ideas")], ["todo", tr("To-do")], ["money", tr("Money")]], t = U.wtab || "week";
-  return `${head("🐺 " + tr("The Wolf"))}<p class="note" style="margin:-8px 0 12px">🔒 ${tr("Only you can see this.")}</p>
+  return `${head("🐺 " + tr("The Wolf"), `<div class="wsnd"><button class="btn" type="button" data-a="wsound" aria-pressed="${WS.on}" aria-label="${tr("Music")}">${WS.on ? "🔊" : "🔇"}</button><button class="btn" type="button" data-a="whowl" aria-label="${tr("Howl")}">🐺</button></div>`)}<p class="note" style="margin:-8px 0 12px">🔒 ${tr("Only you can see this.")}</p>
   <div class="chips" data-keep="wtab" style="margin-bottom:14px">${tabs.map(([k, l]) => `<button class="chip" type="button" data-a="wtab" data-v="${k}" aria-pressed="${t === k}">${l}</button>`).join("")}</div>
   ${t === "money" ? wMoney() : t === "todo" ? wTodo() : t === "diary" ? wDiary() : t === "ideas" ? wIdeas() : wWeek()}`;
 }
@@ -985,8 +1033,10 @@ const A = {
   wdone(v) { const x = D.wolf.find(y => y.id === v); if (!x) return; x.done = !x.done; x.doneDay = x.done ? dayKey() : ""; save(); render(); },
   wdel(v) { D.wolf = D.wolf.filter(y => y.id !== v); save(); render(); },
   wshut(v) { const s = new Set(U.wshut || []); s.has(v) ? s.delete(v) : s.add(v); U.wshut = [...s]; render(); },
-  wck(v) { const x = D.wolf.find(y => y.id === v), p = wPage(); if (!x || !p) return; const k = wWk() + "|" + p.id, s = new Set(x.dn || []); s.has(k) ? s.delete(k) : s.add(k); x.dn = [...s].sort().slice(-300); save(); render(); },
+  wck(v) { const x = D.wolf.find(y => y.id === v), p = wPage(); if (!x || !p) return; const k = wWk() + "|" + p.id, s = new Set(x.dn || []); s.has(k) ? s.delete(k) : s.add(k); chime(s.has(k)); if (s.has(k) && wTasks().filter(y => wOnPage(y, p)).every(y => y === x || wDone(y, p))) setTimeout(howl, 500); x.dn = [...s].sort().slice(-300); save(); render(); },
   wpg(v) { U.wp = v; render(); },
+  wsound() { WS.on = !WS.on; localStorage.setItem("wolfSound", WS.on ? "1" : "0"); if (WS.on) { musicStart(); toast("🎵"); } else musicStop(); render(); },
+  whowl() { howl(); },
   zone(v) { U.zone = U.zone == v ? 0 : +v; U.zq = ""; render(); const e = $("#zlist"); if (e) e.scrollIntoView({behavior:"smooth"}); },
   mz() { U.mz = !U.mz; render(); },
   cladd() { clDlg(""); },
