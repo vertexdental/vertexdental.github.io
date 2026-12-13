@@ -309,6 +309,22 @@ dialog::backdrop{background:var(--shade)}
 .wbar{height:10px;border-radius:99px;background:var(--panel);overflow:hidden}.wbar i{display:block;height:100%;background:var(--go);border-radius:99px;transition:width .4s}
 .wcat{position:relative;display:flex;justify-content:space-between;padding:8px 10px;margin-bottom:6px;border-radius:9px;overflow:hidden;font-weight:700}
 .wcat i{position:absolute;inset:0 auto 0 0;background:var(--red2);z-index:0}.wcat span,.wcat b{position:relative;z-index:1}
+.wweek{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.wsc2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 14px}
+.wday{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--soft);cursor:pointer;font:inherit;min-width:0}
+.wday small{font-size:11px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis}.wday b{font-size:17px;color:var(--ink)}
+.wday.now{border-color:var(--blue);border-width:2px}.wday.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}.wday.on b{color:var(--bg)}
+.wmini{width:70%;height:4px;border-radius:9px;background:var(--line);overflow:hidden}.wmini i{display:block;height:100%;background:var(--go)}
+.wsc{display:flex;flex-direction:column;gap:2px;margin:0;padding:12px 14px}.wsc small{color:var(--soft);font-weight:700}.wsc b{font-size:28px}
+.wg{border:1px solid var(--line);border-inline-start:5px solid var(--c);border-radius:14px;padding:10px 12px 6px;margin-bottom:10px;background:var(--card)}
+.wgh{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:2px 0 6px;font:inherit;color:var(--ink);cursor:pointer;text-align:start}
+.wgh span{font-size:20px}.wgh b{flex:1;font-size:16px}.wgh em{font-style:normal;font-weight:800;color:var(--c)}.wgh i{font-style:normal;color:var(--soft);width:14px}
+.wbar.sm{height:6px;margin-bottom:6px}
+.wrow{padding:7px 0;border-top:1px solid var(--line)}
+.wtx{flex:1;background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--ink);text-align:start;cursor:pointer;line-height:1.35}
+.wt.done .wtx{text-decoration:line-through;color:var(--soft)}
+.wck:disabled{opacity:.4;cursor:default}
+.wga{gap:18px;padding:6px 0 4px;border-top:1px solid var(--line)}
+.wrep{display:grid;grid-template-columns:1fr auto;gap:4px 8px;margin-bottom:8px}.wrep .wbar{grid-column:1/-1;margin:0}
 </style>
 </head>
 <body>
@@ -318,9 +334,9 @@ dialog::backdrop{background:var(--shade)}
 <script src="js/fb/app.js"></script>
 <script src="js/fb/auth.js"></script>
 <script src="js/fb/firestore.js"></script>
-<script src="js/ar.js?v=10"></script>
-<script src="js/ku.js?v=10"></script>
-<script src="js/core.js?v=10"></script>
-<script src="js/views.js?v=10"></script>
+<script src="js/ar.js?v=11"></script>
+<script src="js/ku.js?v=11"></script>
+<script src="js/core.js?v=11"></script>
+<script src="js/views.js?v=11"></script>
 </body>
 </html>
