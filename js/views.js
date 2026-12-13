@@ -563,8 +563,7 @@ function wTodo() {
   <h2 class="h2">${tr("Today")}</h2>${now.length ? `<div class="list" style="margin-bottom:16px">${now.map(row).join("")}</div>` : `<p class="muted" style="margin:0 0 16px">${d ? "🎉 " + tr("All done!") : tr("Nothing yet")}</p>`}
   ${d ? `<h2 class="h2">${tr("Done")}</h2><div class="list">${done.map(row).join("")}</div>` : ""}`;
 }
-/* The Wolf: the week. Groups are the owner's own (k:"grp"); a fixed group repeats its tasks every day.
-   A task has days (0 = Saturday … 6 = Friday) and/or single dates in on[]; dn[] holds the dates it was done. */
+/* The Wolf: the week. Groups are the owner's own (k:"grp"); a task in a fixed group shows on every page. */
 const WCOL = ["#0d7f57", "#0b63c5", "#c43a2b", "#7c3aed", "#0891b2", "#b7791f", "#db2777", "#ea580c", "#65a30d", "#64748b", "#0f766e", "#9333ea"];
 const WDEF = [["morn", "🌅", "Morning routine", "#b7791f", 1], ["rel", "🕌", "Religion", "#0d7f57", 1], ["gym", "🏋️", "Gym & meals", "#c43a2b", 0], ["vx", "🦷", "Vertex Dental", "#0b63c5", 0], ["xd", "🚗", "XDust Carwash", "#0891b2", 0],
   ["xm", "🦸", "X-Man Personality", "#7c3aed", 0], ["ai", "🤖", "Learning AI", "#9333ea", 0], ["lang", "🗣️", "English & Persian", "#0f766e", 0], ["med", "🩺", "Medical study", "#db2777", 0], ["fam", "❤️", "Family time", "#ea580c", 0], ["night", "🌙", "Night routine", "#64748b", 1]];
@@ -574,53 +573,58 @@ function wOwnGroups() { if (!D.wolf.some(x => x.k === "grp")) { const at = Date.
 const wdayOf = d => (d.getDay() + 1) % 7;                       // Saturday = 0
 const wkStart = d => new Date(d.getFullYear(), d.getMonth(), d.getDate() - wdayOf(d), 12);
 const fromKey = k => new Date(k + "T12:00");
-const wTasks = () => D.wolf.filter(x => x.k === "task" && wGrp(x.cat));
-const wOn = (x, k) => { const d = fromKey(k); return (x.at || 0) < d.getTime() + 12 * 36e5 && ((x.days || []).includes(wdayOf(d)) || (x.on || []).includes(k)); };
-function wDayStat(k) { const l = wTasks().filter(x => wOn(x, k)); return [l.filter(x => (x.dn || []).includes(k)).length, l.length]; }
+/* Pages are the owner's own (k:"page"), e.g. "Saturday". A task sits on one page; a task in a fixed group shows on every page.
+   dn[] holds "weekStart|pageId": the ticks start fresh every Saturday. */
+const wWk = () => dayKey(wkStart(new Date()));
+const wOld = x => x.k === "task" && (x.days || x.on);      // tasks from the first version (by date): cleared once
+const wTasks = () => D.wolf.filter(x => x.k === "task" && !wOld(x) && wGrp(x.cat));
+const wPages = () => D.wolf.filter(x => x.k === "page").sort((a, b) => a.o - b.o);
+const wPage = () => { const P = wPages(); return P.find(p => p.id === U.wp) || P[0]; };
+const wOnPage = (x, p) => p && (wGrp(x.cat).fixed || x.page === p.id);
+const wDone = (x, p) => (x.dn || []).includes(wWk() + "|" + p.id);
+function wPageStat(p) { const l = wTasks().filter(x => wOnPage(x, p)); return [l.filter(x => wDone(x, p)).length, l.length]; }
 const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 const dayName = (k, o = {weekday:"long", day:"numeric", month:"short"}) => fromKey(k).toLocaleDateString(loc(), o);
 function wWeek() {
-  const today = dayKey(), sel = U.wd || today, ws = wkStart(fromKey(sel)), days = [...Array(7)].map((_, i) => new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + i, 12));
-  const all = wTasks(), G = wGroups();
-  let wd = 0, wt = 0; const st = days.map(d => { const k = dayKey(d), s = k <= today ? wDayStat(k) : [0, 0]; wd += s[0]; wt += s[1]; return s; });
-  const bar = days.map((d, i) => { const k = dayKey(d), [a, b] = st[i];
-    return `<button class="wday${k === sel ? " on" : ""}${k === today ? " now" : ""}" type="button" data-a="wday" data-v="${k}"><small>${d.toLocaleDateString(loc(), {weekday:"short"})}</small><b>${d.getDate()}</b><span class="wmini">${k <= today && b ? `<i style="width:${pct(a, b)}%"></i>` : ""}</span></button>`; }).join("");
-  const list = all.filter(x => wOn(x, sel)), fut = sel > today, sd = list.filter(x => (x.dn || []).includes(sel)).length, sn = list.length;
-  const groups = G.map(g => {
-    const l = list.filter(x => x.cat === g.id), d = l.filter(x => (x.dn || []).includes(sel)).length, shut = (U.wshut || []).includes(g.id);
+  if (D.wolf.some(wOld)) setTimeout(() => { if (!D.wolf.some(wOld)) return; D.wolf = D.wolf.filter(x => !wOld(x)); save(); }, 0);
+  const P = wPages(), p = wPage(), all = wTasks();
+  let wd = 0, wt = 0; const st = P.map(pg => { const s = wPageStat(pg); wd += s[0]; wt += s[1]; return s; });
+  const bar = `<div class="chips" data-keep="wpages">${P.map((pg, i) => `<button class="chip" type="button" data-a="wpg" data-v="${pg.id}" aria-pressed="${pg === p}" dir="auto">${esc(pg.name)}${st[i][1] ? ` <span class="pill" dir="ltr">${st[i][0]}/${st[i][1]}</span>` : ""}</button>`).join("")}<button class="chip" type="button" data-a="wpedit" data-v="" aria-label="${tr("New page")}">＋ ${P.length ? "" : tr("New page")}</button></div>`;
+  if (!p) return `${bar}<section class="panel" style="text-align:center"><p class="muted" style="margin-top:0">${tr("Make your first page. For example: Saturday.")}</p><button class="btn pri" type="button" data-a="wpedit" data-v="">${I.plus}${tr("New page")}</button></section>`;
+  const [sd, sn] = wPageStat(p);
+  const groups = wGroups().map(g => {
+    const l = all.filter(x => x.cat === g.id && wOnPage(x, p)), d = l.filter(x => wDone(x, p)).length, shut = (U.wshut || []).includes(g.id);
     return `<section class="wg${l.length ? "" : " e"}" style="--c:${g.color}"><div class="wgh"><button class="wgn" type="button" data-a="wshut" data-v="${g.id}" aria-expanded="${!shut}"><span>${esc(g.icon)}</span><b dir="auto">${esc(tr(g.name))}${g.fixed ? " <small>🔒</small>" : ""}</b>${l.length ? `<em dir="ltr">${d}/${l.length}</em>` : ""}</button><button class="wplus" type="button" data-a="wtadd" data-v="${g.id}" aria-label="${tr("Add")}">+</button></div>
-    ${shut ? "" : l.map(x => { const ok = (x.dn || []).includes(sel); return `<div class="wt wrow${ok ? " done" : ""}"><button class="wck" type="button" data-a="wck" data-v="${x.id}" aria-pressed="${ok}" ${fut ? "disabled" : ""} aria-label="${tr("Done")}">${ok ? "✓" : ""}</button><button class="wtx" type="button" data-a="wtedit" data-v="${x.id}" dir="auto">${esc(x.text)}</button></div>`; }).join("")}</section>`; }).join("");
-  return `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><button class="btn" type="button" data-a="wwk" data-v="-7" aria-label="${tr("Last week")}">‹</button><b>${fmtDate(days[0])} – ${fmtDate(days[6])}</b><button class="btn" type="button" data-a="wwk" data-v="7" aria-label="${tr("Next week")}">›</button></div>
-  <div class="wweek">${bar}</div>
-  <div class="wsum"><span>${sel === today ? tr("Today") : dayName(sel, {weekday:"long"})} <b dir="ltr">${fut ? "–" : `${sd}/${sn}`}</b></span><span>${tr("This week")} <b dir="ltr">${pct(wd, wt)}%</b></span></div>
-  ${all.length ? "" : `<section class="panel" style="text-align:center;margin-bottom:12px"><p class="muted" style="margin-top:0">${tr("Add your prayers and Quran reading as fixed tasks, every day.")}</p><button class="btn pri" type="button" data-a="wseed">${I.plus}${tr("Add prayers and Quran")}</button></section>`}
+    ${shut ? "" : l.map(x => { const ok = wDone(x, p); return `<div class="wt wrow${ok ? " done" : ""}"><button class="wck" type="button" data-a="wck" data-v="${x.id}" aria-pressed="${ok}" aria-label="${tr("Done")}">${ok ? "✓" : ""}</button><button class="wtx" type="button" data-a="wtedit" data-v="${x.id}" dir="auto">${esc(x.text)}</button></div>`; }).join("")}</section>`; }).join("");
+  return `${bar}
+  <div class="wsum"><span dir="auto">${esc(p.name)} <b dir="ltr">${sd}/${sn}</b> <button class="linkbtn" type="button" data-a="wpedit" data-v="${p.id}">✎ ${tr("Edit page")}</button></span><span>${tr("This week")} <b dir="ltr">${pct(wd, wt)}%</b></span></div>
   ${groups}
   <div class="row" style="gap:8px;margin-top:12px"><button class="btn" type="button" data-a="wgroups" style="flex:1">⚙️ ${tr("My groups")}</button><button class="btn" type="button" data-a="wrep" style="flex:1">📊 ${tr("Week report")}</button></div>`;
 }
 function wRepDlg() {
-  const today = dayKey(), ws = wkStart(fromKey(U.wd || today)), all = wTasks();
-  const days = [...Array(7)].map((_, i) => dayKey(new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + i, 12))).filter(k => k <= today);
-  const rows = wGroups().map(g => { let a = 0, b = 0; for (const k of days) for (const x of all) if (x.cat === g.id && wOn(x, k)) { b++; if ((x.dn || []).includes(k)) a++; } return [g, a, b]; }).filter(x => x[2]);
-  openDlg(`<div class="dlg">${dhead("📊 " + tr("Week report"))}<div class="in">${rows.map(([g, a, b]) => `<div class="wrep"><span dir="auto">${esc(g.icon)} ${esc(tr(g.name))}</span><b dir="ltr">${pct(a, b)}%</b><div class="wbar sm"><i style="width:${pct(a, b)}%;background:${g.color}"></i></div></div>`).join("") || `<p class="muted">${tr("Nothing yet")}</p>`}</div></div>`);
+  const P = wPages(), all = wTasks();
+  const rows = wGroups().map(g => { let a = 0, b = 0; for (const p of P) for (const x of all) if (x.cat === g.id && wOnPage(x, p)) { b++; if (wDone(x, p)) a++; } return [g, a, b]; }).filter(x => x[2]);
+  openDlg(`<div class="dlg">${dhead("📊 " + tr("Week report"))}<div class="in">${rows.map(([g, a, b]) => `<div class="wrep"><span dir="auto">${esc(g.icon)} ${esc(tr(g.name))}</span><b dir="ltr">${pct(a, b)}%</b><div class="wbar sm"><i style="width:${pct(a, b)}%;background:${g.color}"></i></div></div>`).join("") || `<p class="muted">${tr("Nothing yet")}</p>`}
+    <p class="note" style="margin:0">${tr("Ticks start fresh every Saturday.")}</p></div></div>`);
 }
 let TD = null;
 function wTaskDlg(id, cat) {
-  const sel = U.wd || dayKey();
-  if (id !== undefined) { const x = id ? D.wolf.find(y => y.id === id) : null, g = wGrp(cat); TD = x ? {id:x.id, text:x.text, cat:x.cat, days:[...(x.days || [])]} : {id:"", text:"", cat:cat || wGroups()[0].id, days:g && g.fixed ? [0, 1, 2, 3, 4, 5, 6] : []}; }
-  const ws = wkStart(new Date()), dn = [...Array(7)].map((_, i) => new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + i, 12).toLocaleDateString(loc(), {weekday:"short"}));
+  if (id !== undefined) { const x = id ? D.wolf.find(y => y.id === id) : null; TD = x ? {id:x.id, text:x.text, cat:x.cat} : {id:"", text:"", cat:cat || wGroups()[0].id}; }
+  const g = wGrp(TD.cat), p = wPage();
   openDlg(`<form class="dlg" id="wtkF">${dhead(TD.id ? tr("Edit task") : tr("New task"))}<div class="in">
     <label class="f">${tr("Task")}<input type="text" data-i="td" data-k="text" value="${esc(TD.text)}" maxlength="200" dir="auto"></label>
     <label class="f">${tr("Group")}<select data-i="td" data-k="cat">${wGroups().map(g => `<option value="${g.id}" ${g.id === TD.cat ? "selected" : ""}>${esc(g.icon)} ${esc(tr(g.name))}</option>`).join("")}</select></label>
-    <div class="f">${tr("Repeat on")}<div class="chips" style="flex-wrap:wrap;padding-bottom:0">${dn.map((n, i) => `<button class="chip" type="button" data-a="tdday" data-v="${i}" aria-pressed="${TD.days.includes(i)}">${n}</button>`).join("")}</div>
-    <div class="row" style="gap:14px"><button class="linkbtn" type="button" data-a="tdall" data-v="1">${tr("Every day")}</button><button class="linkbtn" type="button" data-a="tdall" data-v="0">${tr("Only one day")}</button></div>
-    <p class="note" style="margin:4px 0 0">${TD.days.length ? (TD.days.length === 7 ? "🔒 " + tr("Every day") : "") : TD.id ? "" : tr("Only on {0}.", dayName(sel))}</p></div>
-    ${TD.id ? "" : (() => { const l = wTasks().filter(x => x.cat === TD.cat && !wOn(x, sel)).reverse().slice(0, 30); return l.length ? `<div class="f">↺ ${tr("Or tap an old task")}<div class="chips" style="flex-wrap:wrap;padding-bottom:0">${l.map(x => `<button class="chip" type="button" data-a="wpickadd" data-v="${x.id}" dir="auto">${esc(x.text)}</button>`).join("")}</div></div>` : ""; })()}</div>
+    <p class="note" style="margin:0" dir="auto">${g && g.fixed ? "🔒 " + tr("Shows on every page.") : p ? tr("Only on {0}.", esc(p.name)) : ""}</p></div>
     <footer>${TD.id ? `<button class="btn no" type="button" data-a="wtdel" data-v="${TD.id}">${I.trash}</button>` : ""}<button class="btn pri" type="button" data-a="wtsave">${tr("Save")}</button></footer></form>`);
 }
-function wPickDlg(c) {
-  const sel = U.wd || dayKey(), l = wTasks().filter(x => x.cat === c && !wOn(x, sel)).reverse(), g = wGrp(c);
-  openDlg(`<div class="dlg">${dhead(esc(g.icon) + " " + esc(tr(g.name)))}<div class="in"><p class="note" style="margin:0">${tr("Tap a task to add it to {0}.", dayName(sel))}</p>
-    <div class="list">${l.map(x => `<button class="li" type="button" data-a="wpickadd" data-v="${x.id}"><span class="tb inc">+</span><div class="tx"><b dir="auto">${esc(x.text)}</b></div></button>`).join("") || `<p class="muted">${tr("Nothing yet")}</p>`}</div></div></div>`);
+let PG = null;
+function wPageDlg(id) {
+  if (id !== undefined) { const p = id ? wPages().find(x => x.id === id) : null; PG = {id:p ? p.id : "", name:p ? p.name : ""}; }
+  const P = wPages(), i = P.findIndex(x => x.id === PG.id);
+  openDlg(`<form class="dlg" id="wpF">${dhead(PG.id ? tr("Edit page") : tr("New page"))}<div class="in">
+    <label class="f">${tr("Name")}<input type="text" data-i="pg" value="${esc(PG.name)}" maxlength="30" dir="auto" placeholder="${tr("For example: Saturday")}"></label>
+    ${i > 0 ? `<button class="btn" type="button" data-a="wpleft" data-v="${PG.id}">← ${tr("Move left")}</button>` : ""}</div>
+    <footer>${PG.id ? `<button class="btn no" type="button" data-a="wpdel" data-v="${PG.id}">${I.trash}</button>` : ""}<button class="btn pri" type="button" data-a="wpsave">${tr("Save")}</button></footer></form>`);
 }
 function wGroupsDlg() {
   const G = wGroups();
@@ -642,9 +646,7 @@ function wDiary() {
   const today = dayKey(), k = U.dd || today, e = D.wolf.find(x => x.k === "diary" && x.day === k), d = fromKey(k);
   const prev = dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, 12)), next = dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 12));
   const past = D.wolf.filter(x => x.k === "diary" && x.text && x.day !== k).sort((a, b) => b.day < a.day ? -1 : 1).slice(0, 30);
-  const [a, b] = k <= today ? wDayStat(k) : [0, 0];
   return `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><button class="btn" type="button" data-a="wdd" data-v="${prev}" aria-label="${tr("Back")}">‹</button><b>${k === today ? tr("Today") + " · " : ""}${dayName(k)}</b><button class="btn" type="button" data-a="wdd" data-v="${next}" ${next > today ? "disabled" : ""} aria-label="${tr("Next")}">›</button></div>
-  ${b ? `<p class="note" style="margin:0 0 8px">✓ ${tr("{0} of {1} tasks done", a, b)}</p>` : ""}
   <section class="panel stack"><label class="f" style="margin:0">🏆 ${tr("What did I achieve today?")}<textarea data-i="diary" data-v="${k}" rows="8" maxlength="5000" dir="auto" placeholder="${tr("Write here…")}">${esc(e ? e.text : "")}</textarea></label><button class="btn pri" type="button" data-a="wdsave" style="justify-self:start">${tr("Save")}</button></section>
   ${past.length ? `<h2 class="h2" style="margin-top:18px">${tr("Past days")}</h2><div class="list">${past.map(x => `<button class="li" type="button" data-a="wdd" data-v="${x.day}"><span class="tb inc">📖</span><div class="tx"><b>${dayName(x.day)}</b><span class="note wclip" dir="auto">${esc(x.text)}</span></div></button>`).join("")}</div>` : ""}`;
 }
@@ -658,7 +660,6 @@ function wIdeaDlg(id) {
   openDlg(`<form class="dlg" id="wieF" data-id="${id}">${dhead("💡 " + tr("Idea"))}<div class="in"><textarea name="t" rows="8" maxlength="3000" dir="auto">${esc(x.text)}</textarea><p class="note" style="margin:0">${fmtDate(x.at)}</p></div>
     <footer><button class="btn no" type="button" data-a="widel" data-v="${id}">${I.trash}</button><button class="btn pri" type="submit">${tr("Save")}</button></footer></form>`);
 }
-const WSEED = [["rel", "Fajr prayer"], ["rel", "Dhuhr prayer"], ["rel", "Asr prayer"], ["rel", "Maghrib prayer"], ["rel", "Isha prayer"], ["rel", "Read 10 pages of Quran"]];
 function wMoney() {
   const months = [0, 1, 2].map(i => addMonths(som(), -i)), m = months[U.wm || 0], f = m.getTime(), t = addMonths(m, 1).getTime();
   const list = D.wolf.filter(x => x.k === "money" && x.at >= f && x.at < t).sort((a, b) => b.at - a.at);
@@ -931,33 +932,28 @@ const A = {
   wm(v) { U.wm = +v; render(); },
   wdone(v) { const x = D.wolf.find(y => y.id === v); if (!x) return; x.done = !x.done; x.doneDay = x.done ? dayKey() : ""; save(); render(); },
   wdel(v) { D.wolf = D.wolf.filter(y => y.id !== v); save(); render(); },
-  wday(v) { U.wd = v; render(); },
-  wwk(v) { const d = fromKey(U.wd || dayKey()); d.setDate(d.getDate() + +v); U.wd = dayKey(d); render(); },
   wshut(v) { const s = new Set(U.wshut || []); s.has(v) ? s.delete(v) : s.add(v); U.wshut = [...s]; render(); },
-  wck(v) { const x = D.wolf.find(y => y.id === v), k = U.wd || dayKey(); if (!x || k > dayKey()) return; const s = new Set(x.dn || []); s.has(k) ? s.delete(k) : s.add(k); x.dn = [...s].sort().slice(-400); save(); render(); },
-  wtoff(v) {    // × on a row: a one-day task goes from this day; a repeating task opens so the days can be changed
-    const x = D.wolf.find(y => y.id === v), k = U.wd || dayKey(); if (!x) return;
-    if ((x.days || []).length) return wTaskDlg(v);
-    x.on = (x.on || []).filter(d => d !== k); x.dn = (x.dn || []).filter(d => d !== k);
-    if (!x.on.length && !x.dn.length) D.wolf = D.wolf.filter(y => y.id !== v);
-    save(); render();
+  wck(v) { const x = D.wolf.find(y => y.id === v), p = wPage(); if (!x || !p) return; const k = wWk() + "|" + p.id, s = new Set(x.dn || []); s.has(k) ? s.delete(k) : s.add(k); x.dn = [...s].sort().slice(-300); save(); render(); },
+  wpg(v) { U.wp = v; render(); },
+  wpedit(v) { wPageDlg(v); },
+  wpsave() {
+    const name = (PG.name || "").trim(); if (!name) return toast(tr("Write a name."));
+    const p = PG.id && D.wolf.find(x => x.k === "page" && x.id === PG.id);
+    if (p) p.name = name; else { const id = uid("p"); D.wolf.push({id, k:"page", name, o:Math.max(0, ...wPages().map(x => x.o)) + 1, at:Date.now()}); U.wp = id; }
+    save(); closeDlg(); render();
   },
+  wpleft(v) { const P = wPages(), i = P.findIndex(x => x.id === v); if (i < 1) return; P.forEach((x, n) => x.o = n); [P[i].o, P[i - 1].o] = [i - 1, i]; save(); closeDlg(); render(); },
+  wpdel(v, b) { if (!arm(b)) return; D.wolf = D.wolf.filter(x => !((x.k === "page" && x.id === v) || (x.k === "task" && x.page === v))); U.wp = ""; save(); closeDlg(); render(); },
   wtadd(v) { wTaskDlg("", v); },
   wtedit(v) { wTaskDlg(v); },
-  tdday(v) { const i = +v; TD.days = TD.days.includes(i) ? TD.days.filter(y => y !== i) : [...TD.days, i].sort(); wTaskDlg(); },
-  tdall(v) { TD.days = v === "1" ? [0, 1, 2, 3, 4, 5, 6] : []; wTaskDlg(); },
   wtsave() {
-    const text = (TD.text || "").trim(), k = U.wd || dayKey(); if (!text) return toast(tr("Write the task."));
+    const text = (TD.text || "").trim(), p = wPage(); if (!text) return toast(tr("Write the task."));
     const x = TD.id && D.wolf.find(y => y.id === TD.id);
-    if (x) { Object.assign(x, {text, cat:TD.cat, days:TD.days}); if (!TD.days.length && !(x.on || []).length) x.on = [k]; }
-    else D.wolf.push({id:uid("w"), k:"task", text, cat:TD.cat, days:TD.days, on:TD.days.length ? [] : [k], dn:[], at:Math.min(Date.now(), fromKey(k).getTime() - 12 * 36e5)});
+    if (x) Object.assign(x, {text, cat:TD.cat, page:x.page || (p && p.id) || ""}); else D.wolf.push({id:uid("w"), k:"task", text, cat:TD.cat, page:p ? p.id : "", dn:[], at:Date.now()});
     save(); closeDlg(); toast("✓"); render();
   },
   wtdel(v, b) { if (!arm(b)) return; D.wolf = D.wolf.filter(y => y.id !== v); save(); closeDlg(); render(); },
-  wpick(v) { wPickDlg(v); },
   wrep() { wRepDlg(); },
-  wpickadd(v) { const x = D.wolf.find(y => y.id === v), k = U.wd || dayKey(); if (!x) return; x.on = [...new Set([...(x.on || []).filter(d => d >= dayKey(new Date(Date.now() - 400 * 864e5))), k])]; x.at = Math.min(x.at, fromKey(k).getTime() - 12 * 36e5); save(); closeDlg(); toast("✓"); render(); },
-  wseed() { const t = Date.now() - 864e5 * 7; WSEED.forEach(([cat, text], i) => D.wolf.push({id:uid("w"), k:"task", cat, text, days:[0, 1, 2, 3, 4, 5, 6], on:[], dn:[], at:t + i})); save(); render(); },
   wgroups() { wGroupsDlg(); },
   wgedit(v) { wGroupDlg(v); },
   gdcol(v) { GD.color = v; wGroupDlg(); },
@@ -1123,6 +1119,7 @@ const IN = {
   ofee(e) { const t = D.tx.find(x => x.id === e.dataset.v); if (t) { t.fee = Math.max(0, Math.round(+e.value || 0)); save(); } },
   omsg(e) { const t = D.tx.find(x => x.id === e.dataset.v); if (t) { t.msg = e.value; save(); } },
   td(e) { TD[e.dataset.k] = e.value; if (e.dataset.k === "cat") wTaskDlg(); },
+  pg(e) { PG.name = e.value; },
   gd(e) { GD[e.dataset.k] = e.value; },
   gdfix(e) { GD.fixed = e.checked; },
   diary(e) { const k = e.dataset.v, t = e.value.trim(); let x = D.wolf.find(y => y.k === "diary" && y.day === k); if (!x && !t) return; if (!x) { x = {id:"d" + k, k:"diary", day:k, at:Date.now()}; D.wolf.push(x); } if (x.text === t) return; x.text = t; save(); },
@@ -1134,7 +1131,7 @@ const IN = {
   async photo(e) { const f = e.files && e.files[0]; if (!f) return; if (f.size > 8e6) return toast(tr("Choose a smaller photo.")); try { PHOTO = await shrink(f); const p = $("#iprev"); p.src = PHOTO; p.hidden = false; } catch { toast(tr("That photo could not be read.")); } },
   restore(e) { const f = e.files && e.files[0]; if (!f) return; f.text().then(t => { const j = JSON.parse(t); if (!j || j.v !== 4 || !Array.isArray(j.tx)) throw 0; for (const k of ["products", "packages", "courses", "tx", "expenses", "posts", "clients"]) if (Array.isArray(j[k])) D[k] = j[k]; save(); closeDlg(); toast("✓"); render(); }).catch(() => toast(tr("That file is not a Vertex backup."))); }
 };
-const TYPING = new Set(["pq","q","cq","stq","cf","dq","dset","dline","pd","pdl","omsg","ofee","td","gd"]);
+const TYPING = new Set(["pq","q","cq","stq","cf","dq","dset","dline","pd","pdl","omsg","ofee","td","gd","pg"]);
 
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-a]"); if (!b || b.disabled) return;
@@ -1157,6 +1154,7 @@ document.addEventListener("submit", async e => {
   }
   if (f.id === "wtkF") return A.wtsave();
   if (f.id === "wgF") return A.wgsave();
+  if (f.id === "wpF") return A.wpsave();
   if (f.id === "wiF") { const t = f.elements.t.value.trim(); if (t) { D.wolf.push({id:uid("w"), k:"idea", text:t, at:Date.now()}); save(); render(); toast("✓"); } return; }
   if (f.id === "wieF") { const x = D.wolf.find(y => y.id === f.dataset.id), t = f.elements.t.value.trim(); if (x && t) { x.text = t; save(); } closeDlg(); render(); return; }
   if (f.id === "wtF") { const t = f.elements.t.value.trim(); if (t) { D.wolf.push({id:uid("w"), k:"todo", text:t, day:dayKey(), done:false, at:Date.now()}); save(); render(); const i = $("#wtF input"); if (i) i.focus(); } return; }
