@@ -22,12 +22,13 @@ const I = {
   out:svg('<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>'),
   key:svg('<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/>'),
   file:svg('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>'),
+  book:svg('<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>'),
   trash:svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')
 };
 const TOOTH = '<svg viewBox="0 0 40 46" fill="none" stroke="#fff" stroke-width="2.5"><path d="M10 4c-6 0-8 6-7 12 1 7 3 26 8 26 4 0 4-14 9-14s5 14 9 14c5 0 7-19 8-26 1-6-1-12-7-12-5 0-6 3-10 3S15 4 10 4z"/></svg>';
 
 /* ---------- UI state ---------- */
-const U = {tab:"in", who:"doctor", stage:1, err:"", q:"", cat:"All", sf:"all", sn:40, stab:"items", stq:"", per:"month", dtab:"over", em:0, sstage:0, view:"doctor", openCmt:null};
+const U = {tab:"in", who:"doctor", stage:1, err:"", q:"", cat:"All", sf:"all", sn:40, stab:"items", stq:"", per:"month", dtab:"over", em:0, sstage:0, cq:"", ccat:"All", view:"doctor", openCmt:null};
 let CART = [];
 const newDraft = () => ({lines:[], party:"", phone:"", paid:true, disc:0});
 const D2 = {sell:newDraft(), buy:newDraft()};
@@ -77,9 +78,9 @@ const okCount = () => waitPosts().length + waitCmts().length + (isOwner() ? wait
 const NAV = {
   owner:[["o/sales","Sales","sell",["o/sell"]],["o/stock","Stock","stock",["o/buy"]],["o/ok","Approve","ok"],["o/data","Data","data"],["shop","Shop","shop"]],
   admin:[["a/rc","Receipts","sell",["a/new"]],["a/ok","Approve","ok"],["shop","Shop","shop"]],
-  rep:[["r/home","My month","target"],["r/new","New receipt","plus"]]
+  rep:[["r/home","My month","target"],["r/new","New receipt","plus"],["r/cat","Catalogue","book"],["shop","Shop","shop"]]
 };
-const PAGES = {owner:["o/sales","o/sell","o/stock","o/buy","o/ok","o/data"], admin:["a/rc","a/new","a/ok"], rep:["r/home","r/new"]};
+const PAGES = {owner:["o/sales","o/sell","o/stock","o/buy","o/ok","o/data"], admin:["a/rc","a/new","a/ok"], rep:["r/home","r/new","r/cat"]};
 const HOME = r => "#" + PAGES[r][0];
 function custTabs() {
   const role = PAGES[ME.role] ? U.view : ME.role;
@@ -92,13 +93,13 @@ function route() {
   const pg = PAGES[ME.role];
   if (pg) {
     if (pg.includes(h)) return {k:"work", p:h};
-    if (ME.role !== "rep" && custTabs().some(t => t[0] === h)) return {k:"store", p:h};
+    if (custTabs().some(t => t[0] === h)) return {k:"store", p:h};
     return {k:"work", p:pg[0]};
   }
   const ok = custTabs().map(t => t[0]);
   return {k:"store", p:ok.includes(h) ? h : "shop"};
 }
-const VIEWS = {"o/sales":vSales, "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":vStock, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "o/data":vData, "a/rc":vMine, "r/home":vRepHome};
+const VIEWS = {"o/sales":vSales, "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":vStock, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "o/data":vData, "a/rc":vMine, "r/home":vRepHome, "r/cat":vCatalogue};
 
 let lastR = "";
 function render() {
@@ -113,7 +114,7 @@ function render() {
     if (/sell|new|buy/.test(r.p)) bar = `<div class="bar-act" id="bar">${draftBar(r.p === "o/buy" ? "buy" : "sell")}</div>`;
   } else {
     nav = custTabs().map(([k, l, ic]) => ({href:"#" + k, l, ic, on:k === r.p, n:0}));
-    body = `${ME.role === "owner" || ME.role === "admin" ? `<div class="banner info"><b>${tr("Customer view")}</b>${seg("view", U.view, [["doctor", tr("Doctor")], ["student", tr("Student")]])}<a class="btn sm pri" href="${HOME(ME.role)}">${I.back}${tr("Back")}</a></div>` : ""}${({shop:vShop, stage:vStage, courses:vCourses, community:vCommunity, orders:vOrders}[r.p] || vShop)()}`;
+    body = `${PAGES[ME.role] ? `<div class="banner info"><b>${tr("Customer view")}</b>${seg("view", U.view, [["doctor", tr("Doctor")], ["student", tr("Student")]])}<a class="btn sm pri" href="${HOME(ME.role)}">${I.back}${tr("Back")}</a></div>` : ""}${({shop:vShop, stage:vStage, courses:vCourses, community:vCommunity, orders:vOrders}[r.p] || vShop)()}`;
     if (!PAGES[ME.role] && r.p !== "orders") bar = shopBar();
   }
   const links = nav.map(x => `<a href="${x.href}" ${x.on ? 'aria-current="page"' : ""}>${I[x.ic]}<span>${tr(x.l)}</span>${x.n ? `<b class="dot">${x.n}</b>` : ""}</a>`).join("");
@@ -283,6 +284,31 @@ function vRepHome() {
     <div class="note">${t ? `${tr("Target")}: <span dir="ltr">${moneyT(t)}</span>` : tr("No target yet")}</div>${t ? `<div class="b" style="margin-top:6px">${left ? `${tr("Left")}: <span dir="ltr">${moneyT(left)}</span>` : `<span class="up">🎉 ${tr("Target reached")}</span>`}</div>` : ""}${rk.length > 1 && v > 0 ? `<div class="b" style="margin-top:6px">${["🥇","🥈","🥉"][pos - 1] || "🏅"} ${tr("Rank")}: ${pos} / ${rk.length}</div>` : ""}</div></section>
   <a class="btn go wide big-btn" href="#r/new">${I.plus}${tr("New receipt")}</a>
   <h2 class="h2">${tr("My receipts")}</h2>${listOf(mine, U.sn)}`;
+}
+
+/* Representative: catalogue to show doctors */
+function vCatalogue() {
+  const cats = ["All", ...new Set(D.products.filter(p => p.on).map(p => p.cat)), "Packages"];
+  return `${head(tr("Catalogue"))}<input type="search" data-i="cq" value="${esc(U.cq)}" placeholder="${tr("Search")}" aria-label="${tr("Search")}">
+    <div class="sub"><div class="chips" data-keep="ccat" role="group">${cats.map(c => `<button class="chip" type="button" data-a="ccat" data-v="${esc(c)}" aria-pressed="${U.ccat === c}">${tr(c)}</button>`).join("")}</div></div>
+    <div class="grid cat" id="cgrid">${catCards()}</div>`;
+}
+function catCards() {
+  const q = U.cq.trim().toLowerCase();
+  if (U.ccat === "Packages") {
+    const ps = D.packages.filter(p => p.on && (!q || p.name.toLowerCase().includes(q)));
+    return ps.map(p => `<article class="card"><button class="cover pk" type="button" data-a="kview" data-v="${p.id}"><span>${I.pack}<bdi dir="ltr">${esc(p.name)}</bdi></span></button><div class="bd"><span class="note">${tr("Stage {0}", p.stage)} · ${tr("{0} items", packCount(p))}</span><span class="price">${money(p.price)}</span></div></article>`).join("") || `<div style="grid-column:1/-1">${empty(tr("Nothing found"))}</div>`;
+  }
+  const list = D.products.filter(p => p.on && (U.ccat === "All" || p.cat === U.ccat) && (!q || p.name.toLowerCase().includes(q)));
+  if (!list.length) return `<div style="grid-column:1/-1">${empty(tr("Nothing found"))}</div>`;
+  return list.map(p => `<article class="card"><button class="ph" type="button" data-a="catview" data-v="${p.id}" aria-label="${esc(p.name)}"><img src="${esc(p.img)}" alt="" loading="lazy">${p.stock <= 0 ? `<span class="tag">${tr("Sold out")}</span>` : ""}</button>
+    <div class="bd"><h3 dir="ltr" class="en">${esc(p.name)}</h3><span class="price">${money(p.price)}</span></div></article>`).join("");
+}
+function catDlg(id) {
+  const p = prod(id); if (!p) return;
+  openDlg(`<div class="dlg">${dhead(`<span dir="ltr" class="en">${esc(p.name)}</span>`)}<div class="in"><img src="${esc(p.img)}" alt="" class="big-img" style="max-height:60vh">${p.desc ? `<p>${esc(p.desc)}</p>` : ""}
+    <div class="tot g"><span>${tr("Price")}</span><span>${money(p.price)}</span></div><p class="note">${p.stock > 0 ? tr("In stock") : tr("Sold out")}</p></div>
+    <footer><button class="btn go" type="button" data-a="cat2rc" data-v="${p.id}" ${p.stock > 0 ? "" : "disabled"}>${I.plus}${tr("Add to receipt")}</button></footer></div>`);
 }
 
 /* Sell / Buy receipt editor */
@@ -669,12 +695,27 @@ const A = {
   mypw: pwDlg,
   async pwsave() { const f = $("#pwF"); if (await sha(ME.salt + ":" + f.elements.old.value) !== ME.hash) return toast(tr("Old password is wrong.")); if (f.elements.pw.value.length < 6) return toast(tr("Password needs at least 6 characters.")); await setPassword(ME, f.elements.pw.value); closeDlg(); toast("✓"); },
   cat(v) { U.cat = v; render(); },
+  ccat(v) { U.ccat = v; render(); },
+  catview: v => catDlg(v),
+  cat2rc(v) {
+    const d = D2.sell, ex = d.lines.find(l => l.kind === "item" && l.ref === v), p = prod(v); if (!p) return;
+    if (ex) ex.qty++; else d.lines.push({kind:"item", ref:v, qty:1, price:p.price});
+    const s = shortage(d.lines); if (s) { if (ex) ex.qty--; else d.lines.pop(); return toast(s); }
+    closeDlg(); toast(`✓ ${p.name} · ${tr("New receipt")} (${d.lines.length})`);
+  },
   pview: v => prodDlg(v),
   kview: v => kitDlg(v),
   sstage(v) { U.sstage = +v; render(); },
   view(v) { U.view = v; const h = location.hash.slice(1); if (!custTabs().some(t => t[0] === h)) location.hash = "#shop"; else render(); },
   cart: cartDlg,
   cadd(v) {
+    if (PAGES[ME.role]) {
+      const [k2, id2] = v.split(":"); if (k2 === "course") return toast(tr("Sold out"));
+      const d = D2.sell, r = ref(k2, id2), ex = d.lines.find(l => l.kind === k2 && l.ref === id2); if (!r) return;
+      if (ex) ex.qty++; else d.lines.push({kind:k2, ref:id2, qty:1, price:r.price});
+      const s2 = shortage(d.lines); if (s2) { if (ex) ex.qty--; else d.lines.pop(); return toast(s2); }
+      closeDlg(); return toast(`✓ ${refName(k2, r)} · ${tr("New receipt")} (${d.lines.length})`);
+    }
     const [k, id] = v.split(":"), c = CART.find(x => x.kind === k && x.ref === id);
     const trial = CART.map(x => ({...x})); const t = trial.find(x => x.kind === k && x.ref === id); if (t) t.qty++; else trial.push({kind:k, ref:id, qty:1});
     const s = shortage(trial); if (s) return toast(s);
@@ -826,6 +867,7 @@ const A = {
 
 const IN = {
   q(e) { U.q = e.value; $("#sgrid").innerHTML = itemCards(); },
+  cq(e) { U.cq = e.value; $("#cgrid").innerHTML = catCards(); },
   stq(e) { U.stq = e.value; $("#stl").innerHTML = stockRows(); },
   cf(e) { CF[e.dataset.k] = e.value; },
   dq(e) { $("#dres").innerHTML = draftResults(e.dataset.m, e.value); },
@@ -847,7 +889,7 @@ const IN = {
   async photo(e) { const f = e.files && e.files[0]; if (!f) return; if (f.size > 8e6) return toast(tr("Choose a smaller photo.")); try { PHOTO = await shrink(f); const p = $("#iprev"); p.src = PHOTO; p.hidden = false; } catch { toast(tr("That photo could not be read.")); } },
   restore(e) { const f = e.files && e.files[0]; if (!f) return; f.text().then(t => { const j = JSON.parse(t); if (!j || j.v !== 4 || !Array.isArray(j.tx)) throw 0; D = j; ME = user(ME.id) || ME; save(); closeDlg(); toast("✓"); render(); }).catch(() => toast(tr("That file is not a Vertex backup."))); }
 };
-const TYPING = new Set(["q","stq","cf","dq","dset","dline","pd","pdl","omsg","ofee"]);
+const TYPING = new Set(["q","cq","stq","cf","dq","dset","dline","pd","pdl","omsg","ofee"]);
 
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-a]"); if (!b || b.disabled) return;
