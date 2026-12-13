@@ -6,7 +6,8 @@ service cloud.firestore {
     function signed() { return request.auth != null; }
     function prof() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
     function role() {
-      return signed() && exists(/databases/$(db)/documents/users/$(request.auth.uid)) && prof().on == true ? prof().role : 'none';
+      return signed() && (request.auth.token.email_verified == true || request.auth.token.email == 'owner@vertexdental.iq')
+        && exists(/databases/$(db)/documents/users/$(request.auth.uid)) && prof().on == true ? prof().role : 'none';
     }
     function owner() { return role() == 'owner'; }
     function team() { return role() in ['owner', 'admin', 'rep']; }

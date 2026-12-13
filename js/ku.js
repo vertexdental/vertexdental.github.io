@@ -1,6 +1,15 @@
 "use strict";
 /* Kurdish (Sorani) text. English is the key. Item names and prices stay in English. */
 const KU = {
+"Forgot password?":"وشەی نهێنیت بیرچووە؟",
+"Check your email":"ئیمەیڵەکەت بپشکنە",
+"We sent a link to {0}. Open it, then come back and tap the button.":"بەستەرێکمان نارد بۆ {0}. بیکەرەوە، پاشان بگەڕێوە و کرتە لە دوگمەکە بکە.",
+"Can't find it? Look in Spam / Junk.":"نایدۆزیتەوە؟ لە Spam / Junk بگەڕێ.",
+"I opened the link":"بەستەرەکەم کردەوە",
+"Send the email again":"ئیمەیڵەکە دووبارە بنێرە",
+"Not opened yet. Open the link in your email first.":"هێشتا نەکراوەتەوە. سەرەتا بەستەرەکە لە ئیمەیڵەکەت بکەرەوە.",
+"Sent. Check your email.":"نێردرا. ئیمەیڵەکەت بپشکنە.",
+"Write your email first, then tap Forgot password.":"سەرەتا ئیمەیڵەکەت بنووسە، پاشان کرتە لە وشەی نهێنیت بیرچووە بکە.",
 "People":"خەڵک",
 "Everyone who made an account. Tap a person to make them Admin or Rep.":"هەموو ئەوانەی هەژماریان دروستکردووە. کرتە لە کەسێک بکە بۆ ئەوەی بیکەیت بە بەڕێوەبەر یان نوێنەر.",
 "What can they do?":"دەتوانێت چی بکات؟",

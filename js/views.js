@@ -111,6 +111,7 @@ function render() {
   const keep = {}; app.querySelectorAll("[data-keep]").forEach(e => { keep[e.dataset.keep] = e.scrollLeft; });
   document.body.classList.toggle("has-dock", r.k !== "auth");
   if (!READY) { document.body.classList.remove("has-dock"); app.innerHTML = `<div class="splash"><img src="img/logo.jpg" alt="Vertex Dental Supply"><span class="spin" aria-label="${tr("Loading")}"></span></div>`; lastR = ""; return; }
+  if (NEEDV && ME) { document.body.classList.remove("has-dock"); app.innerHTML = vVerify(); lastR = ""; return; }
   if (r.k === "auth") { app.innerHTML = vAuth(); lastR = ""; afterRender(); return; }
   let nav, body, bar = "";
   if (r.k === "work") {
@@ -155,6 +156,20 @@ function afterRender() {
 }
 
 /* ---------- Sign in / create account ---------- */
+function vVerify() {
+  return `<div class="auth"><div class="sky" aria-hidden="true"><div class="grid-bg"></div><div class="blob b1"></div><div class="blob b2"></div></div>
+  <div class="authbox"><div class="authlogo"><img src="img/logo.jpg" alt="Vertex Dental Supply"></div>
+    <div class="stack" style="text-align:center">
+      <div style="font-size:44px">📧</div>
+      <h2 style="margin:0;color:#fff">${tr("Check your email")}</h2>
+      <p style="margin:0;color:#c9d6e8">${tr("We sent a link to {0}. Open it, then come back and tap the button.", `<b dir="ltr">${esc(ME.email)}</b>`)}</p>
+      <p class="note" style="margin:0;color:#9fb0c6">${tr("Can't find it? Look in Spam / Junk.")}</p>
+      ${U.err ? `<div class="err" role="alert">${esc(U.err)}</div>` : ""}
+      <button class="btn pri" type="button" data-a="vcheck">${tr("I opened the link")}</button>
+      <button class="btn" type="button" data-a="vsend">${tr("Send the email again")}</button>
+      <button class="linkbtn" type="button" data-a="out">${tr("Sign out")}</button>
+    </div>${langBtns("dark")}</div></div>`;
+}
 function vAuth() {
   const teeth = Array.from({length:9}, (_, i) => `<span class="tooth" style="left:${(i * 11 + 4) % 96}%;animation-duration:${16 + (i * 7) % 14}s;animation-delay:-${(i * 5) % 17}s;transform:scale(${0.7 + (i % 3) * 0.3})">${TOOTH}</span>`).join("");
   const isNew = U.tab === "new";
@@ -173,6 +188,7 @@ function vAuth() {
       <label class="f">${tr("Password")}<input type="password" name="pw" autocomplete="${isNew ? "new-password" : "current-password"}" required dir="ltr"></label>
       ${U.err ? `<div class="err" role="alert">${esc(U.err)}</div>` : ""}
       <button class="btn pri" type="submit">${isNew ? tr("Create account") : tr("Sign in")}</button>
+      ${isNew ? "" : `<button class="linkbtn" type="button" data-a="forgot">${tr("Forgot password?")}</button>`}
     </div>
     ${langBtns("dark")}
   </form></div>`;
@@ -708,6 +724,9 @@ const A = {
   who(v) { U.who = v; render(); },
   ustage(v) { U.stage = +v; render(); },
   menu: menuDlg,
+  async vcheck(v, b) { b.disabled = true; U.err = ""; const ok = await checkVerified().catch(() => false); if (!ok) { U.err = tr("Not opened yet. Open the link in your email first."); render(); return; } location.hash = "#shop"; toast(tr("Welcome, {0}", ME.name)); render(); },
+  async vsend(v, b) { b.disabled = true; try { await sendCheck(); toast(tr("Sent. Check your email.")); } catch (e) { toast(authErr(e)); } b.disabled = false; },
+  async forgot() { const e = $("#authF").elements.email.value; if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim())) { U.err = tr("Write your email first, then tap Forgot password."); render(); return; } const err = await resetPw(e); if (U.err) { U.err = ""; render(); } toast(err || tr("Sent. Check your email.")); },
   viewas(v) { const u = user(v); if (!u || !isOwner()) return; REAL = ME; ME = u; try { localStorage.setItem(KEY + "-as", u.id); } catch {} U.sn = 40; loadCart(); closeDlg(); location.hash = PAGES[u.role] ? HOME(u.role) : "#shop"; render(); toast("👁 " + u.name); },
   viewdemo(v) {
     const id = "u-demo-" + v; let u = user(id);

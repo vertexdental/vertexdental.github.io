@@ -1,6 +1,15 @@
 "use strict";
 /* Arabic text. English is the key. Item names and prices stay in English. */
 const AR = {
+"Forgot password?":"نسيت كلمة المرور؟",
+"Check your email":"تحقق من بريدك",
+"We sent a link to {0}. Open it, then come back and tap the button.":"أرسلنا رابطاً إلى {0}. افتحه ثم ارجع واضغط الزر.",
+"Can't find it? Look in Spam / Junk.":"لم تجده؟ انظر في البريد المزعج (Spam).",
+"I opened the link":"فتحت الرابط",
+"Send the email again":"أرسل البريد مرة أخرى",
+"Not opened yet. Open the link in your email first.":"لم يُفتح بعد. افتح الرابط في بريدك أولاً.",
+"Sent. Check your email.":"تم الإرسال. تحقق من بريدك.",
+"Write your email first, then tap Forgot password.":"اكتب بريدك أولاً ثم اضغط نسيت كلمة المرور.",
 "People":"الأشخاص",
 "Everyone who made an account. Tap a person to make them Admin or Rep.":"كل من أنشأ حساباً. اضغط على شخص لتجعله مشرفاً أو مندوباً.",
 "What can they do?":"ماذا يستطيع أن يفعل؟",

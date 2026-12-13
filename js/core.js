@@ -155,7 +155,7 @@ const FB_CFG = {apiKey:"AIzaSyDDDT8qftrnt8quSt5GLJfIvU869gQsB9k", authDomain:"ve
 const COLS = ["products", "packages", "courses", "tx", "expenses", "posts", "clients", "users"];
 const TOP = {tx:["by", "status", "channel"], users:["role", "on", "email", "perms"], posts:["by", "status"]};
 const SECRET = {products:1, courses:1, tx:1};
-let FB = null, ON = false, READY = false, UNSUB = [], LAST = {}, LASTS = {}, PUB = {}, SEC = {}, PENDING = null, SEEDED = false;
+let FB = null, ON = false, READY = false, NEEDV = false, UNSUB = [], LAST = {}, LASTS = {}, PUB = {}, SEC = {}, PENDING = null, SEEDED = false;
 const clone = o => JSON.parse(JSON.stringify(o));
 const docId = (c, r) => c === "tx" ? (r._k || (r._k = uid("t"))) : r.id;
 function emptyD() { return {v:4, seq:{S:0, B:0, O:0}, products:[], packages:[], courses:[], tx:[], expenses:[], posts:[], clients:[], users:[]}; }
@@ -286,7 +286,7 @@ function authErr(e) {
 let DONE = null;   // the sign-in that onAuth finished last
 const waitMe = id => new Promise(r => { const t0 = Date.now(); (function k() { if ((READY && DONE === id) || Date.now() - t0 > 25000) return r(); setTimeout(k, 50); })(); });
 async function onAuth(fu) {
-  READY = false; stopAll(); ME = null; REAL = null;
+  READY = false; stopAll(); ME = null; REAL = null; NEEDV = false;
   if (fu) {
     const email = (fu.email || "").toLowerCase(), ref = FB.db.collection("users").doc(fu.uid);
     try {
@@ -302,6 +302,7 @@ async function onAuth(fu) {
       else {
         const me = joinRec("users", d);
         if (me.on === false) U.err = tr("This account is off.");
+        else if (!fu.emailVerified && !STAFF_BY_EMAIL[email]) { ME = me; D.users = [me]; NEEDV = true; }   // must open the link in their email first
         else { ME = me; D.users = [me]; startAll(me); if (typeof loadCart === "function") loadCart(); }
       }
     } catch (e) { console.warn(e); U.err = authErr(e); }
@@ -334,6 +335,7 @@ async function createUser({name, email, phone, pw, role, stage, target}) {
   }
   PENDING = {name:name.trim(), phone, role:role === "student" ? "student" : "doctor", stage:role === "student" ? (+stage || 1) : 0};
   let cr; try { cr = await FB.auth.createUserWithEmailAndPassword(email, pw); } catch (e) { PENDING = null; return [null, authErr(e)]; }
+  sendCheck(cr.user);
   await waitMe(cr.user.uid);
   return ME ? [ME, ""] : [null, U.err || tr("Something went wrong. Try again.")];
 }
@@ -344,6 +346,16 @@ async function setPassword(u, pw, old) {
     if (old != null) await fu.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(fu.email, old));
     await fu.updatePassword(pw); return "";
   } catch (e) { return /invalid-credential|wrong-password/.test(e.code || "") ? tr("Old password is wrong.") : authErr(e); }
+}
+function sendCheck(fu) { FB.auth.languageCode = lang === "en" ? "en" : "ar"; return (fu || FB.auth.currentUser).sendEmailVerification(); }
+async function checkVerified() {
+  const fu = FB.auth.currentUser; if (!fu) return false;
+  await fu.reload(); if (!FB.auth.currentUser.emailVerified) return false;
+  await FB.auth.currentUser.getIdToken(true); await onAuth(FB.auth.currentUser); return true;
+}
+async function resetPw(email) {
+  FB.auth.languageCode = lang === "en" ? "en" : "ar";
+  try { await FB.auth.sendPasswordResetEmail(email.trim().toLowerCase()); return ""; } catch (e) { return authErr(e); }
 }
 function signOut() { REAL = null; try { localStorage.removeItem(KEY + "-as"); } catch {} if (FB) FB.auth.signOut(); }
 function cloudStart() {
