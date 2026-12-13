@@ -30,3 +30,10 @@ Vertex Dental Supply runs in the browser. Open `index.html` or the GitHub Pages 
 
 Files: `index.html` (layout and styles), `js/core.js` (data and rules), `js/views.js` (screens), `js/ar.js` and `js/ku.js` (translations).
 Data is saved in the browser of each device (localStorage key `vx4`).
+
+## Online data (Firebase)
+- Data is shared between phones with Firebase (project `vertex-dental-9fbf1`): sign-in with Firebase Authentication (email + password) and data in Cloud Firestore.
+- Security rules are in `firestore.rules`. Paste them in Firebase console → Firestore Database → Rules → Publish when they change.
+- Staff accounts (owner, admins, reps) get their role from their email (see `STAFF` in `js/core.js` and `staffRole` in the rules).
+- Costs and profit are stored in the `sec` collection, which only the owner can read.
+- Firebase SDK files are in `js/fb/` (Firebase JS SDK 11, compat build).

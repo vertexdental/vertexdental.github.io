@@ -1,6 +1,14 @@
 "use strict";
 /* Kurdish (Sorani) text. English is the key. Item names and prices stay in English. */
 const KU = {
+"Loading":"بارکردن",
+"Not allowed.":"ڕێگەپێنەدراوە.",
+"Not saved. Check your internet.":"پاشەکەوت نەکرا. ئینتەرنێت بپشکنە.",
+"Too many tries. Wait a few minutes.":"هەوڵی زۆر. چەند خولەکێک چاوەڕێ بکە.",
+"No internet. Try again.":"ئینتەرنێت نییە. دووبارە هەوڵ بدەوە.",
+"Something went wrong. Try again.":"هەڵەیەک ڕوویدا. دووبارە هەوڵ بدەوە.",
+"This account is off.":"ئەم هەژمارە ڕاگیراوە.",
+"Only {0} can change this password, from their own menu.":"تەنها {0} دەتوانێت ئەم وشەی نهێنییە بگۆڕێت، لە لیستی خۆیەوە.",
 "Active":"هەژمار چالاکە",
 "Add":"زیادکردن",
 "Add spend":"خەرجی زیاد بکە",

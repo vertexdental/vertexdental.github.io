@@ -1,6 +1,14 @@
 "use strict";
 /* Arabic text. English is the key. Item names and prices stay in English. */
 const AR = {
+"Loading":"جارٍ التحميل",
+"Not allowed.":"غير مسموح.",
+"Not saved. Check your internet.":"لم يُحفظ. تأكد من الإنترنت.",
+"Too many tries. Wait a few minutes.":"محاولات كثيرة. انتظر بضع دقائق.",
+"No internet. Try again.":"لا يوجد إنترنت. حاول مرة أخرى.",
+"Something went wrong. Try again.":"حدث خطأ. حاول مرة أخرى.",
+"This account is off.":"هذا الحساب متوقف.",
+"Only {0} can change this password, from their own menu.":"فقط {0} يستطيع تغيير كلمة المرور هذه من قائمته.",
 "Active":"الحساب فعّال",
 "Add":"أضف",
 "Add spend":"أضف مصروف",

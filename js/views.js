@@ -106,6 +106,7 @@ function render() {
   const r = route(), app = $("#app");
   const keep = {}; app.querySelectorAll("[data-keep]").forEach(e => { keep[e.dataset.keep] = e.scrollLeft; });
   document.body.classList.toggle("has-dock", r.k !== "auth");
+  if (!READY) { document.body.classList.remove("has-dock"); app.innerHTML = `<div class="splash"><img src="img/logo.jpg" alt="Vertex Dental Supply"><span class="spin" aria-label="${tr("Loading")}"></span></div>`; lastR = ""; return; }
   if (r.k === "auth") { app.innerHTML = vAuth(); lastR = ""; afterRender(); return; }
   let nav, body, bar = "";
   if (r.k === "work") {
@@ -696,13 +697,13 @@ const A = {
   viewas(v) { const u = user(v); if (!u || !isOwner()) return; REAL = ME; ME = u; try { localStorage.setItem(KEY + "-as", u.id); } catch {} U.sn = 40; loadCart(); closeDlg(); location.hash = PAGES[u.role] ? HOME(u.role) : "#shop"; render(); toast("👁 " + u.name); },
   viewdemo(v) {
     const id = "u-demo-" + v; let u = user(id);
-    if (!u) { u = {id, name:v === "doctor" ? "Example Doctor" : "Example Student", email:id + "@example", phone:"", role:v, stage:v === "student" ? 1 : 0, target:0, salt:"", hash:"", on:true, demo:true, at:Date.now()}; D.users.push(u); save(); }
+    if (!u) { u = {id, name:v === "doctor" ? "Example Doctor" : "Example Student", email:id + "@example", phone:"", role:v, stage:v === "student" ? 1 : 0, target:0, on:true, demo:true, at:Date.now()}; D.users.push(u); save(); }
     A.viewas(id);
   },
   asback() { if (!REAL) return; ME = REAL; REAL = null; try { localStorage.removeItem(KEY + "-as"); } catch {} loadCart(); closeDlg(); location.hash = HOME("owner"); render(); },
   out() { if (REAL) return A.asback(); signOut(); U.who = "doctor"; U.tab = "in"; U.err = ""; CART = []; D2.sell = newDraft(); D2.buy = newDraft(); closeDlg(); location.hash = ""; render(); },
   mypw: pwDlg,
-  async pwsave() { const f = $("#pwF"); if (await sha(ME.salt + ":" + f.elements.old.value) !== ME.hash) return toast(tr("Old password is wrong.")); if (f.elements.pw.value.length < 6) return toast(tr("Password needs at least 6 characters.")); await setPassword(ME, f.elements.pw.value); closeDlg(); toast("✓"); },
+  async pwsave() { const f = $("#pwF"); if (f.elements.pw.value.length < 6) return toast(tr("Password needs at least 6 characters.")); const err = await setPassword(REAL || ME, f.elements.pw.value, f.elements.old.value); if (err) return toast(err); closeDlg(); toast("✓"); },
   cat(v) { U.cat = v; render(); },
   ccat(v) { U.ccat = v; render(); },
   catview: v => catDlg(v),
@@ -830,7 +831,7 @@ const A = {
       if (g("target")) u.target = Math.round(+g("target").value || 0);
       if (g("on")) u.on = g("on").checked;
       const pw = g("pw").value;
-      if (pw) { if (pw.length < 6) return toast(tr("Password needs at least 6 characters.")); await setPassword(u, pw); }
+      if (pw) { if (pw.length < 6) return toast(tr("Password needs at least 6 characters.")); const err = await setPassword(u, pw); if (err) { save(); return toast(err); } }
       save();
     } else {
       const [, err] = await createUser({name:g("name").value, email:g("email").value, phone:g("phone").value, pw:g("pw").value, role:f.dataset.role, target:g("target") ? g("target").value : 0});
@@ -896,7 +897,7 @@ const IN = {
   pdon(e) { PD.on = e.checked; },
   mystage(e) { ME.stage = +e.value; U.sstage = 0; save(); render(); },
   async photo(e) { const f = e.files && e.files[0]; if (!f) return; if (f.size > 8e6) return toast(tr("Choose a smaller photo.")); try { PHOTO = await shrink(f); const p = $("#iprev"); p.src = PHOTO; p.hidden = false; } catch { toast(tr("That photo could not be read.")); } },
-  restore(e) { const f = e.files && e.files[0]; if (!f) return; f.text().then(t => { const j = JSON.parse(t); if (!j || j.v !== 4 || !Array.isArray(j.tx)) throw 0; D = j; ME = user(ME.id) || ME; save(); closeDlg(); toast("✓"); render(); }).catch(() => toast(tr("That file is not a Vertex backup."))); }
+  restore(e) { const f = e.files && e.files[0]; if (!f) return; f.text().then(t => { const j = JSON.parse(t); if (!j || j.v !== 4 || !Array.isArray(j.tx)) throw 0; for (const k of ["products", "packages", "courses", "tx", "expenses", "posts", "clients"]) if (Array.isArray(j[k])) D[k] = j[k]; save(); closeDlg(); toast("✓"); render(); }).catch(() => toast(tr("That file is not a Vertex backup."))); }
 };
 const TYPING = new Set(["q","cq","stq","cf","dq","dset","dline","pd","pdl","omsg","ofee"]);
 
@@ -915,7 +916,7 @@ document.addEventListener("submit", async e => {
     const g = n => f.elements[n] ? f.elements[n].value : "";
     const btn = f.querySelector('[type=submit]'); btn.disabled = true;
     if (U.tab === "in") { U.err = await signIn(g("email"), g("pw")); }
-    else { const [u, err] = await createUser({name:g("name"), email:g("email"), phone:g("phone"), pw:g("pw"), role:U.who, stage:U.stage}); U.err = err; if (u) { ME = u; try { localStorage.setItem(KEY + "-me", u.id); } catch {} } }
+    else { const [u, err] = await createUser({name:g("name"), email:g("email"), phone:g("phone"), pw:g("pw"), role:U.who, stage:U.stage}); U.err = err; }
     if (!U.err) { loadCart(); location.hash = PAGES[ME.role] ? HOME(ME.role) : "#shop"; toast(tr("Welcome, {0}", ME.name)); }
     render(); return;
   }
@@ -930,7 +931,6 @@ document.addEventListener("submit", async e => {
 $("#dlg").addEventListener("click", e => { if (e.target === e.currentTarget) closeDlg(); });
 let AFTER = null;
 window.addEventListener("hashchange", () => { closeDlg(); render(); if (AFTER) { const f = AFTER; AFTER = null; f(); } });
-window.addEventListener("storage", e => { if (e.key === KEY) { D = load(); if (ME) ME = user(ME.id); render(); } });
 function applyLang() { const h = document.documentElement; h.lang = lang === "ku" ? "ckb" : lang; h.dir = rtl() ? "rtl" : "ltr"; }
 
-D = load(); save(); restoreSession(); loadCart(); applyLang(); render();
+D = load(); applyLang(); render(); cloudStart();

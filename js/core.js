@@ -1,7 +1,6 @@
 "use strict";
 /* Vertex Dental Supply: data, accounts and business rules.
-   Everything is stored in this browser (localStorage "vx3"). The store object D is the
-   one place to swap for a shared online database later. */
+   Data is shared online with Firebase (see "Shared online data" below). */
 
 const SEED = [[1,"Alwings Dental Bib Roll",7000,"Protection"],[2,"Barrier Film - Blue",13000,"Protection"],[3,"Barrier Film - White",13000,"Protection"],[4,"Chair Cover",8000,"Protection"],[5,"Cotton Roll - 600 pcs",5500,"Disposables"],[6,"Cotton Roll - 2,000 pcs",20000,"Disposables"],[7,"Disposable Hairnets - 100 pcs",3500,"Protection"],[8,"Dental Bib 3-Layer X125",5500,"Protection"],[9,"Disposable Apron Roll",7000,"Protection"],[10,"Disposable Gown X10",14000,"Protection"],[11,"Ear-Loop Mask",3500,"Protection"],[12,"Face Shield X10",6500,"Protection"],[13,"Inspir Gloves X300",19000,"Protection"],[14,"Non-Woven Sponges 2x2",3000,"Disposables"],[15,"Torna Dental Bib",5000,"Protection"],[16,"BMS Articulating Paper",9500,"Clinical"],[17,"Plastic Cheek Retractor",2500,"Clinical"],[18,"Dental Mirrors - 100 pcs",6500,"Disposables"],[19,"Disposable Mirrors - 50 pcs",7000,"Disposables"],[20,"DSP Probe - 50 pcs",5000,"Clinical"],[21,"DSP Tweezers - 50 pcs",7000,"Clinical"],[22,"Air/Water Tips - 250 pcs",12000,"Disposables"],[23,"Air Syringe Tips - 250 pcs",13000,"Disposables"],[24,"Endo Needle",14000,"Endodontics"],[25,"Alwings Needle - 1 Hole",14000,"Endodontics"],[26,"B-F Needle",8000,"Endodontics"],[27,"NOP Needle - G27",8500,"Endodontics"],[28,"Saliva Ejector",7500,"Disposables"],[29,"Saliva Ejector - ASA Dent",5000,"Disposables"],[30,"Saliva Ejector - ASA Fresh",6000,"Disposables"],[31,"Saliva Ejector - Plus IT",5000,"Disposables"],[32,"Micro Applicators",3000,"Clinical"],[33,"Micro Brushes",2000,"Clinical"],[34,"Mixing Tips - Yellow",8800,"Clinical"],[35,"Plastic Wedges with Holes",5000,"Clinical"],[36,"Plastic Wedges with Holes - Discount",4500,"Clinical"],[37,"Alwings Sensor Sleeves - Size 1 Small",11000,"Protection"],[38,"Alwings Sensor Sleeves - Size 2 Large",11000,"Protection"],[39,"Smart Dam Silk Blue - Blue Pack",17000,"Materials"],[40,"Smart Dam Silk Blue - Green Pack",15000,"Materials"],[41,"Tokuso Glass Ionomer",64000,"Materials"],[42,"Topical Anesthetic Gel",7700,"Materials"],[43,"Impression Tray",4000,"Trays"],[44,"Fara Dent Impression Trays",3000,"Trays"],[45,"Shark Impression Trays",4000,"Trays"],[46,"Disposable Tray - Medium",3000,"Trays"],[47,"Brilliant Tray",4000,"Trays"],[48,"Towel Tray",6000,"Trays"],[49,"Torna Pleat Night Guard",16000,"Materials"],[50,"Pouch - 57x130 mm",4500,"Sterilization"],[51,"Alwings Pouch - 70x260 mm",7500,"Sterilization"],[52,"Opti Med Pouch - 90x260 mm",9500,"Sterilization"]];
 const STAFF = [{"id": "u-owner", "role": "owner", "name": "Ahmad", "email": "owner@vertexdental.iq", "salt": "0c16f8876e6bf793", "hash": "d4bc035cacb0a3aa5234559df25021c02b128a2911f1b136e58fb884cb5cc33d"}, {"id": "u-a1", "role": "admin", "name": "Admin 1", "email": "admin1@vertexdental.iq", "salt": "ac9c944c3e9c73c6", "hash": "c545cf3b44624f83bee484f278c729fff1773c1ba5103e9b747b12c0de8792a0"}, {"id": "u-a2", "role": "admin", "name": "Admin 2", "email": "admin2@vertexdental.iq", "salt": "b64aa2c6628b18f2", "hash": "ac06c98042d2ac4c105524d429d2693dfcd7cf4328b1d01fd77d404348ce1832"}, {"id": "u-a3", "role": "admin", "name": "Yusf", "email": "admin3@vertexdental.iq", "salt": "abe347e9050ca986", "hash": "3d5e8be6ca1c681ba02b20bc12b6dab12b18a47e8587e2cf6377b5f78e6ebeee"}, {"id": "u-r1", "role": "rep", "name": "Dr. Aso", "email": "aso.rep@vertexdental.iq", "salt": "37e45c76ca3a99d8", "hash": "8fd9faa2dbdf92c2693e5a88d40742479151f2ce12ed60d4cc084ad202128b99"}, {"id": "u-r2", "role": "rep", "name": "Dr. Omar", "email": "omar.rep@vertexdental.iq", "salt": "f4f743b17f82b54a", "hash": "c36b951bdb615f93f965a77e92c13989a2dc89780e4e1db4fcc7adbc1cba9202"}];
@@ -108,7 +107,11 @@ function setStatus(t, st) {
   t.status = st;
   if (st === "delivered") t.doneAt = Date.now();
 }
-function next(p) { D.seq[p] = (D.seq[p] || 0) + 1; return `${p}-${String(D.seq[p]).padStart(4, "0")}`; }
+function next(p) {
+  if (p === "O") return "O-" + Date.now().toString(36).slice(-6).toUpperCase();   // customers cannot see other orders
+  const n = D.tx.reduce((m, t) => t.id.startsWith(p + "-") ? Math.max(m, +t.id.slice(p.length + 1) || 0) : m, 0) + 1;
+  return `${p}-${String(n).padStart(4, "0")}`;
+}
 const counted = t => t.type === "sale" && COUNTS.has(t.status);
 
 /* Money in a period */
@@ -142,53 +145,204 @@ function blank() {
     users: STAFF.map(s => ({...s, phone:"", target:0, on:true, at:Date.now()}))
   };
 }
-/* ---------- Load / save ---------- */
-function load() {
-  try {
-    const j = JSON.parse(localStorage.getItem(KEY));
-    if (j && j.v === 4 && Array.isArray(j.tx)) {
-      for (const s of STAFF) { const u = j.users.find(x => x.id === s.id); if (!u) j.users.push({...s, phone:"", target:0, on:true, at:Date.now()}); }
-      if (!Array.isArray(j.clients)) j.clients = [];
-      return j;
-    }
-    ["vx3", "vx3-me"].forEach(k => localStorage.removeItem(k));
-  } catch {}
-  const b = blank(), prev = D; D = b;
-  for (const p of b.packages) p.price = packValue(p);
-  D = prev; return b;
+/* ---------- Shared online data (Firebase) ----------
+   Every record is one Firestore document: {j: the record as JSON, plus a few plain fields the
+   security rules check}. The plain fields win over the JSON. Costs live in "sec" (owner only). */
+const FB_CFG = {apiKey:"AIzaSyDDDT8qftrnt8quSt5GLJfIvU869gQsB9k", authDomain:"vertex-dental-9fbf1.firebaseapp.com", projectId:"vertex-dental-9fbf1", storageBucket:"vertex-dental-9fbf1.firebasestorage.app", messagingSenderId:"674788364631", appId:"1:674788364631:web:aee226557cbae60e86ae12"};
+const COLS = ["products", "packages", "courses", "tx", "expenses", "posts", "clients", "users"];
+const TOP = {tx:["by", "status", "channel"], users:["role", "on", "email"], posts:["by", "status"]};
+const SECRET = {products:1, courses:1, tx:1};
+let FB = null, ON = false, READY = false, UNSUB = [], LAST = {}, LASTS = {}, PUB = {}, SEC = {}, PENDING = null, SEEDED = false;
+const clone = o => JSON.parse(JSON.stringify(o));
+const docId = (c, r) => c === "tx" ? (r._k || (r._k = uid("t"))) : r.id;
+function emptyD() { return {v:4, seq:{S:0, B:0, O:0}, products:[], packages:[], courses:[], tx:[], expenses:[], posts:[], clients:[], users:[]}; }
+function split(c, r) {
+  const o = clone(r); let sec = null;
+  if (c === "products" || c === "courses") { sec = {cost:o.cost || 0}; delete o.cost; }
+  if (c === "tx") { sec = {costTotal:o.costTotal || 0, lc:(o.lines || []).map(l => l.cost || 0)}; delete o.costTotal; (o.lines || []).forEach(l => { delete l.cost; }); }
+  const d = {j:JSON.stringify(o)}; for (const k of TOP[c] || []) d[k] = o[k] ?? null;
+  return [d, sec && JSON.stringify(sec)];
 }
+function joinRec(c, d, sj) {
+  const o = JSON.parse(d.j); for (const k of TOP[c] || []) if (d[k] !== undefined && d[k] !== null) o[k] = d[k];
+  const s = sj ? JSON.parse(sj) : null;
+  if (c === "products" || c === "courses") o.cost = s ? s.cost : 0;
+  if (c === "tx") { o.costTotal = s ? s.costTotal : 0; (o.lines || []).forEach((l, i) => { l.cost = s && s.lc[i] != null ? s.lc[i] : 0; }); }
+  return o;
+}
+const SORT = {
+  products:(a, b) => (+a.id.slice(1) || 0) - (+b.id.slice(1) || 0),
+  tx:(a, b) => b.at - a.at, posts:(a, b) => b.at - a.at, expenses:(a, b) => a.at - b.at,
+  users:(a, b) => (a.at || 0) - (b.at || 0), clients:(a, b) => a.name.localeCompare(b.name)
+};
+function rebuild(c) {
+  const sec = SEC[c] || {};
+  D[c] = Object.entries(PUB[c] || {}).map(([id, d]) => joinRec(c, d, sec[id]));
+  if (SORT[c]) D[c].sort(SORT[c]);
+  LAST[c] = {}; LASTS[c] = {};
+  for (const r of D[c]) { const id = docId(c, r), [d, s] = split(c, r); LAST[c][id] = JSON.stringify(d); if (s) LASTS[c][id] = s; }
+  if (c === "products") for (const p of D.packages) if (p.price == null) p.price = packValue(p);
+}
+let redrawT = 0;
+function redraw() {
+  if (REAL) { REAL = user(REAL.id) || REAL; ME = user(ME.id) || ME; }
+  else if (ME) ME = user(ME.id) || ME;
+  clearTimeout(redrawT);
+  redrawT = setTimeout(() => {
+    const a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "file") { a.addEventListener("blur", redraw, {once:true}); return; }
+    if (typeof render === "function") render();
+  }, 60);
+}
+function listen(c, q, onFirst) {
+  PUB[c] = PUB[c] || {};
+  UNSUB.push(q.onSnapshot(snap => {
+    for (const ch of snap.docChanges()) { if (ch.type === "removed") delete PUB[c][ch.doc.id]; else PUB[c][ch.doc.id] = ch.doc.data(); }
+    rebuild(c); if (onFirst) onFirst(snap); redraw();
+  }, e => console.warn(c, e.code)));
+}
+function listenMe(ref) {
+  PUB.users = {};
+  UNSUB.push(ref.onSnapshot(d => { if (d.exists) PUB.users = {[d.id]:d.data()}; rebuild("users"); redraw(); }, e => console.warn("me", e.code)));
+}
+function listenSec() {
+  UNSUB.push(FB.db.collection("sec").onSnapshot(snap => {
+    for (const ch of snap.docChanges()) { const [c, id] = ch.doc.id.split("~"); SEC[c] = SEC[c] || {}; if (ch.type === "removed") delete SEC[c][id]; else SEC[c][id] = ch.doc.data().j; }
+    for (const c in SECRET) if (PUB[c]) rebuild(c);
+    redraw();
+  }, e => console.warn("sec", e.code)));
+}
+function stopAll() { UNSUB.forEach(f => f()); UNSUB = []; LAST = {}; LASTS = {}; PUB = {}; SEC = {}; D = emptyD(); }
+function startAll(me) {
+  const db = FB.db, team = PAGES_ROLES.has(me.role), owner = me.role === "owner";
+  if (owner) listenSec();
+  listen("products", db.collection("products"), snap => { if (owner && !SEEDED && !snap.metadata.fromCache) { SEEDED = true; if (snap.empty) seed(); } });
+  listen("packages", db.collection("packages"));
+  listen("courses", db.collection("courses"));
+  listen("posts", db.collection("posts"));
+  if (team) { listen("tx", db.collection("tx")); listen("clients", db.collection("clients")); listen("users", db.collection("users"), () => { if (owner && !REAL) restoreSession(); }); }
+  else { listen("tx", db.collection("tx").where("by", "==", me.id)); listenMe(db.collection("users").doc(me.id)); }
+  if (owner) listen("expenses", db.collection("expenses"));
+}
+const PAGES_ROLES = new Set(["owner", "admin", "rep"]);
+/* First time the owner signs in: put the item list online (from this phone's old data if it has any) */
+function seed() {
+  const b = blank(); let old = null;
+  try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 4 && Array.isArray(j.products) && j.products.length) old = j; } catch {}
+  const src = old || b;
+  for (const k of ["products", "packages", "courses", "expenses", "clients"]) D[k] = clone(src[k] || []);
+  for (const p of D.packages) if (p.price == null) p.price = packValue(p);
+  save();
+}
+function warn(e) { console.warn(e); toast(e && e.code === "permission-denied" ? tr("Not allowed.") : tr("Not saved. Check your internet.")); }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(D)); return true; }
-  catch { toast(tr("Storage is full. Remove some photos or download a backup.")); return false; }
+  if (!ON || !ME) return true;
+  const db = FB.db, owner = (REAL || ME).role === "owner";
+  for (const c of COLS) {
+    const was = LAST[c] || {}, wasS = LASTS[c] || {}, seen = new Set();
+    for (const r of D[c] || []) {
+      const id = docId(c, r); seen.add(id);
+      const [d, s] = split(c, r), dj = JSON.stringify(d);
+      if (was[id] !== dj) { was[id] = dj; db.collection(c).doc(id).set(d).catch(warn); }
+      if (s && owner && wasS[id] !== s) { wasS[id] = s; db.collection("sec").doc(c + "~" + id).set({j:s}).catch(warn); }
+    }
+    for (const id of Object.keys(was)) if (!seen.has(id)) {
+      delete was[id]; db.collection(c).doc(id).delete().catch(warn);
+      if (SECRET[c] && owner) { delete wasS[id]; db.collection("sec").doc(c + "~" + id).delete().catch(warn); }
+    }
+    LAST[c] = was; LASTS[c] = wasS;
+  }
+  return true;
 }
+function load() { return emptyD(); }
 
-/* ---------- Accounts ---------- */
+/* ---------- Accounts (Firebase sign-in) ---------- */
 let ME = null, REAL = null;   // REAL = the owner while they look at another account
+const STAFF_BY_EMAIL = Object.fromEntries(STAFF.map(s => [s.email, s]));
 function restoreSession() {
   try {
-    const id = localStorage.getItem(KEY + "-me"); const u = id && user(id); if (u && u.on) ME = u;
     const as = localStorage.getItem(KEY + "-as"), v = as && user(as);
-    if (ME && ME.role === "owner" && v) { REAL = ME; ME = v; }
+    if (ME && ME.role === "owner" && v && v.id !== ME.id) { REAL = ME; ME = v; }
   } catch {}
 }
+function authErr(e) {
+  const c = (e && e.code) || "";
+  if (/invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c)) return tr("Wrong email or password.");
+  if (/email-already-in-use/.test(c)) return tr("This email already has an account.");
+  if (/weak-password/.test(c)) return tr("Password needs at least 6 characters.");
+  if (/too-many-requests/.test(c)) return tr("Too many tries. Wait a few minutes.");
+  if (/network/.test(c)) return tr("No internet. Try again.");
+  return tr("Something went wrong. Try again.");
+}
+let DONE = null;   // the sign-in that onAuth finished last
+const waitMe = id => new Promise(r => { const t0 = Date.now(); (function k() { if ((READY && DONE === id) || Date.now() - t0 > 25000) return r(); setTimeout(k, 50); })(); });
+async function onAuth(fu) {
+  READY = false; stopAll(); ME = null; REAL = null;
+  if (fu) {
+    const email = (fu.email || "").toLowerCase(), ref = FB.db.collection("users").doc(fu.uid);
+    try {
+      let snap = await ref.get().catch(() => ref.get({source:"cache"}));
+      let d = snap.exists ? snap.data() : null;
+      if (!d) {
+        const st = STAFF_BY_EMAIL[email], p = PENDING;
+        const u = st ? {id:fu.uid, name:st.name, email, phone:"", role:st.role, stage:0, target:0, on:true, at:Date.now()}
+          : p ? {id:fu.uid, name:p.name, email, phone:p.phone, role:p.role, stage:p.stage, target:0, on:true, at:Date.now()} : null;
+        if (u) { d = split("users", u)[0]; await ref.set(d); }
+      }
+      if (!d) U.err = tr("Something went wrong. Try again.");
+      else {
+        const me = joinRec("users", d);
+        if (me.on === false) U.err = tr("This account is off.");
+        else { ME = me; D.users = [me]; startAll(me); if (typeof loadCart === "function") loadCart(); }
+      }
+    } catch (e) { console.warn(e); U.err = authErr(e); }
+    if (!ME) FB.auth.signOut();
+  }
+  PENDING = null; DONE = fu ? fu.uid : null; READY = true;
+  if (typeof render === "function") render();
+}
 async function signIn(email, pw) {
-  const u = D.users.find(x => x.email.toLowerCase() === email.trim().toLowerCase());
-  if (!u || !u.hash || !u.on) return tr("Wrong email or password.");
-  if (await sha(u.salt + ":" + pw) !== u.hash) return tr("Wrong email or password.");
-  ME = u; try { localStorage.setItem(KEY + "-me", u.id); } catch {}
-  return "";
+  U.err = "";
+  let cr; try { cr = await FB.auth.signInWithEmailAndPassword(email.trim().toLowerCase(), pw); } catch (e) { return authErr(e); }
+  await waitMe(cr.user.uid);
+  return ME ? "" : (U.err || tr("Wrong email or password."));
 }
 async function createUser({name, email, phone, pw, role, stage, target}) {
   email = email.trim().toLowerCase();
   if (name.trim().length < 2) return [null, tr("Enter your full name.")];
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return [null, tr("Enter a valid email.")];
-  if (D.users.some(x => x.email.toLowerCase() === email)) return [null, tr("This email already has an account.")];
   if ((pw || "").length < 6) return [null, tr("Password needs at least 6 characters.")];
-  const s = salt();
-  const u = {id:uid("u"), name:name.trim(), email, phone:normPhone(phone) || phone.trim(), role, stage:role === "student" ? (+stage || 1) : 0, target:role === "rep" ? (+target || 0) : 0, salt:s, hash:await sha(s + ":" + pw), on:true, at:Date.now()};
-  D.users.push(u); save();
-  return [u, ""];
+  phone = normPhone(phone) || String(phone || "").trim();
+  if (ME && (REAL || ME).role === "owner") {   // owner adds a team member: use a second sign-in so the owner stays signed in
+    if (D.users.some(x => x.email.toLowerCase() === email)) return [null, tr("This email already has an account.")];
+    try {
+      const app2 = firebase.apps.find(a => a.name === "add") || firebase.initializeApp(FB_CFG, "add"), a2 = app2.auth();
+      await a2.setPersistence(firebase.auth.Auth.Persistence.NONE);
+      const cr = await a2.createUserWithEmailAndPassword(email, pw); await a2.signOut();
+      const u = {id:cr.user.uid, name:name.trim(), email, phone, role, stage:0, target:role === "rep" ? (+target || 0) : 0, on:true, at:Date.now()};
+      D.users.push(u); save(); return [u, ""];
+    } catch (e) { return [null, authErr(e)]; }
+  }
+  PENDING = {name:name.trim(), phone, role:role === "student" ? "student" : "doctor", stage:role === "student" ? (+stage || 1) : 0};
+  let cr; try { cr = await FB.auth.createUserWithEmailAndPassword(email, pw); } catch (e) { PENDING = null; return [null, authErr(e)]; }
+  await waitMe(cr.user.uid);
+  return ME ? [ME, ""] : [null, U.err || tr("Something went wrong. Try again.")];
 }
-async function setPassword(u, pw) { u.salt = salt(); u.hash = await sha(u.salt + ":" + pw); save(); }
-function signOut() { ME = null; REAL = null; try { localStorage.removeItem(KEY + "-me"); localStorage.removeItem(KEY + "-as"); } catch {} }
+async function setPassword(u, pw, old) {
+  const fu = FB.auth.currentUser;
+  if (!fu || u.id !== fu.uid) return tr("Only {0} can change this password, from their own menu.", u.name);
+  try {
+    if (old != null) await fu.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(fu.email, old));
+    await fu.updatePassword(pw); return "";
+  } catch (e) { return /invalid-credential|wrong-password/.test(e.code || "") ? tr("Old password is wrong.") : authErr(e); }
+}
+function signOut() { REAL = null; try { localStorage.removeItem(KEY + "-as"); } catch {} if (FB) FB.auth.signOut(); }
+function cloudStart() {
+  try {
+    firebase.initializeApp(FB_CFG);
+    FB = {auth:firebase.auth(), db:firebase.firestore()};
+    FB.db.enablePersistence({synchronizeTabs:true}).catch(() => {});
+    ON = true; FB.auth.onAuthStateChanged(onAuth);
+  } catch (e) { console.warn(e); READY = true; U.err = tr("No internet. Try again."); render(); }
+}
 const roleName = r => tr({owner:"Owner", admin:"Admin", rep:"Representative", doctor:"Doctor", student:"Student"}[r] || r);
