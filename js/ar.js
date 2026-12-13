@@ -105,6 +105,8 @@ const AR = {
 "Getting your shop ready…":"نجهّز متجرك…",
 "Loading the latest prices…":"نحمّل أحدث الأسعار…",
 "Almost there…":"اقتربنا…",
+"Music":"الموسيقى",
+"Howl":"عواء",
 "The Wolf":"الذئب",
 "Only you can see this.":"أنت فقط من يرى هذا.",
 "New task…":"مهمة جديدة…",
