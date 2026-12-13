@@ -31,6 +31,17 @@ service cloud.firestore {
     // The Wolf: the owner's private to-do list and money
     match /wolf/{id}     { allow read, write: if owner(); }
 
+    // Spare places for future parts, so new features need no rules change:
+    // owner only / the team / everyone reads, owner writes / members send answers, owner reads
+    match /private/{doc=**} { allow read, write: if owner(); }
+    match /team/{doc=**}    { allow read, write: if team(); }
+    match /pub/{doc=**}     { allow read: if true; allow write: if owner(); }
+    match /answers/{id} {
+      allow create: if member() && nd().by == request.auth.uid;
+      allow read: if owner() || (signed() && od().by == request.auth.uid);
+      allow update, delete: if owner();
+    }
+
     // Community
     match /posts/{id} {
       allow read: if signed();
