@@ -113,8 +113,8 @@ function render() {
   const keep = {}; app.querySelectorAll("[data-keep]").forEach(e => { keep[e.dataset.keep] = e.scrollLeft; });
   document.body.classList.toggle("has-dock", r.k !== "auth");
   if (!READY) { document.body.classList.remove("has-dock"); app.innerHTML = `<div class="splash" role="status"><div class="glow"></div><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="slogo"><span class="ring"></span><span class="ring r2"></span><span class="ic"><img src="img/icon-512.png" alt="Vertex Dental Supply"></span></div><div class="name" dir="ltr"><span style="animation-delay:0.45s">V</span><span style="animation-delay:0.53s">E</span><span style="animation-delay:0.61s">R</span><span style="animation-delay:0.69s">T</span><span style="animation-delay:0.77s">E</span><span style="animation-delay:0.85s">X</span></div><div class="vsub" dir="ltr">DENTAL SUPPLY</div><div class="bar"><i></i></div><div class="tips"><span>${tr("Getting your shop ready…")}</span><span>${tr("Loading the latest prices…")}</span><span>${tr("Almost there…")}</span></div></div>`; lastR = ""; return; }
-  if (NEEDV && ME) { document.body.classList.remove("has-dock"); app.innerHTML = vVerify(); lastR = ""; return; }
-  if (r.k === "auth") { app.innerHTML = vAuth(); lastR = ""; afterRender(); return; }
+  if (NEEDV && ME) { document.body.classList.remove("has-dock"); app.innerHTML = vVerify(); lastR = ""; pageBg({k:"auth"}); return; }
+  if (r.k === "auth") { app.innerHTML = vAuth(); lastR = ""; wolfScene(false); pageBg(r); afterRender(); return; }
   let nav, body, bar = "";
   if (r.k === "work") {
     nav = navOf(ME.role).map(([k, l, ic, sub = []]) => ({href:"#" + k, l, ic, on:k === r.p || sub.includes(r.p), n:k.endsWith("/ok") ? okCount() : k === "o/stock" ? lowItems().length : 0}));
@@ -132,7 +132,7 @@ function render() {
     const on = e.querySelector('[aria-pressed="true"]');
     if (on) { const a = on.getBoundingClientRect(), b = e.getBoundingClientRect(); if (a.left < b.left || a.right > b.right) e.scrollLeft += (a.left < b.left ? a.left - b.left - 16 : a.right - b.right + 16); }
   });
-  wolfScene(r.k === "work" && r.p === "o/wolf");
+  wolfScene(r.k === "work" && r.p === "o/wolf"); pageBg(r);
   const key = r.k + r.p; if (key !== lastR) { if (lastR) window.scrollTo(0, 0); lastR = key; }
   afterRender();
 }
@@ -595,6 +595,17 @@ function clDlg(id) {
     <div class="f">${tr("Status")}<div class="chips" style="flex-wrap:wrap;padding-bottom:0">${ZST.map(([k, ic, l]) => `<button class="chip" type="button" data-a="clst" data-v="${k}" aria-pressed="${(CL.st || "new") === k}">${ic} ${tr(l)}</button>`).join("")}</div></div>
     ${f("note", tr("Note"), "area")}</div>
     <footer>${CL.id && isOwner() ? `<button class="btn no" type="button" data-a="cldel" data-v="${CL.id}">${I.trash}</button>` : ""}<button class="btn pri" type="button" data-a="clsave">${tr("Save")}</button></footer></form>`);
+}
+/* Ghost look: one quiet photo for each part of the app, faded in smoothly */
+const BGS = {shop:"tools", courses:"tools", stage:"tools", community:"city", orders:"stock", "x/map":"city", "o/stock":"stock", "o/buy":"stock", "r/cat":"tools", "a/cat":"tools"};
+let BGNOW = "";
+function pageBg(r) {
+  const key = r.k === "auth" ? "clinic" : BGS[r.p] || "clinic";
+  document.documentElement.classList.toggle("wolfp", r.k === "work" && r.p === "o/wolf");
+  if (key === BGNOW) return; BGNOW = key;
+  const l = document.querySelectorAll("#bg .bgph"); if (l.length < 2) return;
+  const [on, off] = l[0].classList.contains("on") ? [l[1], l[0]] : [l[0], l[1]];
+  const img = new Image(); img.onload = () => { if (BGNOW !== key) return; on.style.backgroundImage = `url(img/bg-${key}.jpg)`; on.classList.add("on"); off.classList.remove("on"); }; img.src = `img/bg-${key}.jpg`;
 }
 /* The Wolf: the night scene, music and sounds (made in the browser, no sound files) */
 const WS = {ctx:null, music:null, timer:0, on:localStorage.getItem("wolfSound") === "1"};

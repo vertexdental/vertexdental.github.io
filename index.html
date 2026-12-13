@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="ghost">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -301,6 +301,28 @@ dialog::backdrop{background:var(--shade)}
 @media (prefers-reduced-motion:reduce){.toast,.fade,.bar i,.hb .t i,.ring .fg{animation:none;transition:none}}
 .spin{width:28px;height:28px;border:3px solid var(--line,#ddd);border-top-color:var(--pri,#0b6);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 
+/* Ghost look: dark, quiet photo behind every page (photo credits in the README) */
+html.ghost{color-scheme:dark;--bg:#070b12;--ink:#e8edf4;--soft:#9eabbd;--line:#ffffff1c;--panel:#0d1522b8;--card:#0e1726c2;--blue:#7cb4ff;--blue2:#15294a;--pri:#2a6fd0;--go:#178457;--green:#4fd39d;--green2:#0f3526;--red:#ff8a7a;--red2:#3e1d1a;--amber:#f3b453;--amber2:#3b2c12;--navy:#060a12;--shade:#000b}
+html.ghost body{background:#05080d}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#05080d}
+#bg .bgph{position:absolute;inset:-3%;background:center/cover no-repeat;opacity:0;transition:opacity 1.2s ease;filter:grayscale(.45) brightness(.42) contrast(1.05) sepia(.15) hue-rotate(170deg);animation:drift 40s ease-in-out infinite alternate}
+#bg .bgph.on{opacity:1}
+@keyframes drift{from{transform:scale(1) translate(0,0)}to{transform:scale(1.08) translate(-1.5%,1%)}}
+#bg::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 30%,transparent 40%,#000a 100%),linear-gradient(180deg,#05080d99,transparent 25%,transparent 60%,#05080dcc)}
+#bg .bggrain{position:absolute;inset:-50%;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.2s steps(4) infinite}
+@keyframes grain{25%{transform:translate(-4%,3%)}50%{transform:translate(3%,-2%)}75%{transform:translate(-2%,-4%)}}
+html.ghost #app{position:relative;z-index:1}
+html.ghost .top{background:#05080dcc;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border-bottom-color:#ffffff14}
+html.ghost .dock{background:#05080dd9;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top-color:#ffffff14}
+html.ghost main .panel,html.ghost main .li,html.ghost main .card,html.ghost main .wg,html.ghost main .chip,html.ghost main .btn:not(.pri):not(.go):not(.no),html.ghost main .empty,html.ghost main .fig,html.ghost main .seg{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+html.ghost main .card,html.ghost main .li,html.ghost main .panel{border-color:#ffffff17}
+html.ghost main h1{text-shadow:0 2px 18px #000}
+html.ghost dialog{background:#0a111ced;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid #ffffff14}
+html.ghost .chip[aria-current=page],html.ghost .chip[aria-pressed=true]{background:#e8edf4;border-color:#e8edf4;color:#070b12}
+html.ghost .fade{animation:gfade .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes gfade{from{opacity:0;transform:translateY(10px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+html.ghost.wolfp #bg{display:none}
+@media (prefers-reduced-motion:reduce){#bg *{animation:none!important;transition:none!important}}
 /* The Wolf: photo scene behind the page (photo: "Howling White Wolf" by Baccharus, CC BY 3.0, Wikimedia Commons) */
 #wolfbg{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#050a18}
 #wolfbg svg{position:absolute;inset:0;width:100%;height:100%}
@@ -337,8 +359,8 @@ body.wolfpage{background:#050a18}.wolfpage #wolfbg{display:block}.wolfpage #app{
 .splash .ring.r2{animation-delay:1.4s}
 .splash .name{margin-top:34px;display:flex;gap:6px;font-size:34px;font-weight:900;letter-spacing:.02em}
 .splash .name span{display:inline-block;opacity:0;animation:up .6s cubic-bezier(.2,1.3,.4,1) forwards}
-.splash .vsub{margin-top:6px;font-size:12px;font-weight:800;letter-spacing:.55em;color:#6aaeff;opacity:0;animation:fade .8s 1.3s forwards;padding-inline-start:.55em}
-.splash .bar{margin-top:34px;width:180px;height:5px;border-radius:9px;background:#ffffff1f;overflow:hidden;opacity:0;animation:fade .5s 1.1s forwards}
+.splash .vsub{margin-top:6px;font-size:12px;font-weight:800;letter-spacing:.55em;color:#6aaeff;opacity:0;animation:sfade .8s 1.3s forwards;padding-inline-start:.55em}
+.splash .bar{margin-top:34px;width:180px;height:5px;border-radius:9px;background:#ffffff1f;overflow:hidden;opacity:0;animation:sfade .5s 1.1s forwards}
 .splash .bar i{display:block;height:100%;width:40%;border-radius:9px;background:linear-gradient(90deg,#2f80ff,#9cd0ff,#2f80ff);animation:slide 1.3s ease-in-out infinite}
 .splash .tips{position:relative;margin-top:16px;height:20px;width:100%;text-align:center;font-size:14px;font-weight:600;color:#c9d8ec}
 .splash .tips span{position:absolute;inset:0;opacity:0;animation:tip 7.5s infinite}
@@ -351,7 +373,7 @@ body.wolfpage{background:#050a18}.wolfpage #wolfbg{display:block}.wolfpage #app{
 @keyframes shine{0%{background-position:130% 0}60%,100%{background-position:-60% 0}}
 @keyframes glow{50%{transform:translate(-50%,-50%) scale(1.15);opacity:.7}}
 @keyframes up{0%{opacity:0;transform:translateY(26px) scale(.6)}100%{opacity:1;transform:none}}
-@keyframes fade{to{opacity:1}}
+@keyframes sfade{to{opacity:1}}
 @keyframes slide{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
 @keyframes tip{0%{opacity:0;transform:translateY(8px)}6%,30%{opacity:1;transform:none}36%,100%{opacity:0;transform:translateY(-8px)}}
 @keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.7}100%{transform:translateY(-105vh);opacity:0}}
@@ -396,6 +418,7 @@ body.wolfpage{background:#050a18}.wolfpage #wolfbg{display:block}.wolfpage #app{
 </style>
 </head>
 <body>
+<div id="bg" aria-hidden="true"><i class="bgph"></i><i class="bgph"></i><i class="bggrain"></i></div>
 <div id="wolfbg" aria-hidden="true"><div class="wph"></div><div class="wshade"></div>
 <svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice"><g id="wstars"></g><line class="wshoot" x1="300" y1="60" x2="350" y2="40" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
 <div class="wsnow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -408,7 +431,7 @@ body.wolfpage{background:#050a18}.wolfpage #wolfbg{display:block}.wolfpage #app{
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 18;
+const APPV = 19;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -416,9 +439,9 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=18"></script>
-<script src="js/ku.js?v=18"></script>
-<script src="js/core.js?v=18"></script>
-<script src="js/views.js?v=18"></script>
+<script src="js/ar.js?v=19"></script>
+<script src="js/ku.js?v=19"></script>
+<script src="js/core.js?v=19"></script>
+<script src="js/views.js?v=19"></script>
 </body>
 </html>

@@ -37,3 +37,15 @@ Data is saved in the browser of each device (localStorage key `vx4`).
 - Staff accounts (owner, admins, reps) get their role from their email (see `STAFF` in `js/core.js` and `staffRole` in the rules).
 - Costs and profit are stored in the `sec` collection, which only the owner can read.
 - Firebase SDK files are in `js/fb/` (Firebase JS SDK 11, compat build).
+
+## Photo credits
+
+Background photos come from Wikimedia Commons:
+
+- `img/wolf.jpg`: "Howling White Wolf (cropped)" by Baccharus, CC BY 3.0
+- `img/bg-clinic.jpg`: "A dental chair in a dentist clinic in North Carolina, United States" by Harrison Keely, CC BY 4.0
+- `img/bg-tools.jpg`: "Dentist tool - dental equipment 01" by Neva79, CC0
+- `img/bg-city.jpg`: "View of Sulaymaniyah (Slemani) City in Winter - Snow 2015" by Diyar Muhammed, CC BY-SA 4.0
+- `img/bg-stock.jpg`: "Warehouse interior showcasing organized shelving and packages" by Shixart1985, CC BY 2.0
+
+In the app the photos are darkened and toned blue.
