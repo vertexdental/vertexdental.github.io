@@ -1,6 +1,7 @@
 "use strict";
 /* Arabic text. English is the key. Item names and prices stay in English. */
 const AR = {
+"Delete":"حذف",
 "See money (sales, profit, spends)":"يرى المال (المبيعات، الربح، المصاريف)",
 "Money":"المال",
 "Forgot password?":"نسيت كلمة المرور؟",

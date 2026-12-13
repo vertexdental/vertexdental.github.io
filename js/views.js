@@ -539,7 +539,7 @@ function userDlg(id) {
     <label class="f">${tr("Phone")}<input type="tel" name="phone" value="${esc(u.phone || "")}" dir="ltr"></label>
     ${u.role === "rep" ? `<label class="f">${tr("Monthly target")} (IQD)<input type="number" inputmode="numeric" name="target" value="${u.target || ""}" step="50000" min="0"></label>` : ""}
     ${me ? "" : `<label class="ck"><input type="checkbox" name="on" ${u.on ? "checked" : ""}> ${tr("Active")}</label>`}</div>
-    <footer><button class="btn pri" type="button" data-a="usave">${tr("Save")}</button></footer></form>`);
+    <footer>${u.id !== (REAL || ME).id ? `<button class="btn no" type="button" data-a="udel" aria-label="${tr("Delete")}">${I.trash}</button>` : ""}<button class="btn pri" type="button" data-a="usave">${tr("Save")}</button></footer></form>`);
 }
 
 /* Packages and courses */
@@ -857,6 +857,7 @@ const A = {
   expdel(v, b) { if (!arm(b)) return; D.expenses = D.expenses.filter(x => x.id !== v); save(); closeDlg(); render(); },
   uedit(v) { if (isOwner()) userDlg(v); },
   utype(v) { const f = $("#userF"); if (f) { UD.name = f.elements.name.value; UD.phone = f.elements.phone.value; } UD.role = v; UD.perms = DEF_PERMS[v] ? [...DEF_PERMS[v]] : []; if (v === "student" && !UD.stage) UD.stage = 1; userDlg(); },
+  udel(v, b) { if (!arm(b) || !isOwner() || UD.id === (REAL || ME).id) return; D.users = D.users.filter(u => u.id !== UD.id); save(); closeDlg(); toast("✓"); render(); },
   usave() {
     const f = $("#userF"), g = n => f.elements[n], u = user(UD.id); if (!u) return;
     u.name = g("name").value.trim() || u.name; u.phone = g("phone").value.trim();

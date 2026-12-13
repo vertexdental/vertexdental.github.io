@@ -1,6 +1,7 @@
 "use strict";
 /* Kurdish (Sorani) text. English is the key. Item names and prices stay in English. */
 const KU = {
+"Delete":"سڕینەوە",
 "See money (sales, profit, spends)":"پارە ببینێت (فرۆشتن، قازانج، خەرجی)",
 "Money":"پارە",
 "Forgot password?":"وشەی نهێنیت بیرچووە؟",
