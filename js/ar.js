@@ -389,5 +389,7 @@ const AR = {
 "Tap Share ⬆️ at the bottom, then “Add to Home Screen”.":"اضغط مشاركة ⬆️ في الأسفل، ثم «إضافة إلى الشاشة الرئيسية».",
 "Dr Goran courses":"دورات د. گوران",
 "Coming soon":"قريباً",
-"More courses":"دورات أخرى"
+"More courses":"دورات أخرى",
+"We sent a link to {0}.":"أرسلنا رابطاً إلى {0}.",
+"Open your email. If you don't see it, look in Spam (Junk). Open the link and make a new password.":"افتح بريدك. إذا لم تجده، انظر في البريد المزعج (Spam). افتح الرابط واكتب كلمة مرور جديدة."
 };

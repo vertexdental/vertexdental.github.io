@@ -187,9 +187,10 @@ function vAuth() {
       ${U.who === "student" ? `<div><div class="lbl">${tr("Stage")}</div><div class="stg" role="group">${STAGES.map(s => `<button type="button" data-a="ustage" data-v="${s}" aria-pressed="${U.stage === s}">${s}</button>`).join("")}</div></div>` : ""}
       <label class="f">${tr("Name")}<input type="text" name="name" autocomplete="name" required></label>
       <label class="f">${tr("Phone")}<input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="0770 123 4567" dir="ltr"></label>` : ""}
-      <label class="f">${tr("Email")}<input type="email" name="email" autocomplete="${isNew ? "email" : "username"}" required dir="ltr"></label>
+      <label class="f">${tr("Email")}<input type="email" name="email" value="${esc(U.aem || "")}" autocomplete="${isNew ? "email" : "username"}" required dir="ltr"></label>
       <label class="f">${tr("Password")}<input type="password" name="pw" autocomplete="${isNew ? "new-password" : "current-password"}" required dir="ltr"></label>
       ${U.err ? `<div class="err" role="alert">${esc(U.err)}</div>` : ""}
+      ${U.aok && !isNew ? `<div class="err" role="status" style="background:#0f5132;color:#d1f7e2;border-color:#1f7a4d">📧 ${esc(tr("We sent a link to {0}.", U.aok))}<br>${esc(tr("Open your email. If you don't see it, look in Spam (Junk). Open the link and make a new password."))}</div>` : ""}
       <button class="btn pri" type="submit">${isNew ? tr("Create account") : tr("Sign in")}</button>
       ${isNew ? "" : `<button class="linkbtn" type="button" data-a="forgot">${tr("Forgot password?")}</button>`}
     </div>
@@ -994,13 +995,14 @@ const newPid = () => "i" + (D.products.reduce((m, x) => Math.max(m, +x.id.slice(
 const A = {
   close: closeDlg,
   lang(v) { lang = LANGS.some(x => x[0] === v) ? v : "en"; try { localStorage.setItem("vd-lang", lang); } catch {} applyLang(); closeDlg(); render(); },
-  atab(v) { U.tab = v; U.err = ""; render(); },
+  atab(v) { U.tab = v; U.err = ""; U.aok = ""; render(); },
   who(v) { U.who = v; render(); },
   ustage(v) { U.stage = +v; render(); },
   menu: menuDlg,
   async vcheck(v, b) { b.disabled = true; U.err = ""; const ok = await checkVerified().catch(() => false); if (!ok) { U.err = tr("Not opened yet. Open the link in your email first."); render(); return; } location.hash = "#shop"; toast(tr("Welcome, {0}", ME.name)); render(); },
   async vsend(v, b) { b.disabled = true; try { await sendCheck(); toast(tr("Sent. Check your email.")); } catch (e) { toast(authErr(e)); } b.disabled = false; },
-  async forgot() { const e = $("#authF").elements.email.value; if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim())) { U.err = tr("Write your email first, then tap Forgot password."); render(); return; } const err = await resetPw(e); if (U.err) { U.err = ""; render(); } toast(err || tr("Sent. Check your email.")); },
+  async forgot(v, b) { const e = $("#authF").elements.email.value.trim(); U.aem = e; U.aok = ""; if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { U.err = tr("Write your email first, then tap Forgot password."); render(); return; }
+    if (b) { b.disabled = true; b.textContent = "…"; } const err = await resetPw(e); U.err = err; U.aok = err ? "" : e.toLowerCase(); render(); },
   viewas(v) { const u = user(v); if (!u || !isOwner()) return; REAL = ME; ME = u; try { localStorage.setItem(KEY + "-as", u.id); } catch {} U.sn = 40; loadCart(); closeDlg(); location.hash = PAGES[u.role] ? HOME(u.role) : "#shop"; render(); toast("👁 " + u.name); },
   viewdemo(v) {
     const id = "u-demo-" + v; let u = user(id);

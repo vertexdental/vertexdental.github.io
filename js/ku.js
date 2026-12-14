@@ -389,5 +389,7 @@ const KU = {
 "Tap Share ⬆️ at the bottom, then “Add to Home Screen”.":"لە خوارەوە Share ⬆️ دابگرە، پاشان «Add to Home Screen».",
 "Dr Goran courses":"خولەکانی د. گۆران",
 "Coming soon":"بەم زووانە",
-"More courses":"خولی تر"
+"More courses":"خولی تر",
+"We sent a link to {0}.":"لینکێکمان نارد بۆ {0}.",
+"Open your email. If you don't see it, look in Spam (Junk). Open the link and make a new password.":"ئیمەیڵەکەت بکەرەوە. ئەگەر نەتبینی، لە Spam (Junk) بگەڕێ. لینکەکە بکەرەوە و وشەی نهێنیی نوێ دابنێ."
 };
