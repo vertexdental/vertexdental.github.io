@@ -107,6 +107,7 @@ const KU = {
 "Almost there…":"خەریکە تەواو دەبێت…",
 "Music":"مۆسیقا",
 "Howl":"لووراندن",
+"Checked: no dentists in this zone.":"پشکنرا: هیچ دکتۆرێکی ددان لەم زۆنەدا نییە.",
 "The Wolf":"گورگ",
 "Only you can see this.":"تەنها تۆ ئەمە دەبینیت.",
 "New task…":"کاری نوێ…",

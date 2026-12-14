@@ -107,6 +107,7 @@ const AR = {
 "Almost there…":"اقتربنا…",
 "Music":"الموسيقى",
 "Howl":"عواء",
+"Checked: no dentists in this zone.":"تم الفحص: لا يوجد أطباء أسنان في هذه المنطقة.",
 "The Wolf":"الذئب",
 "Only you can see this.":"أنت فقط من يرى هذا.",
 "New task…":"مهمة جديدة…",

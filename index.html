@@ -408,6 +408,7 @@ body.wolfpage{background:#050a18}.wolfpage #wolfbg{display:block}.wolfpage #app{
 .zm{position:absolute;width:9%;height:4.2%;transform:translate(-50%,-50%);border:0;background:transparent;border-radius:6px;cursor:pointer;padding:0}
 .zm.on{outline:3px solid #0b63c5;background:#0b63c522}.zm b{position:absolute;top:-10px;right:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#0b63c5;color:#fff;font-size:12px;line-height:20px}
 .zst{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}.zst div{background:var(--panel);border-radius:12px;padding:8px 6px;text-align:center}.zst b{display:block;font-size:20px}.zst span{font-size:11px;font-weight:700;color:var(--soft)}
+.zm b.z0{background:#178457}
 .zgrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.zgrid .chip{height:34px;padding:0 11px}
 .ccard{margin-bottom:10px}.cname{font-size:17px}.cl{margin:6px 0 0;line-height:1.45}
 .wfix{font-size:11px;font-weight:700;color:var(--soft);white-space:nowrap}
@@ -431,7 +432,7 @@ body.wolfpage{background:#050a18}.wolfpage #wolfbg{display:block}.wolfpage #app{
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 19;
+const APPV = 20;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -439,9 +440,9 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=19"></script>
-<script src="js/ku.js?v=19"></script>
-<script src="js/core.js?v=19"></script>
-<script src="js/views.js?v=19"></script>
+<script src="js/ar.js?v=20"></script>
+<script src="js/ku.js?v=20"></script>
+<script src="js/core.js?v=20"></script>
+<script src="js/views.js?v=20"></script>
 </body>
 </html>
