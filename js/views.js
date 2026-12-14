@@ -624,7 +624,7 @@ function pageBg(r) {
   if (key === BGNOW) return; BGNOW = key;
   const l = document.querySelectorAll("#bg .bgph"); if (l.length < 2) return;
   const [on, off] = l[0].classList.contains("on") ? [l[1], l[0]] : [l[0], l[1]];
-  const img = new Image(); img.onload = () => { if (BGNOW !== key) return; on.style.backgroundImage = `url(img/bg-${key}.jpg?v=2)`; on.classList.add("on"); off.classList.remove("on"); }; img.src = `img/bg-${key}.jpg?v=2`;
+  const img = new Image(); img.onload = () => { if (BGNOW !== key) return; on.style.backgroundImage = `url(img/bg-${key}.jpg?v=3)`; on.classList.add("on"); off.classList.remove("on"); }; img.src = `img/bg-${key}.jpg?v=3`;
 }
 /* The Wolf: the night scene, music and sounds (made in the browser, no sound files) */
 const WS = {ctx:null, music:null, timer:0, on:localStorage.getItem("wolfSound") === "1"};
