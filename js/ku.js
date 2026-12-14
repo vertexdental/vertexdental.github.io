@@ -386,5 +386,8 @@ const KU = {
 "Visited today":"ئەمڕۆ سەردانم کرد",
 "Last visit: {0}":"دوایین سەردان: {0}",
 "Put Vertex on your Home Screen":"Vertex بخەرە سەر شاشەی سەرەکی",
-"Tap Share ⬆️ at the bottom, then “Add to Home Screen”.":"لە خوارەوە Share ⬆️ دابگرە، پاشان «Add to Home Screen»."
+"Tap Share ⬆️ at the bottom, then “Add to Home Screen”.":"لە خوارەوە Share ⬆️ دابگرە، پاشان «Add to Home Screen».",
+"Dr Goran courses":"خولەکانی د. گۆران",
+"Coming soon":"بەم زووانە",
+"More courses":"خولی تر"
 };

@@ -220,7 +220,11 @@ function courseCards(list) {
   return `<div class="grid">${list.map(c => `<article class="card"><div class="cover cs"><span>${I.courses}<bdi>${esc(c.title)}</bdi></span></div>
     <div class="bd">${c.desc ? `<p class="muted">${esc(c.desc)}</p>` : ""}<div class="rw">${c.price ? `<span class="price">${money(c.price)}</span><button class="btn sm pri" type="button" data-a="cadd" data-v="course:${c.id}">${tr("Add")}</button>` : `<span class="pill p-done">${tr("Free")}</span>${okUrl(c.url) ? `<a class="btn sm pri" href="${esc(c.url)}" target="_blank" rel="noopener">${tr("Watch")}</a>` : ""}`}</div></div></article>`).join("")}</div>`;
 }
-function vCourses() { return head(tr("Courses")) + courseCards(D.courses.filter(c => c.on && c.aud === "doctor")); }
+// Dr Goran's corner: his photo, then courses whose title has his name
+const isGoran = c => /goran|گۆران|گوران|كوران|جوران/i.test(c.title || "");
+const goranBox = cs => { const g = cs.filter(isGoran); return `<section class="goran"><img src="img/dr-goran.jpg?v=1" alt="Dr Goran" loading="lazy"><div class="gtx"><span class="gk">${tr("Courses")}</span><h2>${tr("Dr Goran courses")}</h2></div></section>
+  <div style="margin-bottom:22px">${g.length ? courseCards(g) : `<p class="note" style="text-align:center">${tr("Coming soon")}</p>`}</div>`; };
+function vCourses() { const cs = D.courses.filter(c => c.on && c.aud === "doctor"), o = cs.filter(c => !isGoran(c)); return head(tr("Courses")) + goranBox(cs) + (o.length ? `<h2 class="h2">${tr("More courses")}</h2>` + courseCards(o) : ""); }
 function vStage() {
   const st = ME.role === "student" ? (U.sstage || ME.stage || 1) : (U.sstage || 1);
   const pk = D.packages.filter(p => p.on && p.stage === st);
@@ -230,7 +234,7 @@ function vStage() {
     <h2 class="h2">${tr("Packages")}</h2>
     ${pk.length ? `<div class="grid" style="margin-bottom:22px">${pk.map(p => { const a = avail("pack", p.id); return `<article class="card"><button class="cover pk" type="button" data-a="kview" data-v="${p.id}"><span>${I.pack}<bdi dir="ltr">${esc(p.name)}</bdi></span></button>
       <div class="bd"><span class="note">${tr("{0} items", packCount(p))}</span><div class="rw"><span class="price">${money(p.price)}</span><button class="btn sm pri" type="button" data-a="cadd" data-v="pack:${p.id}" ${a ? "" : "disabled"}>${a ? tr("Add") : tr("Sold out")}</button></div></div></article>`; }).join("")}</div>` : `<div style="margin-bottom:22px">${empty(tr("No package yet"))}</div>`}
-    <h2 class="h2">${tr("Courses")}</h2>${courseCards(cs)}`;
+    ${st >= 4 ? goranBox(cs) : ""}<h2 class="h2">${tr("Courses")}</h2>${courseCards(st >= 4 ? cs.filter(c => !isGoran(c)) : cs)}`;
 }
 function vCommunity() {
   const staff = !!PAGES[ME.role], room = staff ? U.view : ME.role;

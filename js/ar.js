@@ -386,5 +386,8 @@ const AR = {
 "Visited today":"زرتها اليوم",
 "Last visit: {0}":"آخر زيارة: {0}",
 "Put Vertex on your Home Screen":"ضع Vertex على الشاشة الرئيسية",
-"Tap Share ⬆️ at the bottom, then “Add to Home Screen”.":"اضغط مشاركة ⬆️ في الأسفل، ثم «إضافة إلى الشاشة الرئيسية»."
+"Tap Share ⬆️ at the bottom, then “Add to Home Screen”.":"اضغط مشاركة ⬆️ في الأسفل، ثم «إضافة إلى الشاشة الرئيسية».",
+"Dr Goran courses":"دورات د. گوران",
+"Coming soon":"قريباً",
+"More courses":"دورات أخرى"
 };
