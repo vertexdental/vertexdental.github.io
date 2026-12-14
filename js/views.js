@@ -198,9 +198,10 @@ function vAuth() {
 }
 
 /* ---------- Store (customers) ---------- */
+const a2hs = () => /iphone|ipad/i.test(navigator.userAgent) && navigator.standalone === false && !localStorage.getItem("vx-a2hs") ? `<div class="panel row" style="gap:10px;align-items:center;margin-bottom:12px"><span style="font-size:26px">📲</span><div style="flex:1"><b>${tr("Put Vertex on your Home Screen")}</b><div class="note">${tr("Tap Share ⬆️ at the bottom, then “Add to Home Screen”.")}</div></div><button class="x" type="button" data-a="a2hs" aria-label="${tr("Close")}">×</button></div>` : "";
 function vShop() {
   const cats = ["All", ...new Set(D.products.filter(p => p.on).map(p => p.cat))];
-  return `<input type="search" data-i="q" value="${esc(U.q)}" placeholder="${tr("Search")}" aria-label="${tr("Search")}">
+  return a2hs() + `<input type="search" data-i="q" value="${esc(U.q)}" placeholder="${tr("Search")}" aria-label="${tr("Search")}">
     <div class="sub"><div class="chips" data-keep="cats" role="group">${cats.map(c => `<button class="chip" type="button" data-a="cat" data-v="${esc(c)}" aria-pressed="${U.cat === c}">${tr(c)}</button>`).join("")}</div></div>
     <div class="grid" id="sgrid">${itemCards()}</div>`;
 }
@@ -262,7 +263,7 @@ function orderCard(t, staff) {
 }
 function vOrders() {
   const mine = D.tx.filter(t => t.channel === "online" && t.by === ME.id);
-  return head(tr("My orders")) + `<div class="stack">${mine.length ? mine.map(t => orderCard(t, false)).join("") : empty(tr("No orders yet"))}</div>`;
+  return head(tr("My orders")) + `<div class="stack">${mine.length ? mine.map(t => `<div>${orderCard(t, false)}<button class="btn" type="button" data-a="again" data-v="${t.id}" style="margin-top:8px">↻ ${tr("Order again")}</button></div>`).join("") : empty(tr("No orders yet"))}</div>`;
 }
 function shopBar() {
   const n = cartCount(); if (!n) return "";
@@ -596,7 +597,8 @@ function clCard(x) {
   ${x.addr ? `<p class="cl" dir="auto">📍 ${esc(x.addr)}</p>` : ""}
   ${x.note ? `<p class="cl" dir="auto">📝 ${esc(x.note)}</p>` : ""}
   ${phones(x.phone).length ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${phones(x.phone).map(p => `<a class="btn" href="tel:${p}" dir="ltr">📞 ${p}</a><a class="btn go" href="https://wa.me/${waNum(p)}" target="_blank" rel="noopener" aria-label="WhatsApp ${p}">WhatsApp</a>`).join("")}</div>` : ""}
-  <p class="note" style="margin:8px 0 0">${tr("By {0}", esc(x.byName || ""))} · ${fmtDate(x.up || x.at)}</p></section>`;
+  ${(x.visits || []).length ? `<p class="note" style="margin:8px 0 0">👋 ${tr("Last visit: {0}", fmtDate(x.visits[x.visits.length - 1].at) + " · " + esc(x.visits[x.visits.length - 1].name || ""))}</p>` : ""}
+  <div class="row" style="justify-content:space-between;align-items:center;margin-top:8px"><span class="note">${tr("By {0}", esc(x.byName || ""))} · ${fmtDate(x.up || x.at)}</span><button class="btn sm" type="button" data-a="clvisit" data-v="${x.id}">👋 ${tr("Visited today")}</button></div></section>`;
 }
 let CL = null;
 function clDlg(id) {
@@ -1033,6 +1035,14 @@ const A = {
     if (c) c.qty++; else CART.push({kind:k, ref:id, qty:1});
     saveCart(); toast(`✓ ${refName(k, ref(k, id))}`); closeDlg(); render();
   },
+  a2hs() { localStorage.setItem("vx-a2hs", "1"); render(); },
+  again(v) {   // put the same items in the cart again (skips what is gone or sold out)
+    const t = D.tx.find(x => x.id === v); if (!t) return; let n = 0;
+    for (const l of t.lines || []) { const r = ref(l.kind, l.ref); if (!r || r.on === false) continue;
+      const trial = CART.map(x => ({...x})), c = trial.find(x => x.kind === l.kind && x.ref === l.ref); if (c) c.qty += l.qty; else trial.push({kind:l.kind, ref:l.ref, qty:l.qty});
+      if (shortage(trial)) continue; CART = trial; n++; }
+    saveCart(); if (!n) return toast(tr("These items are not available now.")); render(); cartDlg();
+  },
   cq(v) { const [i, d] = v.split(":").map(Number), c = CART[i]; if (!c) return; if (d > 0) { const t2 = CART.map(x => ({...x})); t2[i].qty++; const s = shortage(t2); if (s) return toast(s); } c.qty += d; if (c.qty <= 0) CART.splice(i, 1); saveCart(); cartDlg(); render(); },
   cmeth(v) { CF.method = v; cartDlg(); },
   send() {
@@ -1067,6 +1077,7 @@ const A = {
   cladd() { clDlg(""); },
   cledit(v) { clDlg(v); },
   clst(v) { CL.st = v; clDlg(); },
+  clvisit(v) { const x = D.team.find(y => y.id === v); if (!x) return; x.visits = [...(x.visits || []), {at:Date.now(), by:ME.id, name:ME.name}].slice(-20); if ((x.st || "new") === "new") x.st = "visit"; save(); toast("👋 ✓"); render(); },
   clsave() {
     if (!(CL.name || "").trim() && !(CL.docs || "").trim()) return toast(tr("Write the clinic or doctor name."));
     for (const k of ["name", "docs", "hours", "addr", "phone", "note"]) CL[k] = String(CL[k] || "").trim();

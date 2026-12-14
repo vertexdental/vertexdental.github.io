@@ -380,5 +380,11 @@ const KU = {
 "pdf:TOTAL":"کۆی گشتی",
 "pdf:Thank you · Vertex Dental Supply":"سوپاس بۆ ئێوە",
 "{0} items":"{0} کاڵا",
-"{0} left":"{0} ماوە"
+"{0} left":"{0} ماوە",
+"Order again":"دووبارە داوا بکەرەوە",
+"These items are not available now.":"ئەم کاڵایانە ئێستا بەردەست نین.",
+"Visited today":"ئەمڕۆ سەردانم کرد",
+"Last visit: {0}":"دوایین سەردان: {0}",
+"Put Vertex on your Home Screen":"Vertex بخەرە سەر شاشەی سەرەکی",
+"Tap Share ⬆️ at the bottom, then “Add to Home Screen”.":"لە خوارەوە Share ⬆️ دابگرە، پاشان «Add to Home Screen»."
 };

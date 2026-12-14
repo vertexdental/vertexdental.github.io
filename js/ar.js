@@ -380,5 +380,11 @@ const AR = {
 "pdf:TOTAL":"المجموع",
 "pdf:Thank you · Vertex Dental Supply":"شكراً لكم",
 "{0} items":"{0} مواد",
-"{0} left":"باقي {0}"
+"{0} left":"باقي {0}",
+"Order again":"اطلب مرة أخرى",
+"These items are not available now.":"هذه المواد غير متوفرة الآن.",
+"Visited today":"زرتها اليوم",
+"Last visit: {0}":"آخر زيارة: {0}",
+"Put Vertex on your Home Screen":"ضع Vertex على الشاشة الرئيسية",
+"Tap Share ⬆️ at the bottom, then “Add to Home Screen”.":"اضغط مشاركة ⬆️ في الأسفل، ثم «إضافة إلى الشاشة الرئيسية»."
 };
