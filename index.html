@@ -416,9 +416,9 @@ body.wolfpage{background:#050a18}.wolfpage #wolfbg{display:block}.wolfpage #app{
 .wcols{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}.wcols button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer}.wcols button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--bg)}
 .wclip{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
 .wrep{display:grid;grid-template-columns:1fr auto;gap:4px 8px;margin-bottom:8px}.wrep .wbar{grid-column:1/-1;margin:0}
-.goran{position:relative;border-radius:22px;overflow:hidden;margin:0 0 12px;border:1px solid var(--line);aspect-ratio:4/5;max-height:460px;width:100%}
-.goran img{width:100%;height:100%;object-fit:cover;object-position:60% 20%;display:block}
-.goran .gtx{position:absolute;inset:auto 0 0 0;padding:60px 18px 18px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff}
+.goran{position:relative;border-radius:22px;overflow:hidden;margin:0 0 12px;border:1px solid var(--line);height:min(125vw,460px);width:100%;background:#111}
+.goran img{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:60% 20%;display:block}
+.goran .gtx{position:absolute;z-index:1;inset:auto 0 0 0;padding:60px 18px 18px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff}
 .goran .gk{font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.7}
 .goran h2{margin:4px 0 0;font-size:26px;color:#fff}
 </style>
@@ -437,7 +437,7 @@ body.wolfpage{background:#050a18}.wolfpage #wolfbg{display:block}.wolfpage #app{
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 22;
+const APPV = 23;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -445,9 +445,9 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=22"></script>
-<script src="js/ku.js?v=22"></script>
-<script src="js/core.js?v=22"></script>
-<script src="js/views.js?v=22"></script>
+<script src="js/ar.js?v=23"></script>
+<script src="js/ku.js?v=23"></script>
+<script src="js/core.js?v=23"></script>
+<script src="js/views.js?v=23"></script>
 </body>
 </html>

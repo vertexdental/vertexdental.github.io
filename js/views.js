@@ -222,7 +222,7 @@ function courseCards(list) {
 }
 // Dr Goran's corner: his photo, then courses whose title has his name
 const isGoran = c => /goran|گۆران|گوران|كوران|جوران/i.test(c.title || "");
-const goranBox = cs => { const g = cs.filter(isGoran); return `<section class="goran"><img src="img/dr-goran.jpg?v=1" alt="Dr Goran" loading="lazy"><div class="gtx"><span class="gk">${tr("Courses")}</span><h2>${tr("Dr Goran courses")}</h2></div></section>
+const goranBox = cs => { const g = cs.filter(isGoran); return `<section class="goran"><img src="img/dr-goran.jpg?v=2" alt="Dr Goran"><div class="gtx"><span class="gk">${tr("Courses")}</span><h2>${tr("Dr Goran courses")}</h2></div></section>
   <div style="margin-bottom:22px">${g.length ? courseCards(g) : `<p class="note" style="text-align:center">${tr("Coming soon")}</p>`}</div>`; };
 function vCourses() { const cs = D.courses.filter(c => c.on && c.aud === "doctor"), o = cs.filter(c => !isGoran(c)); return head(tr("Courses")) + goranBox(cs) + (o.length ? `<h2 class="h2">${tr("More courses")}</h2>` + courseCards(o) : ""); }
 function vStage() {
@@ -624,7 +624,7 @@ function pageBg(r) {
   if (key === BGNOW) return; BGNOW = key;
   const l = document.querySelectorAll("#bg .bgph"); if (l.length < 2) return;
   const [on, off] = l[0].classList.contains("on") ? [l[1], l[0]] : [l[0], l[1]];
-  const img = new Image(); img.onload = () => { if (BGNOW !== key) return; on.style.backgroundImage = `url(img/bg-${key}.jpg)`; on.classList.add("on"); off.classList.remove("on"); }; img.src = `img/bg-${key}.jpg`;
+  const img = new Image(); img.onload = () => { if (BGNOW !== key) return; on.style.backgroundImage = `url(img/bg-${key}.jpg?v=2)`; on.classList.add("on"); off.classList.remove("on"); }; img.src = `img/bg-${key}.jpg?v=2`;
 }
 /* The Wolf: the night scene, music and sounds (made in the browser, no sound files) */
 const WS = {ctx:null, music:null, timer:0, on:localStorage.getItem("wolfSound") === "1"};
