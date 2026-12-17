@@ -277,9 +277,12 @@ button.li{width:100%;border:0;border-bottom:1px solid var(--line);background:tra
 
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(540px,100%);max-height:min(92vh,900px);border-radius:20px;box-shadow:0 20px 60px #0007}
 dialog::backdrop{background:var(--shade)}
-.dlg{display:flex;flex-direction:column;max-height:min(92vh,900px)}
+.dlg{display:flex;flex-direction:column;max-height:min(92vh,900px);max-height:min(88dvh,900px)}
+dialog{max-height:min(88dvh,900px);overscroll-behavior:contain}
+html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden}
+body:has(.bar-act) main{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px))!important}
 .dlg header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
-.dlg .in{padding:16px;overflow-y:auto;display:grid;gap:12px}
+.dlg .in{padding:16px;overflow-y:auto;display:grid;gap:12px;align-content:start;grid-auto-rows:max-content;grid-template-columns:minmax(0,1fr);min-height:0;flex:1 1 auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .dlg footer{padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap}
 .dlg footer .btn{flex:1}
 .x{width:40px;height:40px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:20px;cursor:pointer;flex:none;color:var(--ink)}
@@ -437,7 +440,7 @@ body.wolfpage{background:#050a18}.wolfpage #wolfbg{display:block}.wolfpage #app{
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 25;
+const APPV = 26;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -445,9 +448,9 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=25"></script>
-<script src="js/ku.js?v=25"></script>
-<script src="js/core.js?v=25"></script>
-<script src="js/views.js?v=25"></script>
+<script src="js/ar.js?v=26"></script>
+<script src="js/ku.js?v=26"></script>
+<script src="js/core.js?v=26"></script>
+<script src="js/views.js?v=26"></script>
 </body>
 </html>
