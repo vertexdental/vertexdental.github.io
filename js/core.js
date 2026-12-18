@@ -58,7 +58,8 @@ const packCount = p => p.items.reduce((s, [, q]) => s + q, 0);
 const unitCost = (k, id) => { const r = ref(k, id); return !r ? 0 : k === "item" ? r.cost : k === "pack" ? packCost(r) : (r.cost || 0); };
 const DEF_PERMS = {admin:["rc", "posts"], rep:["rc", "cat"]};
 const permsOf = u => !u ? [] : u.role === "owner" ? ["rc", "posts", "cat", "money"] : Array.isArray(u.perms) ? u.perms : (DEF_PERMS[u.role] || []);
-const can = k => permsOf(ME).includes(k);
+const hasXd = u => !!u && (u.role === "owner" || u.role === "admin" || permsOf(u).includes("xd"));   // XDust car wash access
+const can = k => k === "xd" ? hasXd(ME) : permsOf(ME).includes(k);
 const isStaff = u => u && (u.role === "owner" || u.role === "admin");
 function avail(k, id) {
   if (k === "course") return Infinity;
@@ -152,13 +153,13 @@ function blank() {
    Every record is one Firestore document: {j: the record as JSON, plus a few plain fields the
    security rules check}. The plain fields win over the JSON. Costs live in "sec" (owner only). */
 const FB_CFG = {apiKey:"AIzaSyDDDT8qftrnt8quSt5GLJfIvU869gQsB9k", authDomain:"vertex-dental-9fbf1.firebaseapp.com", projectId:"vertex-dental-9fbf1", storageBucket:"vertex-dental-9fbf1.firebasestorage.app", messagingSenderId:"674788364631", appId:"1:674788364631:web:aee226557cbae60e86ae12"};
-const COLS = ["products", "packages", "courses", "tx", "expenses", "posts", "clients", "users", "wolf", "team"];
-const TOP = {tx:["by", "status", "channel"], users:["role", "on", "email", "perms"], posts:["by", "status"]};
+const COLS = ["products", "packages", "courses", "tx", "expenses", "posts", "clients", "users", "wolf", "team", "xdust"];
+const TOP = {tx:["by", "status", "channel"], users:["role", "on", "email", "perms"], posts:["by", "status"], xdust:["by", "k"]};
 const SECRET = {products:1, courses:1, tx:1};
 let FB = null, ON = false, READY = false, NEEDV = false, UNSUB = [], LAST = {}, LASTS = {}, PUB = {}, SEC = {}, PENDING = null, SEEDED = false, TEAMREADY = false;
 const clone = o => JSON.parse(JSON.stringify(o));
 const docId = (c, r) => c === "tx" ? (r._k || (r._k = uid("t"))) : r.id;
-function emptyD() { return {v:4, seq:{S:0, B:0, O:0}, products:[], packages:[], courses:[], tx:[], expenses:[], posts:[], clients:[], users:[], wolf:[], team:[]}; }
+function emptyD() { return {v:4, seq:{S:0, B:0, O:0}, products:[], packages:[], courses:[], tx:[], expenses:[], posts:[], clients:[], users:[], wolf:[], team:[], xdust:[]}; }
 function split(c, r) {
   const o = clone(r); let sec = null;
   if (c === "products" || c === "courses") { sec = {cost:o.cost || 0}; delete o.cost; }
@@ -176,7 +177,7 @@ function joinRec(c, d, sj) {
 const SORT = {
   products:(a, b) => (+a.id.slice(1) || 0) - (+b.id.slice(1) || 0),
   wolf:(a, b) => a.at - b.at, team:(a, b) => (a.at || 0) - (b.at || 0), tx:(a, b) => b.at - a.at, posts:(a, b) => b.at - a.at, expenses:(a, b) => a.at - b.at,
-  users:(a, b) => (a.at || 0) - (b.at || 0), clients:(a, b) => a.name.localeCompare(b.name)
+  users:(a, b) => (a.at || 0) - (b.at || 0), clients:(a, b) => a.name.localeCompare(b.name), xdust:(a, b) => (b.at || 0) - (a.at || 0)
 };
 function rebuild(c) {
   const sec = SEC[c] || {};
@@ -187,12 +188,12 @@ function rebuild(c) {
   if (c === "products") for (const p of D.packages) if (p.price == null) p.price = packValue(p);
 }
 let redrawT = 0;
-let STARTED = "";   // my type when the listeners started
+let STARTED = "", STXD = false;   // my type when the listeners started
 function redraw() {
   if (REAL) { REAL = user(REAL.id) || REAL; ME = user(ME.id) || ME; }
   else if (ME) ME = user(ME.id) || ME;
   const me = REAL || ME;
-  if (me && STARTED && me.role !== STARTED) { const m = {...me}; stopAll(); D.users = [m]; REAL = null; ME = m; startAll(m); try { location.hash = typeof PAGES !== "undefined" && PAGES[m.role] ? HOME(m.role) : "#shop"; } catch {} }
+  if (me && STARTED && (me.role !== STARTED || hasXd(me) !== STXD)) { const m = {...me}; stopAll(); D.users = [m]; REAL = null; ME = m; startAll(m); try { location.hash = typeof PAGES !== "undefined" && PAGES[m.role] ? HOME(m.role) : "#shop"; } catch {} }
   if (me && me.on === false) { U.err = tr("This account is off."); signOut(); return; }
   clearTimeout(redrawT);
   redrawT = setTimeout(() => {
@@ -222,7 +223,8 @@ function listenSec() {
 function stopAll() { STARTED = ""; UNSUB.forEach(f => f()); UNSUB = []; LAST = {}; LASTS = {}; PUB = {}; SEC = {}; D = emptyD(); }
 function startAll(me) {
   const db = FB.db, team = PAGES_ROLES.has(me.role), owner = me.role === "owner"; STARTED = me.role;
-  const money = owner || (me.role === "admin" && permsOf(me).includes("money"));
+  const fam = me.role === "family", boss = owner || me.role === "admin";
+  const money = owner || fam || (me.role === "admin" && permsOf(me).includes("money")); STXD = hasXd(me);
   if (money) listenSec();
   listen("products", db.collection("products"), snap => { if (owner && !SEEDED && !snap.metadata.fromCache) { SEEDED = true; if (snap.empty) seed(); } });
   listen("packages", db.collection("packages"));
@@ -232,7 +234,9 @@ function startAll(me) {
     UNSUB.push(db.collection("users").doc(me.id).onSnapshot(d => { const r = d.data(); if (r && (r.role !== STARTED || r.on === false)) { PUB.users = PUB.users || {}; PUB.users[d.id] = r; rebuild("users"); redraw(); } }, () => {}));
     listen("team", db.collection("team"), snap => { if (!snap.metadata.fromCache) TEAMREADY = true; });   // the survey of clinics
     listen("tx", db.collection("tx")); listen("clients", db.collection("clients")); listen("users", db.collection("users"), () => { if (owner && !REAL) restoreSession(); }); }
-  else { listen("tx", db.collection("tx").where("by", "==", me.id)); listenMe(db.collection("users").doc(me.id)); }
+  else { listen("tx", fam ? db.collection("tx") : db.collection("tx").where("by", "==", me.id)); listenMe(db.collection("users").doc(me.id)); }
+  if (boss || fam) listen("xdust", db.collection("xdust"));   // XDust car wash: bosses and family see all
+  else if (STXD) { listen("xdust", db.collection("xdust").where("by", "==", me.id)); listen("xdust", db.collection("xdust").where("k", "in", ["task", "svc"])); }
   if (money) listen("expenses", db.collection("expenses"));
   if (owner) listen("wolf", db.collection("wolf"));   // the owner's private to-do list and money
 }
@@ -369,4 +373,4 @@ function cloudStart() {
     ON = true; FB.auth.onAuthStateChanged(onAuth);
   } catch (e) { console.warn(e); READY = true; U.err = tr("No internet. Try again."); render(); }
 }
-const roleName = r => tr({owner:"Owner", admin:"Admin", rep:"Representative", doctor:"Doctor", student:"Student"}[r] || r);
+const roleName = r => tr({owner:"Owner", admin:"Admin", rep:"Representative", doctor:"Doctor", student:"Student", family:"Family"}[r] || r);

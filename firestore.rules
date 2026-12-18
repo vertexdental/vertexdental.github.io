@@ -13,6 +13,9 @@ service cloud.firestore {
     function team() { return role() in ['owner', 'admin', 'rep']; }
     function member() { return role() != 'none'; }
     function can(p) { return owner() || (team() && p in prof().perms); }
+    function boss() { return role() in ['owner', 'admin']; }
+    function fam() { return role() == 'family'; }   // parents: see the money summary only
+    function xd() { return boss() || (member() && 'xd' in prof().perms); }   // XDust car wash workers
     function nd() { return request.resource.data; }
     function od() { return resource.data; }
 
@@ -22,8 +25,16 @@ service cloud.firestore {
     match /courses/{id}  { allow read: if true; allow write: if owner(); }
 
     // Costs, profit and spends: the owner, and admins the owner allows to see money
-    match /sec/{id}      { allow read: if can('money'); allow write: if owner(); }
-    match /expenses/{id} { allow read: if can('money'); allow write: if owner(); }
+    match /sec/{id}      { allow read: if can('money') || fam(); allow write: if owner(); }
+    match /expenses/{id} { allow read: if can('money') || fam(); allow write: if owner(); }
+
+    // XDust car wash: workers add washes and tick their tasks; owner and admins see all money
+    match /xdust/{id} {
+      allow read: if boss() || fam() || (xd() && (od().by == request.auth.uid || od().k in ['task', 'svc']));
+      allow create: if xd() && nd().by == request.auth.uid && (boss() || nd().k in ['wash', 'tick']);
+      allow update: if boss();
+      allow delete: if boss() || (xd() && od().by == request.auth.uid && od().k == 'tick');
+    }
 
     // Saved clinics: the team
     match /clients/{id}  { allow read, write: if team(); }
@@ -52,7 +63,7 @@ service cloud.firestore {
 
     // Receipts and orders
     match /tx/{id} {
-      allow read: if team() || (signed() && od().by == request.auth.uid);
+      allow read: if team() || fam() || (signed() && od().by == request.auth.uid);
       allow create: if owner()
         || (can('rc') && nd().status == 'pending')
         || (member() && nd().by == request.auth.uid && nd().status == 'pending' && nd().channel == 'online');
@@ -66,7 +77,7 @@ service cloud.firestore {
       allow read: if team() || (signed() && request.auth.uid == uid);
       allow create: if owner()
         || (signed() && request.auth.uid == uid && nd().on == true && nd().email == request.auth.token.email
-            && nd().role in ['doctor', 'student']);
+            && nd().role in ['doctor', 'student'] && (!('perms' in nd()) || nd().perms.size() == 0));
       allow update: if owner()
         || (signed() && request.auth.uid == uid && nd().role == od().role && nd().on == od().on && nd().email == od().email && nd().perms == od().perms);
       allow delete: if owner();
