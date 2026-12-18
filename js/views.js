@@ -550,6 +550,8 @@ function dOver() {
     ${fig(tr("Net profit"), a.net, "hero" + (a.net < 0 ? " neg" : ""))}${fig(tr("Sales"), a.sales)}${fig(tr("Profit"), a.gross)}${fig(tr("Spends"), a.exp, "red")}
   </div>
   <p class="note" style="margin:-6px 0 14px">${tr("Net profit = profit − spends")}</p>
+  ${(() => { const ps = D.products.filter(p => p.stock > 0), buy = ps.reduce((t, p) => t + p.stock * (+p.cost || 0), 0), sell = ps.reduce((t, p) => t + p.stock * (+p.price || 0), 0);
+    return `<h2 class="h2">📦 ${tr("Stock now")} · ${tr("{0} items", ps.reduce((t, p) => t + p.stock, 0))}</h2><div class="big">${fig(tr("Buy price"), buy)}${fig(tr("Sell price"), sell)}${fig(tr("Profit"), sell - buy, "hero")}</div>`; })()}
   <section class="panel" style="margin-bottom:14px"><div class="key"><span><i style="background:var(--blue)"></i>${tr("Sales")}</span><span><i style="background:var(--green)"></i>${tr("Profit")}</span></div>
     <div class="bars" dir="ltr" style="${cols}">${sl.map((x, i) => `<div class="bar"><i class="s" style="height:${x.sales / mx * 100}%;animation-delay:${i * 15}ms"></i><i class="p" style="height:${Math.max(0, x.gross) / mx * 100}%;animation-delay:${i * 15 + 60}ms"></i></div>`).join("")}</div>
     <div class="bl" dir="ltr" style="${cols}">${sl.map((x, i) => `<span>${byMonth || i % 3 === 0 ? x.l : ""}</span>`).join("")}</div></section>

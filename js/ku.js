@@ -412,5 +412,6 @@ const KU = {
 "Family sees only the money summary: sales, profit, spends and XDust.":"خێزان تەنها کورتەی پارە دەبینێت: فرۆشتن، قازانج، خەرجی و XDust.",
 "XDust car wash: add washes and do daily tasks":"شوشتنی XDust: زیادکردنی شوشتن و ئەرکە ڕۆژانەکان",
 "Archive":"ئەرشیف",
-"Result":"ئەنجام"
+"Result":"ئەنجام",
+"Stock now":"کۆگا ئێستا"
 };

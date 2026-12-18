@@ -412,5 +412,6 @@ const AR = {
 "Family sees only the money summary: sales, profit, spends and XDust.":"العائلة ترى ملخص المال فقط: المبيعات والربح والمصاريف وXDust.",
 "XDust car wash: add washes and do daily tasks":"غسيل XDust: إضافة الغسلات والمهام اليومية",
 "Archive":"الأرشيف",
-"Result":"النتيجة"
+"Result":"النتيجة",
+"Stock now":"المخزون الآن"
 };
