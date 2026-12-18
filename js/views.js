@@ -276,7 +276,21 @@ function vWash() {
     <form id="wtaskF" class="row" style="gap:8px"><input type="text" name="text" placeholder="${tr("e.g. Clean the floor")}" dir="auto" style="flex:1"><button class="btn sm pri" type="submit" aria-label="${tr("Add")}">${I.plus}</button></form>
   </section>` : ""}`;
 }
-function vFamily() { return head(tr("Money")) + dOver() + `<h2 class="h2" style="margin-top:18px">🚗 ${tr("XDust Car Wash")}</h2>` + washSum(); }
+// Family (parents): only this month's result, very simple. Old months go to a small Archive.
+const famMonth = m => { const f = m.getTime(), t = addMonths(m, 1).getTime();
+  return {vx:stats(f, t).net, xd:wTot(D.xdust.filter(x => x.k === "wash" && x.at >= f && x.at < t))}; };
+const famCard = (cls, logo, name, n) => `<section class="famc ${cls}"><div class="fn">${logo} ${name}</div>
+  <div class="fl">${n > 0 ? "✅ " + tr("Profit") : tr("Result")}</div><div class="fv ${n < 0 ? "neg" : ""}" dir="ltr">${n < 0 ? "−" : ""}${num(Math.abs(n))} <small>IQD</small></div></section>`;
+function vFamily() {
+  const r = famMonth(som());
+  return `<div class="famh"><h1>${fmtMonth(som())}</h1><button class="btn sm" type="button" data-a="farch">🗂️ ${tr("Archive")}</button></div>
+  ${famCard("vx", "🦷", "Vertex Dental", r.vx)}${famCard("xd", "🚗", "XDust Car Wash", r.xd)}`;
+}
+function famArch() {
+  const ms = Array.from({length:12}, (_, i) => addMonths(som(), -(i + 1))), first = Math.min(...D.tx.map(x => x.at), ...D.xdust.map(x => x.at || Date.now()), Date.now());
+  const rows = ms.filter(m => addMonths(m, 1).getTime() > first).map(m => { const r = famMonth(m); return `<div class="li"><div class="tx"><b>${fmtMonth(m)}</b><span class="note">🦷 <span dir="ltr">${num(r.vx)}</span> · 🚗 <span dir="ltr">${num(r.xd)}</span></span></div></div>`; });
+  openDlg(`<div class="dlg">${dhead("🗂️ " + tr("Archive"))}<div class="in">${rows.length ? `<div class="list">${rows.join("")}</div>` : `<p class="muted">${tr("Nothing yet")}</p>`}</div></div>`);
+}
 function vCommunity() {
   const staff = !!PAGES[ME.role], room = staff ? U.view : ME.role;
   const mine = D.posts.filter(p => p.room === room && p.status === "pending" && p.by === ME.id);
@@ -1083,6 +1097,7 @@ const A = {
     if (c) c.qty++; else CART.push({kind:k, ref:id, qty:1});
     saveCart(); toast(`✓ ${refName(k, ref(k, id))}`); closeDlg(); render();
   },
+  farch() { famArch(); },
   wsvc(v) { const f = $("#washF"); if (f) { WF.car = f.elements.car.value; } const x = D.xdust.find(y => y.id === v); if (!x) return; if (WF.svc === v) { WF.svc = ""; WF.price = ""; } else { WF.svc = v; WF.price = String(x.price || ""); } render(); },
   wdel(v, b) { if (!arm(b)) return; D.xdust = D.xdust.filter(x => x.id !== v); save(); render(); },
   a2hs() { localStorage.setItem("vx-a2hs", "1"); render(); },

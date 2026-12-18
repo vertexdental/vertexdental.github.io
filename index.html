@@ -424,6 +424,11 @@ body.wolfpage{background:#050a18}.wolfpage #wolfbg{display:block}.wolfpage #app{
 .goran .gtx{position:absolute;z-index:1;inset:auto 0 0 0;padding:60px 18px 18px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff}
 .goran .gk{font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.7}
 .goran h2{margin:4px 0 0;font-size:26px;color:#fff}
+.famh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 18px}.famh h1{margin:0;font-size:26px}
+.famc{border-radius:24px;padding:24px 22px;margin-bottom:18px;color:#fff;box-shadow:0 14px 40px #0006}
+.famc.vx{background:linear-gradient(135deg,#1d4ed8,#0b2a6b)}.famc.xd{background:linear-gradient(135deg,#f59e0b,#b45309)}
+.famc .fn{font-size:20px;font-weight:800;opacity:.95}.famc .fl{margin-top:18px;font-size:18px;opacity:.9}
+.famc .fv{font-size:42px;font-weight:900;line-height:1.1}.famc .fv small{font-size:18px;opacity:.8}.famc .fv.neg{color:#ffd1d1}
 </style>
 </head>
 <body>
@@ -440,7 +445,7 @@ body.wolfpage{background:#050a18}.wolfpage #wolfbg{display:block}.wolfpage #app{
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 27;
+const APPV = 28;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -448,9 +453,9 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=27"></script>
-<script src="js/ku.js?v=27"></script>
-<script src="js/core.js?v=27"></script>
-<script src="js/views.js?v=27"></script>
+<script src="js/ar.js?v=28"></script>
+<script src="js/ku.js?v=28"></script>
+<script src="js/core.js?v=28"></script>
+<script src="js/views.js?v=28"></script>
 </body>
 </html>

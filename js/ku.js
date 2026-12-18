@@ -410,5 +410,7 @@ const KU = {
 "Last 7 days":"٧ ڕۆژی ڕابردوو",
 "Write the money.":"بڕی پارەکە بنووسە.",
 "Family sees only the money summary: sales, profit, spends and XDust.":"خێزان تەنها کورتەی پارە دەبینێت: فرۆشتن، قازانج، خەرجی و XDust.",
-"XDust car wash: add washes and do daily tasks":"شوشتنی XDust: زیادکردنی شوشتن و ئەرکە ڕۆژانەکان"
+"XDust car wash: add washes and do daily tasks":"شوشتنی XDust: زیادکردنی شوشتن و ئەرکە ڕۆژانەکان",
+"Archive":"ئەرشیف",
+"Result":"ئەنجام"
 };
