@@ -111,7 +111,7 @@ const VIEWS = {"x/map":vSurvey, "x/wash":vWash, "f/home":vFamily, "o/wolf":vWolf
 
 let lastR = "";
 function render() {
-  if (typeof stockSeed1 === "function") stockSeed1();
+  if (typeof stockSeed1 === "function") { stockSeed1(); stockSeed2(); }
   const r = route(), app = $("#app");
   const keep = {}; app.querySelectorAll("[data-keep]").forEach(e => { keep[e.dataset.keep] = e.scrollLeft; });
   document.body.classList.toggle("has-dock", r.k !== "auth");
@@ -622,13 +622,25 @@ const SEEDONCE = {};   // try each one-time import only once per visit
 /* Stock count of 19 Dec 2026 from the owner, put online once by the owner's phone.
    [name, category, qty, buy, sell]; 0 = not given yet (the owner fills it in later) */
 const STOCK1 = [["Torch","Clinical",4,13500,16000],["Celluloid Band","Materials",4,5500,7000],["Face Mask - Black","Protection",16,1700,2500],["Face Mask - Blue","Protection",10,1700,2500],
-  ["Cups","Disposables",36,1100,2000],["Nais","Clinical",1,18500,24000],["Nitrile Gloves - S Blue","Protection",2,4000,5500],["Nitrile Gloves - L Black","Protection",1,4000,5500],["Nitrile Gloves - L Blue","Protection",2,4000,5500],
-  ["Inspire Gloves - L","Protection",1,0,0],["Inspire Gloves - S","Protection",3,0,0],["Inspire Gloves - M","Protection",3,0,0],["Endo Meter","Endodontics",2,2500,5000],["Lubricant","Materials",1,6000,9000],["NSK Pumice","Materials",2,39000,46000],
+  ["Cups","Disposables",36,1100,2000],["Nais Polish Burs","Clinical",1,18500,24000],["Nitrile Gloves - S Blue","Protection",2,4000,5500],["Nitrile Gloves - L Black","Protection",1,4000,5500],["Nitrile Gloves - L Blue","Protection",2,4000,5500],
+  ["Inspire Gloves - L","Protection",1,16000,19000],["Inspire Gloves - S","Protection",3,16000,19000],["Inspire Gloves - M","Protection",3,16000,19000],["Endo Meter","Endodontics",2,2500,5000],["Lubricant","Materials",1,6000,9000],["NSK Pumice","Materials",2,39000,46000],
   ["Paper Points F1","Endodontics",2,7750,10000],["Paper Points F2","Endodontics",2,7750,10000],["Paper Points F3","Endodontics",2,7750,10000],["Paper Points F4","Endodontics",2,7750,10000],
   ["Patient Mirror","Clinical",4,0,0],["Normal Saline","Endodontics",10,900,1250],["Camphorphen Sol CMCP","Endodontics",1,12000,15000],["Topical Anesthetic Gel","Materials",1,4000,7700],
   ["EDTA Liquid 17% 250 ml","Endodontics",1,7500,10500],["Palfique Bond Refill (Tokuyama)","Materials",2,65000,70000],["Cal LC New","Materials",1,9500,11500],["Polish Paste Dentryx 2x2 g","Materials",1,18500,21000],
-  ["Palfique Bond Refill - 2 Bottle System","Materials",1,110000,125000],["Hair Cap","Protection",4,3500,4000],["Alcohol","Disposables",0,3200,5000],["UA Bur","Clinical",6,375,500],["Bur Italy","Clinical",10,1900,3000],
+  ["Palfique Bond Refill - 2 Bottle System","Materials",1,110000,125000],["Hair Cap","Protection",4,3500,4000],["Alcohol","Disposables",12,3200,5000],["UA Bur","Clinical",6,375,500],["Bur Italy","Clinical",10,1900,3000],
   ["Sectional Band","Materials",1,24500,29000],["Eve","Clinical",1,0,0]];
+function stockSeed2() {   // the owner's fixes of 19 Dec 2026, for phones that already ran the first import
+  if (!isOwner() || REAL || !ON || SEEDONCE.k2) return; SEEDONCE.k2 = 1;
+  (async () => { const db = FB.db, srv = {source:"server"};
+    if (!(await db.collection("team").doc("seed-stock1").get(srv)).exists || (await db.collection("team").doc("seed-stock2").get(srv)).exists) return;
+    await db.collection("products").get(srv); await db.collection("sec").get(srv); await new Promise(r => setTimeout(r, 1500));
+    if (D.team.some(x => x.id === "seed-stock2") || !D.products.length) return;
+    const by = n => D.products.find(x => x.name.trim().toLowerCase() === n.toLowerCase());
+    for (const z of ["L", "S", "M"]) { const p = by("Inspire Gloves - " + z); if (p) { p.cost = 16000; p.price = 19000; if (p.stock > 0) p.on = true; } }
+    const a = by("Alcohol"); if (a) { a.stock = 12; a.on = true; }
+    const n = by("Nais"); if (n) n.name = "Nais Polish Burs";
+    D.team.push({id:"seed-stock2", k:"seed", at:Date.now()}); save(); render(); toast("📦 ✓"); })().catch(e => console.warn("stock2", e));
+}
 function stockSeed1() {   // add the items (or update one with the same name), then hide every item with 0 in stock
   if (!isOwner() || REAL || !ON || SEEDONCE.k1) return; SEEDONCE.k1 = 1;
   (async () => { const db = FB.db, srv = {source:"server"};
