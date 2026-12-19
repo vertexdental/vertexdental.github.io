@@ -630,8 +630,12 @@ const STOCK1 = [["Torch","Clinical",4,13500,16000],["Celluloid Band","Materials"
   ["Palfique Bond Refill - 2 Bottle System","Materials",1,110000,125000],["Hair Cap","Protection",4,3500,4000],["Alcohol","Disposables",0,3200,5000],["UA Bur","Clinical",6,375,500],["Bur Italy","Clinical",10,1900,3000],
   ["Sectional Band","Materials",1,24500,29000],["Eve","Clinical",1,0,0]];
 function stockSeed1() {   // add the items (or update one with the same name), then hide every item with 0 in stock
-  if (!isOwner() || REAL || !ON || !SEEDED || !SECREADY || !TEAMREADY || SEEDONCE.k1 || D.team.some(x => x.id === "seed-stock1")) return; SEEDONCE.k1 = 1;
-  setTimeout(() => { if (D.team.some(x => x.id === "seed-stock1")) return; let add = 0, upd = 0, hid = 0;
+  if (!isOwner() || REAL || !ON || SEEDONCE.k1) return; SEEDONCE.k1 = 1;
+  (async () => { const db = FB.db, srv = {source:"server"};
+    const mk = await db.collection("team").doc("seed-stock1").get(srv); if (mk.exists) return;
+    await db.collection("products").get(srv); await db.collection("sec").get(srv);   // make sure items and buy prices are fresh from the server
+    await new Promise(r => setTimeout(r, 1500));
+    if (D.team.some(x => x.id === "seed-stock1") || !D.products.length) return; let add = 0, upd = 0, hid = 0;
     for (const [name, cat, qty, cost, price] of STOCK1) {
       let p = D.products.find(x => x.name.trim().toLowerCase() === name.toLowerCase());
       if (p) { upd++; p.stock = qty; if (cost) p.cost = cost; if (price) p.price = price; }
@@ -640,7 +644,7 @@ function stockSeed1() {   // add the items (or update one with the same name), t
     }
     for (const p of D.products) if (!(p.stock > 0) && p.on) { p.on = false; hid++; }
     D.team.push({id:"seed-stock1", k:"seed", at:Date.now()}); save(); render();
-    toast(`📦 +${add} · ✎${upd} · ${tr("Hidden")} ${hid}`); }, 0);
+    toast(`📦 +${add} · ✎${upd} · ${tr("Hidden")} ${hid}`); })().catch(e => console.warn("stock", e));
 }
 function surveySeed() {   // the owner's first sample (zone 8), put online once
   if (!isOwner() || !TEAMREADY || SEEDONCE.s1 || D.team.some(x => x.k === "seed")) return; SEEDONCE.s1 = 1;
