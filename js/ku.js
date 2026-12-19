@@ -413,5 +413,8 @@ const KU = {
 "XDust car wash: add washes and do daily tasks":"شوشتنی XDust: زیادکردنی شوشتن و ئەرکە ڕۆژانەکان",
 "Archive":"ئەرشیف",
 "Result":"ئەنجام",
-"Stock now":"کۆگا ئێستا"
+"Stock now":"کۆگا ئێستا",
+"Vertex":"Vertex",
+"Car wash":"شوشتنی ئۆتۆمبێل",
+"Ahmad Life":"ژیانی ئەحمەد"
 };

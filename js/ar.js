@@ -413,5 +413,8 @@ const AR = {
 "XDust car wash: add washes and do daily tasks":"غسيل XDust: إضافة الغسلات والمهام اليومية",
 "Archive":"الأرشيف",
 "Result":"النتيجة",
-"Stock now":"المخزون الآن"
+"Stock now":"المخزون الآن",
+"Vertex":"Vertex",
+"Car wash":"غسيل السيارات",
+"Ahmad Life":"حياة أحمد"
 };
