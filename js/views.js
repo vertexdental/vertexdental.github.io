@@ -79,12 +79,12 @@ const okCount = () => waitPosts().length + waitCmts().length + (isOwner() ? wait
 
 /* ---------- Routing ---------- */
 const NAV = {
-  owner:[["o/sales","Sales","sell",["o/sell"]],["o/stock","Stock","stock",["o/buy"]],["o/ok","Approve","ok"],["o/data","Data","data"],["o/wolf","The Wolf","wolf"],["x/map","Survey","map"],["x/wash","XDust","car"],["shop","Shop","shop"]],
+  owner:[["o/sales","Sales","sell",["o/sell"]],["o/ds","D&S","data",["o/buy","o/stock","o/data"]],["o/ok","Approve","ok"],["o/wolf","The Wolf","wolf"],["x/map","Survey","map"],["x/wash","XDust","car"],["shop","Shop","shop"]],
   admin:[["a/rc","Receipts","sell",["a/new"]],["a/ok","Approve","ok"],["a/money","Money","data"],["a/cat","Catalogue","book"],["x/map","Survey","map"],["x/wash","XDust","car"],["shop","Shop","shop"]],
   rep:[["r/home","My month","target"],["r/new","New receipt","plus"],["r/cat","Catalogue","book"],["x/map","Survey","map"],["x/wash","XDust","car"],["shop","Shop","shop"]],
   family:[["f/home","Money","data"]]
 };
-const ALL_PAGES = {owner:["o/sales","o/sell","o/stock","o/buy","o/ok","o/data","o/wolf","x/map","x/wash"], admin:["a/rc","a/new","a/ok","a/money","a/cat","x/map","x/wash"], rep:["r/home","r/new","r/cat","x/map","x/wash"], family:["f/home"]};
+const ALL_PAGES = {owner:["o/sales","o/sell","o/stock","o/buy","o/ok","o/data","o/ds","o/wolf","x/map","x/wash"], admin:["a/rc","a/new","a/ok","a/money","a/cat","x/map","x/wash"], rep:["r/home","r/new","r/cat","x/map","x/wash"], family:["f/home"]};
 const NEEDS = {"a/new":"rc", "r/new":"rc", "a/ok":"posts", "r/cat":"cat", "a/cat":"cat", "a/money":"money", "x/wash":"xd"};   // page -> permission it needs
 const allowed = k => !NEEDS[k] || can(NEEDS[k]);
 const PAGES = new Proxy(ALL_PAGES, {get:(o, r) => o[r] && o[r].filter(allowed)});
@@ -107,7 +107,7 @@ function route() {
   const ok = custTabs().map(t => t[0]);
   return {k:"store", p:ok.includes(h) ? h : ok[0]};
 }
-const VIEWS = {"x/map":vSurvey, "x/wash":vWash, "f/home":vFamily, "o/wolf":vWolf, "a/money":() => head(tr("Money")) + dOver(), "a/cat":() => vCatalogue(), "o/sales":vSales, "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":vStock, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "o/data":vData, "a/rc":vMine, "r/home":vRepHome, "r/cat":vCatalogue};
+const VIEWS = {"x/map":vSurvey, "x/wash":vWash, "f/home":vFamily, "o/wolf":vWolf, "a/money":() => head(tr("Money")) + dOver(), "a/cat":() => vCatalogue(), "o/sales":vSales, "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":() => (U.ds = "stock", vDS()), "o/ds":vDS, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "o/data":() => (U.ds = U.ds === "stock" ? "money" : U.ds, vDS()), "a/rc":vMine, "r/home":vRepHome, "r/cat":vCatalogue};
 
 let lastR = "";
 function render() {
@@ -120,7 +120,7 @@ function render() {
   if (r.k === "auth") { app.innerHTML = vAuth(); lastR = ""; wolfScene(false); pageBg(r); afterRender(); return; }
   let nav, body, bar = "";
   if (r.k === "work") {
-    nav = navOf(ME.role).map(([k, l, ic, sub = []]) => ({href:"#" + k, l, ic, on:k === r.p || sub.includes(r.p), n:k.endsWith("/ok") ? okCount() : k === "o/stock" ? lowItems().length : 0}));
+    nav = navOf(ME.role).map(([k, l, ic, sub = []]) => ({href:"#" + k, l, ic, on:k === r.p || sub.includes(r.p), n:k.endsWith("/ok") ? okCount() : k === "o/ds" ? lowItems().length : 0}));
     body = VIEWS[r.p]();
     if (/sell|new|buy/.test(r.p)) bar = `<div class="bar-act" id="bar">${draftBar(r.p === "o/buy" ? "buy" : "sell")}</div>`;
   } else {
@@ -468,6 +468,17 @@ function rcDlg(id) {
 const unitSum = t => COUNTS.has(t.status) ? t.costTotal : t.lines.reduce((s, l) => s + l.qty * unitCost(l.kind, l.ref), 0);
 
 /* Owner: Stock */
+// D&S: Data and Stock on one page
+function vDS() {
+  const t = U.ds || "money", low = lowItems().length;
+  const tabs = [["money", "💰 " + tr("Money")], ["stock", "📦 " + tr("Stock") + (low ? ` <span class="pill p-buy">${low}</span>` : "")], ["spend", "🧾 " + tr("Spends")]];
+  return `${head("D&S", t === "stock" ? `<a class="btn pri" href="#o/buy">${I.plus}${tr("Buy stock")}</a>` : "")}
+  <div class="chips" data-keep="dstab" style="margin-bottom:14px">${tabs.map(([k, l]) => `<button class="chip" type="button" data-a="dstab" data-v="${k}" aria-pressed="${t === k}">${l}</button>`).join("")}</div>
+  ${t === "stock" ? stockNow() + vStock() : t === "spend" ? dSpend() : dOver()}`;
+}
+const stockNow = () => { const ps = D.products.filter(p => p.stock > 0), buy = ps.reduce((t, p) => t + p.stock * (+p.cost || 0), 0), sell = ps.reduce((t, p) => t + p.stock * (+p.price || 0), 0);
+  return `<div class="panel" style="margin-bottom:14px;padding:12px 14px"><b>📦 ${tr("Stock now")} · ${tr("{0} items", ps.reduce((t, p) => t + p.stock, 0))}</b>
+    <div class="note" dir="ltr" style="margin-top:4px">${tr("Buy price")}: <b>${num(buy)}</b> · ${tr("Sell price")}: <b>${num(sell)}</b> · ${tr("Profit")}: <b class="up">${num(sell - buy)}</b></div></div>`; };
 function vStock() {
   const low = lowItems();
   const tabs = [["items", tr("Items")], ["low", tr("Buy list") + (low.length ? ` <span class="pill p-buy">${low.length}</span>` : "")], ["bought", tr("Bought")], ["packs", tr("Packages")], ["courses", tr("Courses")]];
@@ -480,8 +491,7 @@ function vStock() {
     <div class="list">${D.packages.slice().sort((a, b) => a.stage - b.stage).map(p => `<button class="li" type="button" data-a="kedit" data-v="${p.id}">${thumb("pack")}<div class="tx"><b dir="ltr" class="en">${esc(p.name)}</b><span class="note">${tr("Stage {0}", p.stage)} · ${tr("{0} items", packCount(p))}${p.on ? "" : " · " + tr("Hidden")}</span></div><b dir="ltr">${num(p.price)}</b></button>`).join("")}</div>`;
   else body = `<button class="btn" type="button" data-a="cedit" data-v="" style="margin-bottom:12px">${I.plus}${tr("New course")}</button>
     ${D.courses.length ? `<div class="list">${D.courses.map(c => `<button class="li" type="button" data-a="cedit" data-v="${c.id}">${thumb("course")}<div class="tx"><b><bdi>${esc(c.title)}</bdi></b><span class="note">${c.aud === "doctor" ? tr("Doctors") : c.stage ? tr("Students") + " · " + tr("Stage {0}", c.stage) : tr("Students")}${c.on ? "" : " · " + tr("Hidden")}</span></div><b dir="ltr">${c.price ? num(c.price) : tr("Free")}</b></button>`).join("")}</div>` : empty(tr("No courses yet"))}`;
-  return `${head(tr("Stock"), `<a class="btn pri" href="#o/buy">${I.plus}${tr("Buy stock")}</a>`)}
-  <div class="chips" data-keep="stab" style="margin-bottom:12px">${tabs.map(([k, l]) => `<button class="chip" type="button" data-a="stab" data-v="${k}" aria-pressed="${U.stab === k}">${l}</button>`).join("")}</div>${body}`;
+  return `<div class="chips" data-keep="stab" style="margin-bottom:12px">${tabs.map(([k, l]) => `<button class="chip" type="button" data-a="stab" data-v="${k}" aria-pressed="${U.stab === k}">${l}</button>`).join("")}</div>${body}`;
 }
 function stockRows() {
   const q = U.stq.trim().toLowerCase();
@@ -512,7 +522,9 @@ function vApprove() {
   const sec = (title, n, html) => n ? `<section class="sec"><h2 class="h2">${title} <span class="pill p-pending">${n}</span></h2><div class="stack">${html}</div></section>` : "";
   const live = D.posts.filter(p => p.status === "approved").sort((a, b) => b.at - a.at).slice(0, 15);
   const all = rc.length + od.length + ps.length + cm.length;
-  return `${head(tr("Approve"))}
+  const tabs = owner ? `<div class="chips" data-keep="atab" style="margin-bottom:14px"><button class="chip" type="button" data-a="aptab" data-v="ok" aria-pressed="${U.aptab !== "people"}">✅ ${tr("Approve")}${all ? ` <span class="pill p-pending">${all}</span>` : ""}</button><button class="chip" type="button" data-a="aptab" data-v="people" aria-pressed="${U.aptab === "people"}">👥 ${tr("People")}</button></div>` : "";
+  if (owner && U.aptab === "people") return head(tr("Approve")) + tabs + dTeam();
+  return `${head(tr("Approve"))}${tabs}
   ${all ? "" : `<div class="allok">${I.ok}<b>${tr("All clear")}</b></div>`}
   ${sec(tr("Receipts"), rc.length, rc.map(t => `<article class="ocard"><div class="row" style="justify-content:space-between"><div><b dir="ltr">${t.id}</b> · <b>${esc((user(t.by) || {}).name || "")}</b><div class="note">${fmtTime(t.at)}${t.party ? ` · <bdi>${esc(t.party)}</bdi>` : ""}</div></div>${pill(t.status)}</div>
       <div class="olines">${t.lines.map(l => `<div><span dir="ltr" class="en">${l.qty} × ${esc(l.name)}</span><span dir="ltr">${num(l.qty * l.price)}</span></div>`).join("")}${t.disc ? `<div><span>${tr("Discount")}</span><span class="dn" dir="ltr">−${num(t.disc)}</span></div>` : ""}</div>
@@ -551,8 +563,6 @@ function dOver() {
     ${fig(tr("Net profit"), a.net, "hero" + (a.net < 0 ? " neg" : ""))}${fig(tr("Sales"), a.sales)}${fig(tr("Profit"), a.gross)}${fig(tr("Spends"), a.exp, "red")}
   </div>
   <p class="note" style="margin:-6px 0 14px">${tr("Net profit = profit − spends")}</p>
-  ${(() => { const ps = D.products.filter(p => p.stock > 0), buy = ps.reduce((t, p) => t + p.stock * (+p.cost || 0), 0), sell = ps.reduce((t, p) => t + p.stock * (+p.price || 0), 0);
-    return `<h2 class="h2">📦 ${tr("Stock now")} · ${tr("{0} items", ps.reduce((t, p) => t + p.stock, 0))}</h2><div class="big">${fig(tr("Buy price"), buy)}${fig(tr("Sell price"), sell)}${fig(tr("Profit"), sell - buy, "hero")}</div>`; })()}
   <section class="panel" style="margin-bottom:14px"><div class="key"><span><i style="background:var(--blue)"></i>${tr("Sales")}</span><span><i style="background:var(--green)"></i>${tr("Profit")}</span></div>
     <div class="bars" dir="ltr" style="${cols}">${sl.map((x, i) => `<div class="bar"><i class="s" style="height:${x.sales / mx * 100}%;animation-delay:${i * 15}ms"></i><i class="p" style="height:${Math.max(0, x.gross) / mx * 100}%;animation-delay:${i * 15 + 60}ms"></i></div>`).join("")}</div>
     <div class="bl" dir="ltr" style="${cols}">${sl.map((x, i) => `<span>${byMonth || i % 3 === 0 ? x.l : ""}</span>`).join("")}</div></section>
@@ -1170,6 +1180,8 @@ const A = {
   sf(v) { U.sf = v; U.sn = 40; render(); },
   stab(v) { U.stab = v; U.sn = 40; render(); },
   dtab(v) { U.dtab = v; render(); },
+  dstab(v) { U.ds = v; render(); },
+  aptab(v) { U.aptab = v; render(); },
   wtab(v) { U.wtab = v; render(); },
   wm(v) { U.wm = +v; render(); },
   wdone(v) { const x = D.wolf.find(y => y.id === v); if (!x) return; x.done = !x.done; x.doneDay = x.done ? dayKey() : ""; save(); render(); },
