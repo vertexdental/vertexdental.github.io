@@ -188,7 +188,7 @@ function rebuild(c) {
   if (c === "products") for (const p of D.packages) if (p.price == null) p.price = packValue(p);
 }
 let redrawT = 0;
-let STARTED = "", STXD = false;   // my type when the listeners started
+let STARTED = "", STXD = false, SECREADY = false;   // my type when the listeners started
 function redraw() {
   if (REAL) { REAL = user(REAL.id) || REAL; ME = user(ME.id) || ME; }
   else if (ME) ME = user(ME.id) || ME;
@@ -214,13 +214,13 @@ function listenMe(ref) {
   UNSUB.push(ref.onSnapshot(d => { if (d.exists) PUB.users = {[d.id]:d.data()}; rebuild("users"); redraw(); }, e => console.warn("me", e.code)));
 }
 function listenSec() {
-  UNSUB.push(FB.db.collection("sec").onSnapshot(snap => {
+  UNSUB.push(FB.db.collection("sec").onSnapshot(snap => { if (!snap.metadata.fromCache) SECREADY = true;
     for (const ch of snap.docChanges()) { const [c, id] = ch.doc.id.split("~"); SEC[c] = SEC[c] || {}; if (ch.type === "removed") delete SEC[c][id]; else SEC[c][id] = ch.doc.data().j; }
     for (const c in SECRET) if (PUB[c]) rebuild(c);
     redraw();
   }, e => console.warn("sec", e.code)));
 }
-function stopAll() { STARTED = ""; UNSUB.forEach(f => f()); UNSUB = []; LAST = {}; LASTS = {}; PUB = {}; SEC = {}; D = emptyD(); }
+function stopAll() { STARTED = ""; SECREADY = false; UNSUB.forEach(f => f()); UNSUB = []; LAST = {}; LASTS = {}; PUB = {}; SEC = {}; D = emptyD(); }
 function startAll(me) {
   const db = FB.db, team = PAGES_ROLES.has(me.role), owner = me.role === "owner"; STARTED = me.role;
   const fam = me.role === "family", boss = owner || me.role === "admin";
