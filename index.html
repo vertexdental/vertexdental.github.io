@@ -446,7 +446,7 @@ body.wolfpage{background:#050a18}.wolfpage #wolfbg{display:block}.wolfpage #app{
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 35;
+const APPV = 36;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -454,9 +454,9 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=35"></script>
-<script src="js/ku.js?v=35"></script>
-<script src="js/core.js?v=35"></script>
-<script src="js/views.js?v=35"></script>
+<script src="js/ar.js?v=36"></script>
+<script src="js/ku.js?v=36"></script>
+<script src="js/core.js?v=36"></script>
+<script src="js/views.js?v=36"></script>
 </body>
 </html>

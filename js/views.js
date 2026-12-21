@@ -34,7 +34,7 @@ const TOOTH = '<svg viewBox="0 0 40 46" fill="none" stroke="#fff" stroke-width="
 /* ---------- UI state ---------- */
 const U = {tab:"in", who:"doctor", stage:1, err:"", q:"", cat:"All", sf:"all", sn:40, stab:"items", stq:"", per:"month", dtab:"over", em:0, sstage:0, cq:"", ccat:"All", view:"doctor", openCmt:null};
 let CART = [];
-const newDraft = () => ({lines:[], party:"", phone:"", paid:true, disc:0});
+const newDraft = () => ({lines:[], party:"", phone:"", paid:true, disc:0, cl:""});
 const D2 = {sell:newDraft(), buy:newDraft()};
 const CF = {method:"delivery", address:"", note:""};
 const loadCart = () => { try { CART = JSON.parse(localStorage.getItem(KEY + "-cart-" + (ME ? ME.id : ""))) || []; } catch { CART = []; } };
@@ -117,7 +117,7 @@ function vxBar(p) {
   return `<div class="chips vxbar" data-keep="vx" style="margin:0 0 6px">${[["o/ds", "📊 D&S"], ["o/ok", "✅ " + tr("Approve") + (n ? ` <span class="pill p-pending">${n}</span>` : "")], ["x/map", "🗺️ " + tr("Survey")], ["shop", "🛍️ " + tr("Shop")]].map(([k, l]) => `<a class="chip" href="#${k}" aria-pressed="${on === k}">${l}</a>`).join("")}</div>`;
 }
 function render() {
-  if (typeof stockSeed1 === "function") { stockSeed1(); stockSeed2(); }
+  if (typeof stockSeed1 === "function") { stockSeed1(); stockSeed2(); txClean1(); }
   const r = route(), app = $("#app");
   const keep = {}; app.querySelectorAll("[data-keep]").forEach(e => { keep[e.dataset.keep] = e.scrollLeft; });
   document.body.classList.toggle("has-dock", r.k !== "auth");
@@ -407,7 +407,12 @@ function catDlg(id) {
 /* Sell / Buy receipt editor */
 function vDraft(m) {
   const sell = m === "sell", d = D2[m], back = sell ? (ME.role === "owner" ? "#o/sales" : ME.role === "admin" ? "#a/rc" : "#r/home") : "#o/stock";
-  return `<div class="head"><div class="row"><a class="icon" href="${back}" aria-label="${tr("Back")}">${I.back}</a><h1>${sell ? tr("New receipt") : tr("Buy stock")}</h1></div>${sell && !isOwner() ? `<span class="pill p-pending">${tr("Needs owner OK")}</span>` : ""}</div>
+  const top = `<div class="head"><div class="row"><a class="icon" href="${back}" aria-label="${tr("Back")}">${I.back}</a><h1>${sell ? tr("New receipt") : tr("Buy stock")}</h1></div>${sell && !isOwner() ? `<span class="pill p-pending">${tr("Needs owner OK")}</span>` : ""}</div>`;
+  if (sell) { const c = client(d.cl); if (!c) return top + clinicPick();
+    return `${top}<div class="panel row" style="justify-content:space-between;align-items:center;margin-bottom:12px;padding:12px 14px"><div><div class="note">${tr("Step 2 of 3 · Choose the items")}</div><b>🏥 <bdi>${esc(c.name)}</bdi></b> <span class="note" dir="ltr">${esc(c.phone || "")}</span></div><button class="btn sm" type="button" data-a="dclchg">${tr("Change")}</button></div>
+    <div class="panel" style="margin-bottom:12px"><h2>${tr("Receipt")}</h2><div id="dlines">${draftLines(m)}</div></div>
+    <div class="pick"><input type="search" data-i="dq" data-m="${m}" placeholder="${tr("Search")}" autocomplete="off" aria-label="${tr("Search")}"></div><div id="dres">${draftResults(m, "")}</div>`; }
+  return `${top}
   <div class="two"><div><div class="pick"><input type="search" data-i="dq" data-m="${m}" placeholder="${tr("Search")}" autocomplete="off" aria-label="${tr("Search")}">${sell ? "" : `<button class="btn pri" type="button" data-a="bnew">${I.plus}${tr("New item")}</button>`}</div>
       <div id="dres">${draftResults(m, "")}</div></div>
     <div class="panel"><h2>${tr("Receipt")}</h2><div id="dlines">${draftLines(m)}</div>
@@ -418,6 +423,43 @@ function vDraft(m) {
         <label class="f">${tr("Discount")} (IQD)<div class="pick" style="margin:0"><input type="number" inputmode="numeric" min="0" step="500" data-i="dset" data-m="${m}" data-k="disc" value="${d.disc || ""}" placeholder="0" id="ddisc"><button class="btn sm" type="button" data-a="ddisc" data-v="5">5%</button><button class="btn sm" type="button" data-a="ddisc" data-v="10">10%</button></div></label>` : ""}
         <label class="ck"><input type="checkbox" data-i="dpaid" data-m="${m}" ${d.paid ? "checked" : ""}> ${tr("Paid")}</label>
       </div></div></div>`;
+}
+const client = id => (D.clients || []).find(c => c.id === id);
+const clTx = c => D.tx.filter(t => t.type === "sale" && (t.cl ? t.cl === c.id : (t.party || "").trim().toLowerCase() === c.name.trim().toLowerCase()));
+function clinicPick() {
+  const q = (U.clq || "").trim().toLowerCase(), all = (D.clients || []).filter(c => !q || (c.name + " " + (c.phone || "")).toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name));
+  return `<p class="note" style="margin:-4px 0 10px">${tr("Step 1 of 3 · Who is this receipt for?")}</p>
+  <form class="panel stack" id="clF" style="margin-bottom:14px"><h2 class="h2" style="margin:0">➕ ${tr("New clinic")}</h2>
+    <label class="f">${tr("Doctor / clinic")}<input type="text" name="name" dir="auto" required></label>
+    <label class="f">${tr("Phone")}<input type="tel" inputmode="tel" name="phone" dir="ltr" placeholder="0770 123 4567" required></label>
+    <button class="btn pri" type="submit">${tr("Add and continue")}</button></form>
+  <h2 class="h2">🏥 ${tr("Our clinics")} · ${(D.clients || []).length}</h2>
+  <input type="search" data-i="clq" value="${esc(U.clq || "")}" placeholder="${tr("Search name or phone")}" style="margin-bottom:10px">
+  ${all.length ? `<div class="list">${all.map(c => `<button class="li" type="button" data-a="dpickcl" data-v="${c.id}"><span class="tb user">🏥</span><div class="tx"><b><bdi>${esc(c.name)}</bdi></b><span class="note" dir="ltr">${esc(c.phone || "")}</span></div><b class="addp">›</b></button>`).join("")}</div>` : `<p class="muted">${tr("Nothing found")}</p>`}`;
+}
+function reviewDlg() {
+  const d = D2.sell, c = client(d.cl); if (!c || !d.lines.length) return;
+  const sub = d.lines.reduce((s, l) => s + l.qty * l.price, 0), disc = Math.min(sub, +d.disc || 0);
+  openDlg(`<div class="dlg">${dhead(tr("Check the receipt"))}<div class="in">
+    <p class="note" style="margin:0">${tr("Step 3 of 3 · Check, then save")}</p>
+    <div><b>🏥 <bdi>${esc(c.name)}</bdi></b> <span class="note" dir="ltr">${esc(c.phone || "")}</span></div>
+    <table dir="ltr" style="width:100%;border-collapse:collapse">${d.lines.map(l => { const r = ref(l.kind, l.ref); return `<tr><td class="en" style="padding:6px 0">${esc(r ? r.name : "?")}<div class="note">${l.qty} × ${num(l.price)}</div></td><td style="text-align:right">${num(l.qty * l.price)}</td></tr>`; }).join("")}</table>
+    <label class="f">${tr("Discount")} (IQD)<div class="pick" style="margin:0"><input type="number" inputmode="numeric" min="0" step="500" data-i="dset" data-m="sell" data-k="disc" value="${d.disc || ""}" placeholder="0" id="ddisc"><button class="btn sm" type="button" data-a="ddisc" data-v="5">5%</button><button class="btn sm" type="button" data-a="ddisc" data-v="10">10%</button></div></label>
+    <div class="two" style="gap:10px"><button class="btn ${d.paid ? "go" : ""}" type="button" data-a="dpaidset" data-v="1">✅ ${tr("Paid")}</button><button class="btn ${d.paid ? "" : "no"}" style="${d.paid ? "" : "background:var(--red);border-color:var(--red);color:#fff"}" type="button" data-a="dpaidset" data-v="0">⏳ ${tr("Not paid")}</button></div>
+    <div class="tot g"><span>${tr("Total")}</span><span dir="ltr" id="rvtot">${moneyT(sub - disc)}</span></div></div>
+    <footer><button class="btn" type="button" data-a="close">${tr("Back")}</button><button class="btn go" type="button" data-a="dsave" data-v="sell">${isOwner() ? "💾 " + tr("Save receipt") : tr("Send for OK")}</button></footer></div>`);
+}
+function clinicsDlg() {
+  const all = (D.clients || []).map(c => { const t = clTx(c).filter(x => COUNTS.has(x.status)); return [c, t.length, t.reduce((s, x) => s + x.total, 0), t.filter(x => !x.paid).reduce((s, x) => s + x.total + (x.fee || 0), 0)]; }).sort((a, b) => b[2] - a[2]);
+  openDlg(`<div class="dlg">${dhead("🏥 " + tr("Clinics"))}<div class="in">${all.length ? `<div class="list">${all.map(([c, n, sum, owe]) => `<button class="li" type="button" data-a="clview" data-v="${c.id}"><span class="tb user">🏥</span><div class="tx"><b><bdi>${esc(c.name)}</bdi></b><span class="note">${tr("{0} receipts", n)}${owe ? ` · <b class="dn">${tr("Not paid")} ${num(owe)}</b>` : ""}</span></div><b dir="ltr">${num(sum)}</b></button>`).join("")}</div>` : `<p class="muted">${tr("Nothing yet")}</p>`}</div></div>`);
+}
+function clinicDlg(id) {
+  const c = client(id); if (!c) return; const t = clTx(c), ok = t.filter(x => COUNTS.has(x.status)), w = waLink(c.phone, "");
+  openDlg(`<div class="dlg">${dhead("🏥 " + esc(c.name))}<div class="in">
+    <div class="row" style="gap:8px">${c.phone ? `<a class="btn sm" href="tel:${esc(c.phone.replace(/[^\d+]/g, ""))}" dir="ltr">📞 ${esc(c.phone)}</a>` : ""}${w ? `<a class="btn sm go" href="${w}" target="_blank" rel="noopener">WhatsApp</a>` : ""}<button class="btn sm" type="button" data-a="clsell" data-v="${c.id}">${I.plus}${tr("New sale")}</button></div>
+    <div class="big">${fig(tr("Total"), ok.reduce((s, x) => s + x.total, 0))}${fig(tr("Not paid"), ok.filter(x => !x.paid).reduce((s, x) => s + x.total + (x.fee || 0), 0), "red")}</div>
+    ${listOf(t, 100)}</div>
+    <footer><button class="btn" type="button" data-a="clinics">‹ ${tr("Clinics")}</button></footer></div>`);
 }
 function draftResults(m, q) {
   const raw = q.trim(); q = raw.toLowerCase(); const sell = m === "sell"; let list = [];
@@ -437,9 +479,9 @@ function draftLines(m) {
 }
 function draftBar(m) {
   const d = D2[m], sub = d.lines.reduce((s, l) => s + l.qty * l.price, 0), disc = m === "sell" ? Math.min(sub, +d.disc || 0) : 0;
-  return `<div class="sum" dir="ltr">${moneyT(sub - disc)}${disc ? `<small>−${num(disc)}</small>` : ""}</div><button class="btn ${m === "sell" ? "go" : "pri"}" type="button" data-a="dsave" data-v="${m}" ${d.lines.length ? "" : "disabled"}>${m === "sell" && !isOwner() ? tr("Send for OK") : tr("Save")}</button>`;
+  return `<div class="sum" dir="ltr">${moneyT(sub - disc)}${disc ? `<small>−${num(disc)}</small>` : ""}</div>${m === "sell" ? (D2.sell.cl ? `<button class="btn go" type="button" data-a="dreview" ${d.lines.length ? "" : "disabled"}>${tr("Next")} ›</button>` : "") : `<button class="btn pri" type="button" data-a="dsave" data-v="${m}" ${d.lines.length ? "" : "disabled"}>${tr("Save")}</button>`}`;
 }
-function updDraft(m) { const b = $("#bar"); if (b) b.innerHTML = draftBar(m); D2[m].lines.forEach((l, i) => { const e = document.getElementById("lt-" + i); if (e) e.textContent = num(l.qty * l.price); }); }
+function updDraft(m) { const b = $("#bar"); if (b) b.innerHTML = draftBar(m); const rt = $("#rvtot"), d0 = D2[m]; if (rt && m === "sell") { const sub = d0.lines.reduce((s, l) => s + l.qty * l.price, 0); rt.textContent = moneyT(sub - Math.min(sub, +d0.disc || 0)); } D2[m].lines.forEach((l, i) => { const e = document.getElementById("lt-" + i); if (e) e.textContent = num(l.qty * l.price); }); }
 function newItemDlg(name) {
   const cats = [...new Set(D.products.map(x => x.cat))];
   PHOTO = null;
@@ -479,7 +521,7 @@ const unitSum = t => COUNTS.has(t.status) ? t.costTotal : t.lines.reduce((s, l) 
 function vDS() {
   const t = U.ds || "sales", low = lowItems().length;
   const tabs = [["sales", "💵 " + tr("Sales")], ["money", "💰 " + tr("Money")], ["stock", "📦 " + tr("Stock") + (low ? ` <span class="pill p-buy">${low}</span>` : "")], ["spend", "🧾 " + tr("Spends")]];
-  return `${head("D&S", t === "stock" ? `<a class="btn pri" href="#o/buy">${I.plus}${tr("Buy stock")}</a>` : t === "sales" ? `<a class="btn go" href="#o/sell">${I.plus}${tr("New sale")}</a>` : "")}
+  return `${head("D&S", t === "stock" ? `<a class="btn pri" href="#o/buy">${I.plus}${tr("Buy stock")}</a>` : t === "sales" ? `<div class="row" style="gap:8px"><button class="btn" type="button" data-a="clinics">🏥 ${tr("Clinics")}</button><a class="btn go" href="#o/sell">${I.plus}${tr("New sale")}</a></div>` : "")}
   <div class="chips" data-keep="dstab" style="margin-bottom:14px">${tabs.map(([k, l]) => `<button class="chip" type="button" data-a="dstab" data-v="${k}" aria-pressed="${t === k}">${l}</button>`).join("")}</div>
   ${t === "sales" ? vSales(true) : t === "stock" ? stockNow() + vStock() : t === "spend" ? dSpend() : dOver()}`;
 }
@@ -646,6 +688,15 @@ const STOCK1 = [["Torch","Clinical",4,13500,16000],["Celluloid Band","Materials"
   ["EDTA Liquid 17% 250 ml","Endodontics",1,7500,10500],["Palfique Bond Refill (Tokuyama)","Materials",2,65000,70000],["Cal LC New","Materials",1,9500,11500],["Polish Paste Dentryx 2x2 g","Materials",1,18500,21000],
   ["Palfique Bond Refill - 2 Bottle System","Materials",1,110000,125000],["Hair Cap","Protection",4,3500,4000],["Alcohol","Disposables",12,3200,5000],["UA Bur","Clinical",6,375,500],["Bur Italy","Clinical",10,1900,3000],
   ["Sectional Band","Materials",1,24500,29000],["Eve","Clinical",1,0,0]];
+function txClean1() {   // the owner asked on 21 Dec 2026: keep only the Done receipt, remove the cancelled/rejected test sales
+  if (!isOwner() || REAL || !ON || SEEDONCE.c1) return; SEEDONCE.c1 = 1;
+  (async () => { const db = FB.db, srv = {source:"server"};
+    if ((await db.collection("team").doc("clean-tx1").get(srv)).exists) return;
+    await db.collection("tx").get(srv); await new Promise(r => setTimeout(r, 1500));
+    if (D.team.some(x => x.id === "clean-tx1")) return;
+    const n0 = D.tx.length; D.tx = D.tx.filter(t => !(t.type === "sale" && (t.status === "cancelled" || t.status === "rejected")));
+    D.team.push({id:"clean-tx1", k:"seed", at:Date.now()}); save(); render(); toast("🧹 " + (n0 - D.tx.length) + " ✓"); })().catch(e => console.warn("clean1", e));
+}
 function stockSeed2() {   // the owner's fixes of 19 Dec 2026, for phones that already ran the first import
   if (!isOwner() || REAL || !ON || SEEDONCE.k2) return; SEEDONCE.k2 = 1;
   (async () => { const db = FB.db, srv = {source:"server"};
@@ -1282,18 +1333,25 @@ const A = {
     const d = D2[m]; if (!d.lines.length) return;
     let t;
     if (m === "sell") {
-      const owner = isOwner();
+      const owner = isOwner(), c = client(d.cl); if (!c) { closeDlg(); render(); return toast(tr("Choose the clinic first.")); }
+      d.party = c.name; d.phone = c.phone || "";
       if (owner) { const s = shortage(d.lines); if (s) return toast(s); }
-      t = finalize({id:next("S"), type:"sale", channel:ME.role === "rep" ? "rep" : "store", by:ME.id, at:Date.now(), lines:d.lines.map(mkLine), party:d.party.trim(), phone:d.phone.trim(), paid:d.paid, disc:d.disc, status:owner ? "done" : "pending"});
-      if (t.party) { D.clients = D.clients || []; const c = D.clients.find(c => c.name.toLowerCase() === t.party.toLowerCase()); if (c) { if (t.phone) c.phone = t.phone; } else D.clients.push({id:uid("cl"), name:t.party, phone:t.phone}); }
+      t = finalize({id:next("S"), type:"sale", channel:ME.role === "rep" ? "rep" : "store", by:ME.id, at:Date.now(), lines:d.lines.map(mkLine), party:d.party.trim(), phone:d.phone.trim(), cl:c.id, paid:d.paid, disc:d.disc, status:owner ? "done" : "pending"});
       if (owner) moveStock(t, 1);
     } else t = finalize({id:next("B"), type:"buy", channel:"supplier", by:ME.id, at:Date.now(), lines:d.lines.filter(l => l.qty > 0).map(l => { const x = prod(l.ref); return {kind:"item", ref:l.ref, name:x.name, qty:l.qty, price:+l.price || 0, cost:+l.price || 0}; }), party:d.party.trim(), phone:"", paid:d.paid, status:"done"}), moveStock(t, 1);
-    D.tx.unshift(t); save(); D2[m] = newDraft();
+    D.tx.unshift(t); save(); D2[m] = newDraft(); closeDlg();
     const go = m === "buy" ? "#o/stock" : HOME(ME.role);
     if (location.hash !== go) { AFTER = () => rcDlg(t.id); location.hash = go; } else { render(); rcDlg(t.id); }
     toast(t.status === "pending" ? tr("Sent to owner") : "✓ " + t.id);
   },
   bnew(v) { newItemDlg(v || ""); },
+  dpickcl(v) { D2.sell.cl = v; U.clq = ""; render(); scrollTo(0, 0); },
+  dclchg() { D2.sell.cl = ""; render(); scrollTo(0, 0); },
+  dreview() { reviewDlg(); },
+  dpaidset(v) { D2.sell.paid = v === "1"; reviewDlg(); },
+  clinics() { clinicsDlg(); },
+  clview(v) { clinicDlg(v); },
+  clsell(v) { D2.sell = newDraft(); D2.sell.cl = v; closeDlg(); location.hash = ME.role === "owner" ? "#o/sell" : ME.role === "admin" ? "#a/new" : "#r/new"; render(); },
   bnsave() {
     const f = $("#bnF"), g = n => f.elements[n], name = g("name").value.trim(), price = Math.round(+g("price").value || 0), cost = Math.round(+g("cost").value || 0), qty = Math.max(1, Math.round(+g("qty").value || 1));
     if (!name) return toast(tr("Enter a name."));
@@ -1394,6 +1452,7 @@ const IN = {
   dline(e) { const m = e.dataset.m, l = D2[m].lines[+e.dataset.n]; if (!l) return; const v = Math.max(0, Math.round(+e.value || 0)); l[e.dataset.k] = e.dataset.k === "qty" ? Math.max(1, v) : v; updDraft(m); },
   uperm(e) { const k = e.dataset.k; UD.perms = UD.perms.filter(x => x !== k); if (e.checked) UD.perms.push(k); },
   wtick(e) { const id = "k-" + dayK(Date.now()) + "-" + ME.id + "-" + e.dataset.v; if (e.checked) D.xdust.push({id, k:"tick", day:dayK(Date.now()), task:e.dataset.v, by:ME.id, byName:ME.name, at:Date.now()}); else D.xdust = D.xdust.filter(x => x.id !== id); save(); render(); },
+  clq(e) { U.clq = e.value; render(); const i = document.querySelector("[data-i=clq]"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } },
   pq(e) { U.pq = e.value; render(); const i = document.querySelector("[data-i=pq]"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } },
   ofee(e) { const t = D.tx.find(x => x.id === e.dataset.v); if (t) { t.fee = Math.max(0, Math.round(+e.value || 0)); save(); } },
   omsg(e) { const t = D.tx.find(x => x.id === e.dataset.v); if (t) { t.msg = e.value; save(); } },
@@ -1412,7 +1471,7 @@ const IN = {
   async photo(e) { const f = e.files && e.files[0]; if (!f) return; if (f.size > 8e6) return toast(tr("Choose a smaller photo.")); try { PHOTO = await shrink(f); const p = $("#iprev"); p.src = PHOTO; p.hidden = false; } catch { toast(tr("That photo could not be read.")); } },
   restore(e) { const f = e.files && e.files[0]; if (!f) return; f.text().then(t => { const j = JSON.parse(t); if (!j || j.v !== 4 || !Array.isArray(j.tx)) throw 0; for (const k of ["products", "packages", "courses", "tx", "expenses", "posts", "clients"]) if (Array.isArray(j[k])) D[k] = j[k]; save(); closeDlg(); toast("✓"); render(); }).catch(() => toast(tr("That file is not a Vertex backup."))); }
 };
-const TYPING = new Set(["pq","q","cq","stq","cf","dq","dset","dline","pd","pdl","omsg","ofee","td","gd","pg","cl","zq"]);
+const TYPING = new Set(["clq","pq","q","cq","stq","cf","dq","dset","dline","pd","pdl","omsg","ofee","td","gd","pg","cl","zq"]);
 
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-a]"); if (!b || b.disabled) return;
@@ -1425,6 +1484,14 @@ document.addEventListener("change", e => { const k = e.target.dataset && e.targe
 document.addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target;
+  if (f.id === "clF") {
+    const name = f.elements.name.value.trim(), phone = f.elements.phone.value.trim();
+    if (name.length < 2) return toast(tr("Enter the clinic name."));
+    if ((normPhone(phone) || phone).replace(/\D/g, "").length < 7) return toast(tr("Enter a phone number."));
+    D.clients = D.clients || []; let c = D.clients.find(x => x.name.trim().toLowerCase() === name.toLowerCase());
+    if (c) { c.phone = phone; } else { c = {id:uid("cl"), name, phone}; D.clients.push(c); }
+    D2.sell.cl = c.id; save(); render(); scrollTo(0, 0); return;
+  }
   if (f.id === "washF" || f.id === "wsvcF" || f.id === "wtaskF") {
     const g = n => f.elements[n] ? f.elements[n].value.trim() : "", base = {by:ME.id, byName:ME.name, at:Date.now()};
     if (f.id === "washF") { const price = Math.round(+g("price") || 0); if (!price) return toast(tr("Write the money.")); const sv = D.xdust.find(x => x.id === WF.svc);

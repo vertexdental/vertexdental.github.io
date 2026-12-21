@@ -416,5 +416,19 @@ const KU = {
 "Stock now":"کۆگا ئێستا",
 "Vertex":"Vertex",
 "Car wash":"شوشتنی ئۆتۆمبێل",
-"Ahmad Life":"ژیانی ئەحمەد"
+"Ahmad Life":"ژیانی ئەحمەد",
+"Step 1 of 3 · Who is this receipt for?":"هەنگاوی ١ لە ٣ · ئەم وەسڵە بۆ کێیە؟",
+"Step 2 of 3 · Choose the items":"هەنگاوی ٢ لە ٣ · کاڵاکان هەڵبژێرە",
+"Step 3 of 3 · Check, then save":"هەنگاوی ٣ لە ٣ · بپشکنە، پاشان پاشەکەوت بکە",
+"New clinic":"کلینیکی نوێ",
+"Add and continue":"زیادی بکە و بەردەوام بە",
+"Our clinics":"کلینیکەکانمان",
+"Search name or phone":"بە ناو یان ژمارە بگەڕێ",
+"Check the receipt":"وەسڵەکە بپشکنە",
+"Save receipt":"وەسڵەکە پاشەکەوت بکە",
+"Change":"گۆڕین",
+"{0} receipts":"{0} وەسڵ",
+"Choose the clinic first.":"سەرەتا کلینیکەکە هەڵبژێرە.",
+"Enter the clinic name.":"ناوی کلینیکەکە بنووسە.",
+"Enter a phone number.":"ژمارەی تەلەفۆن بنووسە."
 };

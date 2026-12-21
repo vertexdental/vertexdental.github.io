@@ -416,5 +416,19 @@ const AR = {
 "Stock now":"المخزون الآن",
 "Vertex":"Vertex",
 "Car wash":"غسيل السيارات",
-"Ahmad Life":"حياة أحمد"
+"Ahmad Life":"حياة أحمد",
+"Step 1 of 3 · Who is this receipt for?":"الخطوة ١ من ٣ · لمن هذا الوصل؟",
+"Step 2 of 3 · Choose the items":"الخطوة ٢ من ٣ · اختر المواد",
+"Step 3 of 3 · Check, then save":"الخطوة ٣ من ٣ · راجع ثم احفظ",
+"New clinic":"عيادة جديدة",
+"Add and continue":"أضف وتابع",
+"Our clinics":"عياداتنا",
+"Search name or phone":"ابحث بالاسم أو الهاتف",
+"Check the receipt":"راجع الوصل",
+"Save receipt":"احفظ الوصل",
+"Change":"تغيير",
+"{0} receipts":"{0} وصل",
+"Choose the clinic first.":"اختر العيادة أولاً.",
+"Enter the clinic name.":"اكتب اسم العيادة.",
+"Enter a phone number.":"اكتب رقم الهاتف."
 };
