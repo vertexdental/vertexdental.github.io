@@ -442,5 +442,22 @@ const AR = {
 "Plan it":"خطط له",
 "Do it quick or give it away":"أنجزه بسرعة أو أعطه لغيرك",
 "Drop it":"اتركه",
-"Not done items stay for tomorrow.":"ما لم يُنجز يبقى للغد."
+"Not done items stay for tomorrow.":"ما لم يُنجز يبقى للغد.",
+"Today's sunnah":"سنة اليوم",
+"I did it":"فعلتها",
+"5 prayers":"الصلوات الخمس",
+"Mosque":"المسجد",
+"Qada":"قضاء",
+"2 before":"٢ قبل",
+"4 before":"٤ قبل",
+"2 after":"٢ بعد",
+"Night prayer":"قيام الليل",
+"rakah":"ركعة",
+"Witr":"الوتر",
+"Duaa":"الدعاء",
+"min":"دقيقة",
+"goal":"الهدف",
+"My extras":"أعمالي الإضافية",
+"Qada (double prayer)":"القضاء (الصلاة المضاعفة)",
+"years":"سنة"
 };

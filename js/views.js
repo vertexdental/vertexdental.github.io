@@ -844,12 +844,66 @@ function wolfScene(on) {
 const WIN = ["Salary", "Business", "Gift", "Other"], WOUT = ["Food", "Transport", "Home", "Family", "Health", "Shopping", "Bills", "Other"];
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 function vWolf() {
-  const tabs = [["week", "📅 " + tr("Week")], ["diary", "📖 " + tr("Diary")], ["ideas", "💡 " + tr("Ideas")], ["mx", "🎯 " + tr("Matrix")], ["todo", tr("To-do")], ["money", tr("Money")]], t = U.wtab || "week";
+  // The owner kept only Religion and the Matrix (Dec 2026); week, diary, ideas, to-do and money are hidden, their data is kept
+  const tabs = [["rel", "🕌 " + tr("Religion")], ["mx", "🎯 " + tr("Matrix")]], t = tabs.some(([k]) => k === U.wtab) ? U.wtab : "rel";
   return `${head("🐺 " + tr("The Wolf"), `<div class="wsnd"><button class="btn" type="button" data-a="wsound" aria-pressed="${WS.on}" aria-label="${tr("Music")}">${WS.on ? "🔊" : "🔇"}</button><button class="btn" type="button" data-a="whowl" aria-label="${tr("Howl")}">🐺</button></div>`)}<p class="note" style="margin:-8px 0 12px">🔒 ${tr("Only you can see this.")}</p>
   <div class="chips" data-keep="wtab" style="margin-bottom:14px">${tabs.map(([k, l]) => `<button class="chip" type="button" data-a="wtab" data-v="${k}" aria-pressed="${t === k}">${l}</button>`).join("")}</div>
   <a class="wlink" href="https://share.google/xSoMJJlFHiXG3pVtW" target="_blank" rel="noopener"><span class="wli">🎮</span><span class="wlt"><b>THE GAME</b><span>60 day challenge</span><small>${tr("Tap to open")}</small></span><span class="wla">↗</span></a>
-  ${t === "money" ? wMoney() : t === "mx" ? wMatrix() : t === "todo" ? wTodo() : t === "diary" ? wDiary() : t === "ideas" ? wIdeas() : wWeek()}
+  ${t === "mx" ? wMatrix() : wRel()}
   <p class="wcredit">📷 <a href="https://commons.wikimedia.org/wiki/File:Howling_White_Wolf_(cropped).jpg" target="_blank" rel="noopener">Howling White Wolf</a> · Baccharus · <a href="https://creativecommons.org/licenses/by/3.0" target="_blank" rel="noopener">CC BY 3.0</a></p>`;
+}
+/* The Wolf: Religion. One doc a day (k:"rel", t: ticks, rk: night rakah, du: dua minutes); extras k:"relx"; settings k:"relset". */
+const SUNNAH = ["Say Bismillah before you eat, and eat with your right hand.", "Use the miswak before you pray.", "Smile at people. A smile is charity.", "Say Salam first to everyone you meet.", "Read Ayat al-Kursi after every fard prayer.",
+  "After each prayer say SubhanAllah 33, Alhamdulillah 33, Allahu Akbar 34.", "Sleep on your right side and say the sleeping dua.", "Read Surah al-Mulk before you sleep.", "Make wudu before you sleep.", "Drink sitting down, in 3 sips, with Bismillah.",
+  "Enter the mosque with your right foot and say the dua.", "Pray 2 rakah when you enter the mosque, before you sit.", "Say the morning adhkar after Fajr.", "Say the evening adhkar after Asr.", "Say SubhanAllahi wa bihamdihi 100 times.",
+  "Say Astaghfirullah 100 times today.", "Send salawat on the Prophet ﷺ 10 times in the morning and 10 in the evening.", "Call or visit a relative today.", "Give a small sadaqah today, even a little.", "Pray 2 rakah of Duha.",
+  "Repeat after the adhan, then say the dua after it.", "Make dua between the adhan and the iqamah.", "Read the last 2 ayat of Surah al-Baqarah tonight.", "Put on your right shoe first, and take off the left first.", "Say Alhamdulillah when you sneeze.",
+  "Move something harmful out of the road.", "After wudu, pray 2 rakah.", "When you leave home say: Bismillah, tawakkaltu 'ala Allah.", "Visit or call a sick person.", "Say La ilaha illa Allah 100 times."];
+const RELP = [["fajr", "Fajr", [["b", "2 before"]]], ["dhuhr", "Dhuhr", [["b", "4 before"], ["a", "2 after"]]], ["asr", "Asr", []], ["maghrib", "Maghrib", [["a", "2 after"]]], ["isha", "Isha", [["a", "2 after"]]]];
+const RELIDEA = [["📖", "Read 1 page of Quran"], ["🌅", "Morning adhkar"], ["🌇", "Evening adhkar"], ["☀️", "Duha prayer (2 rakah)"], ["🔁", "Astaghfirullah 100 times"], ["💝", "Sadaqah, even a little"], ["❤️", "Be kind to my parents today"], ["🌙", "Surah al-Mulk before sleep"]];
+const relDoc = k => D.wolf.find(x => x.k === "rel" && x.day === k);
+function relGet(k) { let d = relDoc(k); if (!d) { d = {id:"rel-" + k, k:"rel", day:k, t:{}, rk:0, du:0, at:Date.now()}; D.wolf.push(d); } d.t = d.t || {}; return d; }
+const relSet = () => D.wolf.find(x => x.k === "relset") || {years:15, done0:0};
+const relX = () => D.wolf.filter(x => x.k === "relx");
+const sunnahOf = k => SUNNAH[Math.floor(fromKey(k).getTime() / 864e5) % SUNNAH.length];
+function relItems(k) {
+  const d = relDoc(k) || {t:{}, rk:0, du:0}, t = d.t || {}, it = [];
+  for (const [p, , ss] of RELP) { it.push(t[p + "_m"]); ss.forEach(([s]) => it.push(t[p + "_" + s])); it.push(t[p + "_q"]); }
+  it.push(t.witr, (d.rk || 0) >= 20, (d.du || 0) >= 60, t.sun); relX().forEach(x => it.push(t["x_" + x.id]));
+  return [it.filter(Boolean).length, it.length];
+}
+function wRel() {
+  const today = dayKey(), k = U.rd && U.rd <= today ? U.rd : today, d = relDoc(k) || {t:{}, rk:0, du:0}, t = d.t || {}, dt = fromKey(k);
+  const prev = dayKey(new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() - 1, 12)), next = dayKey(new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + 1, 12));
+  const [a, b] = relItems(k), S = relSet(), goal = Math.round(S.years * 365.25 * 5);
+  const qd = (S.done0 || 0) + D.wolf.filter(x => x.k === "rel").reduce((s, x) => s + RELP.filter(([p]) => (x.t || {})[p + "_q"]).length, 0), left = Math.max(0, goal - qd);
+  const tg = (key, label, cls = "") => `<button class="rlt ${cls}" type="button" data-a="rlt" data-v="${key}" aria-pressed="${!!t[key]}">${t[key] ? "✓ " : ""}${label}</button>`;
+  return `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><button class="btn" type="button" data-a="rday" data-v="${prev}" aria-label="${tr("Back")}">‹</button><b>${k === today ? tr("Today") + " · " : ""}${dayName(k)}</b><button class="btn" type="button" data-a="rday" data-v="${next}" ${next > today ? "disabled" : ""} aria-label="${tr("Next")}">›</button></div>
+  <div class="rlhead"><div><b dir="ltr">${pct(a, b)}%</b><span>${tr("{0} of {1} done", a, b)}</span></div><div class="wbar"><i style="width:${pct(a, b)}%;background:#10b981"></i></div></div>
+  <section class="rlc sun"><div class="rlk">🌟 ${tr("Today's sunnah")}</div><p>${esc(sunnahOf(k))}</p>${tg("sun", tr("I did it"))}</section>
+  <section class="rlc"><div class="rlk">🕌 ${tr("5 prayers")}</div>${RELP.map(([p, name, ss]) => `<div class="rlp"><b>${tr(name)}</b><div class="rlts">${ss.filter(([s]) => s === "b").map(([s, l]) => tg(p + "_" + s, tr(l), "sn")).join("")}${tg(p + "_m", "🕌 " + tr("Mosque"), "ms")}${ss.filter(([s]) => s === "a").map(([s, l]) => tg(p + "_" + s, tr(l), "sn")).join("")}${tg(p + "_q", "🔁 " + tr("Qada"), "qd")}</div></div>`).join("")}</section>
+  <section class="rlc"><div class="rlk">🌙 ${tr("Night prayer")} <small>${tr("goal")} 20+</small></div>
+    <div class="rlcount"><button class="btn" type="button" data-a="rlnum" data-v="rk|-2">−2</button><b dir="ltr">${d.rk || 0}</b><span>${tr("rakah")}</span><button class="btn go" type="button" data-a="rlnum" data-v="rk|2">+2</button></div>
+    <div class="wbar sm"><i style="width:${Math.min(100, (d.rk || 0) * 5)}%;background:#6366f1"></i></div>${tg("witr", tr("Witr"))}</section>
+  <section class="rlc"><div class="rlk">🤲 ${tr("Duaa")} <small>${tr("goal")} 60+ ${tr("min")}</small></div>
+    <div class="rlcount"><button class="btn" type="button" data-a="rlnum" data-v="du|-15">−15</button><b dir="ltr">${d.du || 0}</b><span>${tr("min")}</span><button class="btn go" type="button" data-a="rlnum" data-v="du|15">+15</button></div>
+    <div class="wbar sm"><i style="width:${Math.min(100, Math.round((d.du || 0) / 60 * 100))}%;background:#f59e0b"></i></div></section>
+  <section class="rlc"><div class="rlk">⭐ ${tr("My extras")}</div>${relX().map(x => `<div class="rlx">${tg("x_" + x.id, esc(x.icon || "⭐") + " " + esc(x.text))}<button class="x" type="button" data-a="rlxdel" data-v="${x.id}" aria-label="${tr("Remove")}">×</button></div>`).join("") || `<p class="note" style="margin:0">${tr("Add your own daily deeds below.")}</p>`}
+    <form class="mxf" id="rlxF" style="margin-top:8px"><input type="text" name="t" maxlength="80" placeholder="＋ ${tr("Add")}" dir="auto" aria-label="${tr("Add")}" required></form>
+    ${RELIDEA.filter(([, l]) => !relX().some(x => x.text === tr(l))).length ? `<p class="note" style="margin:10px 0 6px">${tr("Ideas you can add:")}</p><div class="rlideas">${RELIDEA.filter(([, l]) => !relX().some(x => x.text === tr(l))).map(([i, l]) => `<button class="chip" type="button" data-a="rlxadd" data-v="${esc(i + "|" + l)}">＋ ${i} ${tr(l)}</button>`).join("")}</div>` : ""}</section>
+  <section class="rlc qa"><div class="rlk">🔁 ${tr("Qada (double prayer)")} <small>${S.years} ${tr("years")}</small></div>
+    <div class="rlq"><b dir="ltr">${num(qd)}</b><span dir="ltr">/ ${num(goal)}</span></div><div class="wbar"><i style="width:${Math.min(100, qd / goal * 100).toFixed(2)}%;background:#14b8a6"></i></div>
+    <p class="note" style="margin:6px 0 0">${tr("{0} left · about {1} days at 5 a day", num(left), num(Math.ceil(left / 5)))}</p>
+    <button class="linkbtn" type="button" data-a="rlset">⚙️ ${tr("Change")}</button></section>
+  <p class="rlay" dir="auto">﴿ قُلْ يَا عِبَادِيَ الَّذِينَ أَسْرَفُوا عَلَىٰ أَنفُسِهِمْ لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ ۚ إِنَّ اللَّهَ يَغْفِرُ الذُّنُوبَ جَمِيعًا ﴾<small>${tr("Do not lose hope in the mercy of Allah. Allah forgives all sins. (Az-Zumar 53)")}</small></p>`;
+}
+function relSetDlg() {
+  const S = relSet();
+  openDlg(`<form class="dlg" id="rlsF">${dhead("🔁 " + tr("Qada (double prayer)"))}<div class="in">
+    <label class="f">${tr("How many years of prayers to make up?")}<input type="number" name="years" min="1" max="60" step="1" value="${S.years}" inputmode="numeric"></label>
+    <label class="f">${tr("Qada prayers I already prayed before")}<input type="number" name="done0" min="0" step="1" value="${S.done0 || 0}" inputmode="numeric"></label>
+    <p class="note" style="margin:0">${tr("1 year = 365 days × 5 prayers = 1,826 prayers.")}</p></div>
+    <footer><button class="btn pri" type="submit">${tr("Save")}</button></footer></form>`);
 }
 const MXQ = [[1, "🔥", "Fast & important", "Do it now"], [2, "📅", "Important, not fast", "Plan it"], [3, "⚡", "Fast, not important", "Do it quick or give it away"], [4, "🗑️", "Not fast, not important", "Drop it"]];
 function wMatrix() {
@@ -1249,6 +1303,12 @@ const A = {
   dstab(v) { U.ds = v; render(); },
   aptab(v) { U.aptab = v; render(); },
   wtab(v) { U.wtab = v; render(); },
+  rday(v) { U.rd = v; render(); },
+  rlt(v) { const d = relGet(U.rd && U.rd <= dayKey() ? U.rd : dayKey()); d.t[v] = !d.t[v]; if (!d.t[v]) delete d.t[v]; chime(!!d.t[v]); d.t = {...d.t}; save(); render(); },
+  rlnum(v) { const [f, n] = v.split("|"), d = relGet(U.rd && U.rd <= dayKey() ? U.rd : dayKey()); d[f] = Math.max(0, (d[f] || 0) + +n); save(); render(); },
+  rlxadd(v) { const i = v.indexOf("|"); D.wolf.push({id:uid("w"), k:"relx", icon:v.slice(0, i), text:tr(v.slice(i + 1)), at:Date.now()}); save(); render(); },
+  rlxdel(v, b) { if (!arm(b)) return; D.wolf = D.wolf.filter(x => x.id !== v); save(); render(); },
+  rlset() { relSetDlg(); },
   wm(v) { U.wm = +v; render(); },
   wdone(v) { const x = D.wolf.find(y => y.id === v); if (!x) return; x.done = !x.done; x.doneDay = x.done ? dayKey() : ""; save(); render(); },
   wdel(v) { D.wolf = D.wolf.filter(y => y.id !== v); save(); render(); },
@@ -1522,6 +1582,8 @@ document.addEventListener("submit", async e => {
   if (f.id === "clF") return A.clsave();
   if (f.id === "wiF") { const t = f.elements.t.value.trim(); if (t) { D.wolf.push({id:uid("w"), k:"idea", text:t, at:Date.now()}); save(); render(); toast("✓"); } return; }
   if (f.id === "wieF") { const x = D.wolf.find(y => y.id === f.dataset.id), t = f.elements.t.value.trim(); if (x && t) { x.text = t; save(); } closeDlg(); render(); return; }
+  if (f.id === "rlxF") { const t = f.elements.t.value.trim(); if (t) { D.wolf.push({id:uid("w"), k:"relx", icon:"⭐", text:t, at:Date.now()}); save(); render(); } return; }
+  if (f.id === "rlsF") { const y = Math.max(1, Math.min(60, +f.elements.years.value || 15)), d0 = Math.max(0, +f.elements.done0.value || 0); let S = D.wolf.find(x => x.k === "relset"); if (!S) { S = {id:"relset", k:"relset", at:Date.now()}; D.wolf.push(S); } S.years = y; S.done0 = d0; save(); closeDlg(); render(); return; }
   if (/^mxF[1-4]$/.test(f.id)) { const t = f.elements.t.value.trim(), q = +f.id.slice(3); if (t) { D.wolf.push({id:uid("w"), k:"mx", q, text:t, day:dayKey(), done:false, at:Date.now()}); save(); render(); const i = $("#" + f.id + " input"); if (i) i.focus(); } return; }
   if (f.id === "wtF") { const t = f.elements.t.value.trim(); if (t) { D.wolf.push({id:uid("w"), k:"todo", text:t, day:dayKey(), done:false, at:Date.now()}); save(); render(); const i = $("#wtF input"); if (i) i.focus(); } return; }
   if (f.id === "postF") {

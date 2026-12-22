@@ -442,5 +442,22 @@ const KU = {
 "Plan it":"پلانی بۆ دابنێ",
 "Do it quick or give it away":"خێرا بیکە یان بیدە بە کەسێکی تر",
 "Drop it":"وازی لێ بێنە",
-"Not done items stay for tomorrow.":"ئەوانەی نەکراون بۆ سبەی دەمێننەوە."
+"Not done items stay for tomorrow.":"ئەوانەی نەکراون بۆ سبەی دەمێننەوە.",
+"Today's sunnah":"سوننەتی ئەمڕۆ",
+"I did it":"کردم",
+"5 prayers":"٥ نوێژەکە",
+"Mosque":"مزگەوت",
+"Qada":"قەزا",
+"2 before":"٢ پێش",
+"4 before":"٤ پێش",
+"2 after":"٢ دوای",
+"Night prayer":"نوێژی شەو",
+"rakah":"ڕکات",
+"Witr":"وتر",
+"Duaa":"دوعا",
+"min":"خولەک",
+"goal":"ئامانج",
+"My extras":"زیادەکانم",
+"Qada (double prayer)":"قەزا (نوێژی دووبارە)",
+"years":"ساڵ"
 };
