@@ -432,5 +432,15 @@ const KU = {
 "Enter the clinic name.":"ناوی کلینیکەکە بنووسە.",
 "Enter a phone number.":"ژمارەی تەلەفۆن بنووسە.",
 "My link":"لینکەکەم",
-"Tap to open":"بۆ کردنەوە دابگرە"
+"Tap to open":"بۆ کردنەوە دابگرە",
+"Matrix":"خشتە",
+"Fast & important":"خێرا و گرنگ",
+"Important, not fast":"گرنگ، خێرا نییە",
+"Fast, not important":"خێرا، گرنگ نییە",
+"Not fast, not important":"نە خێرا، نە گرنگ",
+"Do it now":"ئێستا بیکە",
+"Plan it":"پلانی بۆ دابنێ",
+"Do it quick or give it away":"خێرا بیکە یان بیدە بە کەسێکی تر",
+"Drop it":"وازی لێ بێنە",
+"Not done items stay for tomorrow.":"ئەوانەی نەکراون بۆ سبەی دەمێننەوە."
 };

@@ -431,6 +431,13 @@ body.wolfpage{background:#050a18}.wolfpage #wolfbg{display:block}.wolfpage #app{
 .famc .fv{font-size:42px;font-weight:900;line-height:1.1}.famc .fv small{font-size:18px;opacity:.8}.famc .fv.neg{color:#ffd1d1}
 .vxbar a.chip{text-decoration:none;color:var(--ink);height:36px;padding:0 11px;font-size:13px}
 .wlink{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,rgba(29,78,216,.35),rgba(124,58,237,.3));border:1px solid rgba(255,255,255,.18);color:#fff;text-decoration:none;backdrop-filter:blur(8px)}.wlink:active{transform:scale(.98)}.wli{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.15);display:grid;place-items:center;font-size:20px;flex:none}.wlt{flex:1;display:grid}.wlt b{font-size:18px;letter-spacing:.06em}.wlt span{font-size:14px;font-weight:600}.wlt small{opacity:.75}.wla{font-size:22px;opacity:.85}
+.mx{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mxq{border-radius:16px;padding:10px 10px 8px;min-height:190px;display:flex;flex-direction:column;gap:6px;background:rgba(15,23,42,.78);border:1px solid rgba(255,255,255,.12);border-top:4px solid var(--c);backdrop-filter:blur(8px)}
+.mxq.q1{--c:#ef4444}.mxq.q2{--c:#3b82f6}.mxq.q3{--c:#f59e0b}.mxq.q4{--c:#64748b}
+.mxq h3{margin:0;font-size:14px;line-height:1.25;color:#fff}.mxh{margin:0 0 2px;font-size:11.5px;color:var(--c);font-weight:700}
+.mxi{display:flex;align-items:flex-start;gap:6px}.mxi .wck{width:22px;height:22px;font-size:12px;border-width:2px}.mxi .wtx{flex:1;font-size:13.5px;line-height:1.3;word-break:break-word;padding-top:2px}.mxi.done .wtx{text-decoration:line-through;color:var(--soft)}
+.mxi .x{background:none;border:0;color:var(--soft);font-size:18px;cursor:pointer;padding:0 2px;line-height:1}
+.mxf{margin-top:auto}.mxf input{width:100%;height:34px;border-radius:10px;font-size:13.5px;padding:0 10px;background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.25);color:#fff}
 </style>
 </head>
 <body>
@@ -447,7 +454,7 @@ body.wolfpage{background:#050a18}.wolfpage #wolfbg{display:block}.wolfpage #app{
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 39;
+const APPV = 40;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -455,9 +462,9 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=39"></script>
-<script src="js/ku.js?v=39"></script>
-<script src="js/core.js?v=39"></script>
-<script src="js/views.js?v=39"></script>
+<script src="js/ar.js?v=40"></script>
+<script src="js/ku.js?v=40"></script>
+<script src="js/core.js?v=40"></script>
+<script src="js/views.js?v=40"></script>
 </body>
 </html>

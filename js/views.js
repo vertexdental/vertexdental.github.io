@@ -844,12 +844,19 @@ function wolfScene(on) {
 const WIN = ["Salary", "Business", "Gift", "Other"], WOUT = ["Food", "Transport", "Home", "Family", "Health", "Shopping", "Bills", "Other"];
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 function vWolf() {
-  const tabs = [["week", "📅 " + tr("Week")], ["diary", "📖 " + tr("Diary")], ["ideas", "💡 " + tr("Ideas")], ["todo", tr("To-do")], ["money", tr("Money")]], t = U.wtab || "week";
+  const tabs = [["week", "📅 " + tr("Week")], ["diary", "📖 " + tr("Diary")], ["ideas", "💡 " + tr("Ideas")], ["mx", "🎯 " + tr("Matrix")], ["todo", tr("To-do")], ["money", tr("Money")]], t = U.wtab || "week";
   return `${head("🐺 " + tr("The Wolf"), `<div class="wsnd"><button class="btn" type="button" data-a="wsound" aria-pressed="${WS.on}" aria-label="${tr("Music")}">${WS.on ? "🔊" : "🔇"}</button><button class="btn" type="button" data-a="whowl" aria-label="${tr("Howl")}">🐺</button></div>`)}<p class="note" style="margin:-8px 0 12px">🔒 ${tr("Only you can see this.")}</p>
   <div class="chips" data-keep="wtab" style="margin-bottom:14px">${tabs.map(([k, l]) => `<button class="chip" type="button" data-a="wtab" data-v="${k}" aria-pressed="${t === k}">${l}</button>`).join("")}</div>
   <a class="wlink" href="https://share.google/xSoMJJlFHiXG3pVtW" target="_blank" rel="noopener"><span class="wli">🎮</span><span class="wlt"><b>THE GAME</b><span>60 day challenge</span><small>${tr("Tap to open")}</small></span><span class="wla">↗</span></a>
-  ${t === "money" ? wMoney() : t === "todo" ? wTodo() : t === "diary" ? wDiary() : t === "ideas" ? wIdeas() : wWeek()}
+  ${t === "money" ? wMoney() : t === "mx" ? wMatrix() : t === "todo" ? wTodo() : t === "diary" ? wDiary() : t === "ideas" ? wIdeas() : wWeek()}
   <p class="wcredit">📷 <a href="https://commons.wikimedia.org/wiki/File:Howling_White_Wolf_(cropped).jpg" target="_blank" rel="noopener">Howling White Wolf</a> · Baccharus · <a href="https://creativecommons.org/licenses/by/3.0" target="_blank" rel="noopener">CC BY 3.0</a></p>`;
+}
+const MXQ = [[1, "🔥", "Fast & important", "Do it now"], [2, "📅", "Important, not fast", "Plan it"], [3, "⚡", "Fast, not important", "Do it quick or give it away"], [4, "🗑️", "Not fast, not important", "Drop it"]];
+function wMatrix() {
+  const today = dayKey(), all = D.wolf.filter(x => x.k === "mx"), shown = all.filter(x => x.done ? x.doneDay === today : true);
+  const row = x => `<div class="mxi${x.done ? " done" : ""}"><button class="wck" type="button" data-a="wdone" data-v="${x.id}" aria-pressed="${!!x.done}" aria-label="${tr("Done")}">${x.done ? "✓" : ""}</button><span class="wtx" dir="auto">${esc(x.text)}${x.day < today && !x.done ? ` <small class="note">· ${fmtDate(new Date(x.day + "T12:00"))}</small>` : ""}</span><button class="x" type="button" data-a="wdel" data-v="${x.id}" aria-label="${tr("Remove")}">×</button></div>`;
+  return `<p class="note" style="margin:0 0 10px">📅 ${fmtDate(new Date())} · ${tr("Not done items stay for tomorrow.")}</p><div class="mx">${MXQ.map(([q, ic, name, hint]) => { const it = shown.filter(x => (x.q || 1) === q).sort((a, b) => (a.done - b.done) || a.at - b.at);
+    return `<section class="mxq q${q}"><h3>${ic} ${tr(name)}</h3><p class="mxh">${tr(hint)}</p>${it.map(row).join("")}<form class="mxf" id="mxF${q}"><input type="text" name="t" maxlength="160" placeholder="＋ ${tr("Add")}" dir="auto" aria-label="${tr("Add")}" required></form></section>`; }).join("")}</div>`;
 }
 function wTodo() {
   const today = dayKey(), all = D.wolf.filter(x => x.k === "todo");
@@ -1515,6 +1522,7 @@ document.addEventListener("submit", async e => {
   if (f.id === "clF") return A.clsave();
   if (f.id === "wiF") { const t = f.elements.t.value.trim(); if (t) { D.wolf.push({id:uid("w"), k:"idea", text:t, at:Date.now()}); save(); render(); toast("✓"); } return; }
   if (f.id === "wieF") { const x = D.wolf.find(y => y.id === f.dataset.id), t = f.elements.t.value.trim(); if (x && t) { x.text = t; save(); } closeDlg(); render(); return; }
+  if (/^mxF[1-4]$/.test(f.id)) { const t = f.elements.t.value.trim(), q = +f.id.slice(3); if (t) { D.wolf.push({id:uid("w"), k:"mx", q, text:t, day:dayKey(), done:false, at:Date.now()}); save(); render(); const i = $("#" + f.id + " input"); if (i) i.focus(); } return; }
   if (f.id === "wtF") { const t = f.elements.t.value.trim(); if (t) { D.wolf.push({id:uid("w"), k:"todo", text:t, day:dayKey(), done:false, at:Date.now()}); save(); render(); const i = $("#wtF input"); if (i) i.focus(); } return; }
   if (f.id === "postF") {
     const text = f.elements.text.value.trim(); if (!text) return;

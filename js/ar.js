@@ -432,5 +432,15 @@ const AR = {
 "Enter the clinic name.":"اكتب اسم العيادة.",
 "Enter a phone number.":"اكتب رقم الهاتف.",
 "My link":"رابطي",
-"Tap to open":"اضغط للفتح"
+"Tap to open":"اضغط للفتح",
+"Matrix":"المصفوفة",
+"Fast & important":"عاجل ومهم",
+"Important, not fast":"مهم وغير عاجل",
+"Fast, not important":"عاجل وغير مهم",
+"Not fast, not important":"غير عاجل وغير مهم",
+"Do it now":"افعله الآن",
+"Plan it":"خطط له",
+"Do it quick or give it away":"أنجزه بسرعة أو أعطه لغيرك",
+"Drop it":"اتركه",
+"Not done items stay for tomorrow.":"ما لم يُنجز يبقى للغد."
 };
