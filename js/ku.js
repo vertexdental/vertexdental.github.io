@@ -387,7 +387,7 @@ const KU = {
 "Last visit: {0}":"دوایین سەردان: {0}",
 "Put Vertex on your Home Screen":"Vertex بخەرە سەر شاشەی سەرەکی",
 "Tap Share ⬆️ at the bottom, then “Add to Home Screen”.":"لە خوارەوە Share ⬆️ دابگرە، پاشان «Add to Home Screen».",
-"Dr Hawkar courses":"خولەکانی د. هاوکار عەبدوڵڵا",
+"Dr Mohammed Haji courses":"خولەکانی د. محەمەد حاجی",
 "Coming soon":"بەم زووانە",
 "More courses":"خولی تر",
 "We sent a link to {0}.":"لینکێکمان نارد بۆ {0}.",

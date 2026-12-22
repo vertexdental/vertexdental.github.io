@@ -231,9 +231,9 @@ function courseCards(list) {
   return `<div class="grid">${list.map(c => `<article class="card"><div class="cover cs"><span>${I.courses}<bdi>${esc(c.title)}</bdi></span></div>
     <div class="bd">${c.desc ? `<p class="muted">${esc(c.desc)}</p>` : ""}<div class="rw">${c.price ? `<span class="price">${money(c.price)}</span><button class="btn sm pri" type="button" data-a="cadd" data-v="course:${c.id}">${tr("Add")}</button>` : `<span class="pill p-done">${tr("Free")}</span>${okUrl(c.url) ? `<a class="btn sm pri" href="${esc(c.url)}" target="_blank" rel="noopener">${tr("Watch")}</a>` : ""}`}</div></div></article>`).join("")}</div>`;
 }
-// Dr Hawkar's corner: his photo, then courses whose title has his name (old Goran courses too)
-const isGoran = c => /hawkar|هاوکار|هاوكار|goran|گۆران|گوران|كوران|جوران/i.test(c.title || "");
-const goranBox = cs => { const g = cs.filter(isGoran); return `<section class="goran"><img src="img/dr-hawkar.jpg?v=1" alt="Dr Hawkar Abdwlla"><div class="gtx"><span class="gk">${tr("Courses")}</span><h2>${tr("Dr Hawkar courses")}</h2></div></section>
+// Dr Mohammed Haji's corner: his photo, then courses whose title has his name (old Hawkar/Goran courses too)
+const isGoran = c => /haji|hajji|حاجی|حاجي|hawkar|هاوکار|هاوكار|goran|گۆران|گوران|كوران|جوران/i.test(c.title || "");
+const goranBox = cs => { const g = cs.filter(isGoran); return `<section class="goran"><img src="img/dr-haji.jpg?v=1" alt="Dr Mohammed Haji"><div class="gtx"><span class="gk">${tr("Courses")}</span><h2>${tr("Dr Mohammed Haji courses")}</h2></div></section>
   <div style="margin-bottom:22px">${g.length ? courseCards(g) : `<p class="note" style="text-align:center">${tr("Coming soon")}</p>`}</div>`; };
 function vCourses() { const cs = D.courses.filter(c => c.on && c.aud === "doctor"), o = cs.filter(c => !isGoran(c)); return head(tr("Courses")) + goranBox(cs) + (o.length ? `<h2 class="h2">${tr("More courses")}</h2>` + courseCards(o) : ""); }
 function vStage() {
