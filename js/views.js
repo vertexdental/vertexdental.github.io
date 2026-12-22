@@ -847,6 +847,7 @@ function vWolf() {
   const tabs = [["week", "📅 " + tr("Week")], ["diary", "📖 " + tr("Diary")], ["ideas", "💡 " + tr("Ideas")], ["todo", tr("To-do")], ["money", tr("Money")]], t = U.wtab || "week";
   return `${head("🐺 " + tr("The Wolf"), `<div class="wsnd"><button class="btn" type="button" data-a="wsound" aria-pressed="${WS.on}" aria-label="${tr("Music")}">${WS.on ? "🔊" : "🔇"}</button><button class="btn" type="button" data-a="whowl" aria-label="${tr("Howl")}">🐺</button></div>`)}<p class="note" style="margin:-8px 0 12px">🔒 ${tr("Only you can see this.")}</p>
   <div class="chips" data-keep="wtab" style="margin-bottom:14px">${tabs.map(([k, l]) => `<button class="chip" type="button" data-a="wtab" data-v="${k}" aria-pressed="${t === k}">${l}</button>`).join("")}</div>
+  <a class="wlink" href="https://share.google/xSoMJJlFHiXG3pVtW" target="_blank" rel="noopener"><span class="wli">🔗</span><span class="wlt"><b>${tr("My link")}</b><small>${tr("Tap to open")}</small></span><span class="wla">↗</span></a>
   ${t === "money" ? wMoney() : t === "todo" ? wTodo() : t === "diary" ? wDiary() : t === "ideas" ? wIdeas() : wWeek()}
   <p class="wcredit">📷 <a href="https://commons.wikimedia.org/wiki/File:Howling_White_Wolf_(cropped).jpg" target="_blank" rel="noopener">Howling White Wolf</a> · Baccharus · <a href="https://creativecommons.org/licenses/by/3.0" target="_blank" rel="noopener">CC BY 3.0</a></p>`;
 }

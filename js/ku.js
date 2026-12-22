@@ -430,5 +430,7 @@ const KU = {
 "{0} receipts":"{0} وەسڵ",
 "Choose the clinic first.":"سەرەتا کلینیکەکە هەڵبژێرە.",
 "Enter the clinic name.":"ناوی کلینیکەکە بنووسە.",
-"Enter a phone number.":"ژمارەی تەلەفۆن بنووسە."
+"Enter a phone number.":"ژمارەی تەلەفۆن بنووسە.",
+"My link":"لینکەکەم",
+"Tap to open":"بۆ کردنەوە دابگرە"
 };

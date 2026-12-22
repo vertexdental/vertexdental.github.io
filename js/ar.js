@@ -430,5 +430,7 @@ const AR = {
 "{0} receipts":"{0} وصل",
 "Choose the clinic first.":"اختر العيادة أولاً.",
 "Enter the clinic name.":"اكتب اسم العيادة.",
-"Enter a phone number.":"اكتب رقم الهاتف."
+"Enter a phone number.":"اكتب رقم الهاتف.",
+"My link":"رابطي",
+"Tap to open":"اضغط للفتح"
 };
