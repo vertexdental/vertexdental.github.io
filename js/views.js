@@ -1017,7 +1017,7 @@ function prayTimes(date, lat = 35.5613, lng = 45.4373, tz = 3) {
 const mm2t = m => { m = (m + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
 const fajrWake = (d = new Date()) => mm2t(hm(prayTimes(d).fajr) - 20);   // wake 20 minutes before Fajr
 const GAMEURL = "https://share.google/xSoMJJlFHiXG3pVtW";
-const zTime = () => { const S = relSet(); return [S.wake || "07:50", S.sleep || "00:20"]; };
+const zTime = () => { const S = relSet(); return [S.wake || "07:50", (!S.sleep || S.sleep === "00:20" ? "22:30" : S.sleep)]; };
 const hm = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 function zDay() {
   const [w, sl] = zTime(), n = new Date(), now = n.getHours() * 60 + n.getMinutes(), a = hm(w); let b = hm(sl); if (b <= a) b += 1440; let x = now; if (x < a && x + 1440 <= b) x += 1440;
@@ -1772,7 +1772,7 @@ document.addEventListener("submit", async e => {
   if (f.id === "clF") return A.clsave();
   if (f.id === "wiF") { const t = f.elements.t.value.trim(); if (t) { D.wolf.push({id:uid("w"), k:"idea", text:t, at:Date.now()}); save(); render(); toast("✓"); } return; }
   if (f.id === "wieF") { const x = D.wolf.find(y => y.id === f.dataset.id), t = f.elements.t.value.trim(); if (x && t) { x.text = t; save(); } closeDlg(); render(); return; }
-  if (f.id === "ztF") { let S = D.wolf.find(x => x.k === "relset"); if (!S) { S = {id:"relset", k:"relset", years:15, done0:0, at:Date.now()}; D.wolf.push(S); } S.wake = f.elements.wake.value || "07:50"; S.sleep = f.elements.sleep.value || "00:20"; save(); closeDlg(); render(); return; }
+  if (f.id === "ztF") { let S = D.wolf.find(x => x.k === "relset"); if (!S) { S = {id:"relset", k:"relset", years:15, done0:0, at:Date.now()}; D.wolf.push(S); } S.wake = f.elements.wake.value || "07:50"; S.sleep = f.elements.sleep.value || "22:30"; save(); closeDlg(); render(); return; }
   if (f.id === "rlxF") { const t = f.elements.t.value.trim(); if (t) { D.wolf.push({id:uid("w"), k:"relx", icon:"⭐", text:t, at:Date.now()}); save(); render(); if (dlg().open) zkXDlg(); } return; }
   if (f.id === "rlsF") { const y = Math.max(1, Math.min(60, +f.elements.years.value || 15)), d0 = Math.max(0, +f.elements.done0.value || 0); let S = D.wolf.find(x => x.k === "relset"); if (!S) { S = {id:"relset", k:"relset", at:Date.now()}; D.wolf.push(S); } S.years = y; S.done0 = d0; save(); closeDlg(); render(); return; }
   if (/^mxF[1-4]$/.test(f.id)) { const t = f.elements.t.value.trim(), q = +f.id.slice(3); if (t) { D.wolf.push({id:uid("w"), k:"mx", q, text:t, day:dayKey(), done:false, at:Date.now()}); save(); render(); if (MXOPEN && dlg().open) mxDlg(); const i = $("#" + f.id + " input"); if (i) i.focus(); } return; }
