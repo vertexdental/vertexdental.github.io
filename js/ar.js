@@ -503,5 +503,8 @@ const AR = {
 "Done planning":"انتهيت من التخطيط",
 "Now check it in THE GAME":"الآن سجّلها في THE GAME",
 "Fast":"صيام",
-"Study AI":"دراسة الذكاء الاصطناعي"
+"Study AI":"دراسة الذكاء الاصطناعي",
+"Start the day":"ابدأ اليوم",
+"Wake up for Fajr":"الاستيقاظ للفجر",
+"20 min before Fajr, changes every day":"قبل الفجر بـ٢٠ دقيقة، يتغير كل يوم"
 };

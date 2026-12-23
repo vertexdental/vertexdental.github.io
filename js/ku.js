@@ -502,5 +502,8 @@ const KU = {
 "Plan the day":"پلانی ڕۆژ",
 "Done planning":"پلانەکە تەواو بوو",
 "Now check it in THE GAME":"ئێستا لە THE GAME نیشانەی بکە",
-"Fast":"ڕۆژوو"
+"Fast":"ڕۆژوو",
+"Start the day":"دەستپێکردنی ڕۆژ",
+"Wake up for Fajr":"هەستان بۆ بەیانی",
+"20 min before Fajr, changes every day":"٢٠ خولەک پێش بانگی بەیانی، هەموو ڕۆژێک دەگۆڕێت"
 };

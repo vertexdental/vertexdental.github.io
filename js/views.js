@@ -961,6 +961,7 @@ const zTrip = () => { const fw = fastWhy(), fri = new Date().getDay() === 5, tw 
   ...(fw ? [["fast", "🌙", "Fasting", [zDeed("Eat suhoor", "There is barakah in suhoor. (Bukhari, Muslim)"), zDeed("Fast today · " + fw, "Deeds are shown to Allah on Monday and Thursday; I love my deeds shown while I fast. (Tirmidhi)")]]] : []),
   zPray("fajr", "Fajr"),
   ["morn", "☀️", "Morning adhkar", zMornEve(false)],
+  ["start", "🚀", "Start the day", [zDeed("Start the day", "Bismillah. Go and win today.")]],
   ["plan", "🎯", "Plan the day", null],
   ["quran", "📖", "Quran", [["Read Quran", "", 20, "Tap after every page. 20 pages = 1 juz a day = the whole Quran every month.", "qp", 1, 1], zDeed("Think about one ayah", "Read its meaning and act on it.")]],
   ["duha", "☀️", "Duha", [zDeed("Pray Duha (2 to 8 rakah)", "Duha pays the charity for every joint of your body. (Muslim) Best: stay after Fajr until sunrise, then pray 2 rakah. (Tirmidhi)")]],
@@ -1013,6 +1014,8 @@ function prayTimes(date, lat = 35.5613, lng = 45.4373, tz = 3) {
   const out = {}; for (const k in T) { const h = fh(T[k] + tz - lng / 15), mm = Math.round(h * 60); out[k] = String(Math.floor(mm / 60) % 24).padStart(2, "0") + ":" + String(mm % 60).padStart(2, "0"); }
   return out;
 }
+const mm2t = m => { m = (m + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+const fajrWake = (d = new Date()) => mm2t(hm(prayTimes(d).fajr) - 20);   // wake 20 minutes before Fajr
 const GAMEURL = "https://share.google/xSoMJJlFHiXG3pVtW";
 const zTime = () => { const S = relSet(); return [S.wake || "07:50", S.sleep || "00:20"]; };
 const hm = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
@@ -1020,10 +1023,10 @@ function zDay() {
   const [w, sl] = zTime(), n = new Date(), now = n.getHours() * 60 + n.getMinutes(), a = hm(w); let b = hm(sl); if (b <= a) b += 1440; let x = now; if (x < a && x + 1440 <= b) x += 1440;
   const p = x < a ? 0 : x > b ? 100 : Math.round((x - a) / (b - a) * 100), left = Math.max(0, b - Math.max(x, a));
   const pt = prayTimes(n), nx = RELP.map(([id, name]) => [name, pt[id]]).find(([, t]) => hm(t) > now) || ["Fajr", prayTimes(new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 12)).fajr];
-  return `<button class="zday" type="button" data-a="ztimes"><span>⏰ <b dir="ltr">${w}</b></span><div class="wbar sm"><i style="width:${p}%;background:linear-gradient(90deg,#ef4444,#f97316)"></i></div><span>🛏️ <b dir="ltr">${sl}</b></span><small dir="ltr">${x < a ? tr("Not started") : x > b ? tr("Sleep time") : Math.floor(left / 60) + "h " + (left % 60) + "m " + tr("left")} · 🕌 ${tr("Next")}: ${tr(nx[0])} <b dir="ltr">${nx[1]}</b></small></button>`;
+  return `<button class="zday" type="button" data-a="ztimes"><span>🚀 <b dir="ltr">${w}</b></span><div class="wbar sm"><i style="width:${p}%;background:linear-gradient(90deg,#ef4444,#f97316)"></i></div><span>🛏️ <b dir="ltr">${sl}</b></span><small dir="ltr">${x < a ? tr("Not started") : x > b ? tr("Sleep time") : Math.floor(left / 60) + "h " + (left % 60) + "m " + tr("left")} · 🕌 ${tr("Next")}: ${tr(nx[0])} <b dir="ltr">${nx[1]}</b></small></button>`;
 }
 function zTimesDlg() { const [w, sl] = zTime();
-  openDlg(`<form class="dlg" id="ztF">${dhead("⏰ " + tr("My day"))}<div class="in"><label class="f">${tr("Wake up")}<input type="time" name="wake" value="${w}" required></label><label class="f">${tr("Sleep")}<input type="time" name="sleep" value="${sl}" required></label></div><footer><button class="btn pri" type="submit">${tr("Save")}</button></footer></form>`); }
+  openDlg(`<form class="dlg" id="ztF">${dhead("⏰ " + tr("My day"))}<div class="in"><p class="note" style="margin:0">⏰ ${tr("Wake up for Fajr")}: <b dir="ltr">${fajrWake()}</b> (${tr("20 min before Fajr, changes every day")})</p><label class="f">${tr("Start the day")}<input type="time" name="wake" value="${w}" required></label><label class="f">${tr("Sleep")}<input type="time" name="sleep" value="${sl}" required></label></div><footer><button class="btn pri" type="submit">${tr("Save")}</button></footer></form>`); }
 let MXOPEN = false;
 function mxDlg() { MXOPEN = true; openDlg(`<div class="dlg">${dhead("🎯 " + tr("Plan the day"))}<div class="in">${wMatrix()}</div><footer><button class="btn go wide" type="button" data-a="mxdone">✓ ${tr("Done planning")}</button></footer></div>`); }
 const zkG = (k, id) => !!((zkDoc(k) || {}).g || {})[id];
@@ -1038,7 +1041,7 @@ function wZk() {
   return `${zDay()}
   <div class="zkh"><span>⭐ <b>${done}</b>/${N}</span><span>🎮 <b>${gd}</b>/${N}</span><span>🔥 <b>${st}</b></span>${hs ? `<span class="note">🌙 ${esc(hs)}${fastWhy() ? " · " + tr("Fast") : ""}</span>` : ""}</div>
   <div class="zkg" style="--r:${R}"><svg class="zkline" viewBox="0 0 ${C} ${R}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" /></svg>
-  ${T.map(([id, ic, name], i) => { const ok = zkDone(k, id), g = zkG(k, id), now = i === cur, [r, c] = pos(i), tm = id === "wake" ? w : id === "sleep" ? sl : PT[id] || "";
+  ${T.map(([id, ic, name], i) => { const ok = zkDone(k, id), g = zkG(k, id), now = i === cur, [r, c] = pos(i), tm = id === "wake" ? fajrWake() : id === "start" ? w : id === "sleep" ? sl : PT[id] || "";
     return `<div class="zkc2" style="grid-row:${r + 1};grid-column:${c + 1}"><button class="zkn${ok ? " ok" : now ? " now" : ""}" type="button" data-a="zkopen" data-v="${id}" aria-label="${esc(tr(name))}">${ok ? "✓" : ic}</button><button class="zkgb${g ? " on" : ""}" type="button" data-a="zkgame" data-v="${id}" aria-pressed="${g}" aria-label="THE GAME">${g ? "✓" : "🎮"}</button><span class="zkl">${tm ? `<b dir="ltr">${tm}</b> ` : ""}${tr(name)}</span></div>`; }).join("")}</div>
   <div class="zkfoot"><button class="linkbtn" type="button" data-a="rlset">🔁 ${tr("Qada")} <b dir="ltr">${num(qd)}</b>/<span dir="ltr">${num(goal)}</span></button><button class="linkbtn" type="button" data-a="zkx">⭐ ${tr("My extras")}</button></div>
   <p class="rlay" dir="auto">﴿ لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ ۚ إِنَّ اللَّهَ يَغْفِرُ الذُّنُوبَ جَمِيعًا ﴾<small>${tr("Do not lose hope in the mercy of Allah. Allah forgives all sins. (Az-Zumar 53)")}</small></p>`;
