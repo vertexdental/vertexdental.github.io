@@ -481,6 +481,7 @@ body.wolfpage{background:#050a18}.wolfpage #wolfbg{display:block}.wolfpage #app{
 .zkc span{width:112px;height:112px;border-radius:50%;background:var(--bg);display:grid;place-items:center;align-content:center;color:var(--ink)}.zkc b{font-size:38px;line-height:1}.zkc small{color:var(--soft)}
 .zkc:active span{transform:scale(.95)}
 .zkwin{text-align:center;align-content:center}.zkbig{font-size:80px;animation:zkb 1s ease-in-out infinite}
+.zkdeed{font-size:22px;font-weight:800;line-height:1.4;margin:10px 0}.zkc.ok{background:#22c55e}.zkc.ok b{color:#22c55e}
 </style>
 </head>
 <body>
@@ -497,7 +498,7 @@ body.wolfpage{background:#050a18}.wolfpage #wolfbg{display:block}.wolfpage #app{
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 43;
+const APPV = 44;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -505,9 +506,9 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=43"></script>
-<script src="js/ku.js?v=43"></script>
-<script src="js/core.js?v=43"></script>
-<script src="js/views.js?v=43"></script>
+<script src="js/ar.js?v=44"></script>
+<script src="js/ku.js?v=44"></script>
+<script src="js/core.js?v=44"></script>
+<script src="js/views.js?v=44"></script>
 </body>
 </html>

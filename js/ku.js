@@ -482,5 +482,8 @@ const KU = {
 "Leaving home":"دەرچوون لە ماڵ",
 "Back home":"گەڕانەوە بۆ ماڵ",
 "Meal":"نانخواردن",
-"Before sleep":"پێش خەوتن"
+"Before sleep":"پێش خەوتن",
+"Finish":"تەواو",
+"Qada settings":"ڕێکخستنی قەزا",
+"They show on your trip every day.":"هەموو ڕۆژێک لە گەشتەکەتدا دەردەکەون."
 };

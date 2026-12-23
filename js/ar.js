@@ -482,5 +482,8 @@ const AR = {
 "Leaving home":"الخروج من البيت",
 "Back home":"العودة للبيت",
 "Meal":"الطعام",
-"Before sleep":"قبل النوم"
+"Before sleep":"قبل النوم",
+"Finish":"إنهاء",
+"Qada settings":"إعدادات القضاء",
+"They show on your trip every day.":"تظهر في رحلتك كل يوم."
 };
