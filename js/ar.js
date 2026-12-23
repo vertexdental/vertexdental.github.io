@@ -486,5 +486,13 @@ const AR = {
 "Finish":"إنهاء",
 "Qada settings":"إعدادات القضاء",
 "They show on your trip every day.":"تظهر في رحلتك كل يوم.",
-"Rizq & barakah":"الرزق والبركة"
+"Rizq & barakah":"الرزق والبركة",
+"Fasting":"الصيام",
+"Quran":"القرآن",
+"Duha":"الضحى",
+"Friday":"الجمعة",
+"Dhikr":"الذكر",
+"Friday hour":"ساعة الجمعة",
+"Iftar":"الإفطار",
+"Fasting day":"يوم صيام"
 };

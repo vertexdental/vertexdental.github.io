@@ -486,5 +486,13 @@ const KU = {
 "Finish":"تەواو",
 "Qada settings":"ڕێکخستنی قەزا",
 "They show on your trip every day.":"هەموو ڕۆژێک لە گەشتەکەتدا دەردەکەون.",
-"Rizq & barakah":"ڕزق و بەرەکەت"
+"Rizq & barakah":"ڕزق و بەرەکەت",
+"Fasting":"ڕۆژوو",
+"Quran":"قورئان",
+"Duha":"چێشتەنگاو",
+"Friday":"هەینی",
+"Dhikr":"زیکر",
+"Friday hour":"کاتژمێری هەینی",
+"Iftar":"بەربانگ",
+"Fasting day":"ڕۆژی ڕۆژوو"
 };

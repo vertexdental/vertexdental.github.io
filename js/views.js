@@ -920,9 +920,12 @@ const ZAFTER = [["Astaghfirullah", "أَسْتَغْفِرُ اللَّهَ", 3,
 const ZLEAVE = ["Leaving the mosque", "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ", 1, "O Allah, I ask You from Your bounty. (Muslim)"];
 /* A step: [title, arabic, count, meaning, key, by, free]. "key" saves to the day's religion doc (qada count, mosque…). No arabic = a deed with a Done button. */
 const zDeed = (title, en, key) => [title, "", 1, en, key];
-const ZSN = {fajr:[["2 before", "Pray 2 rakah sunnah before Fajr."]], dhuhr:[["4 before", "Pray 4 rakah sunnah before Dhuhr."], ["2 after", "Pray 2 rakah sunnah after Dhuhr."]], maghrib:[["2 after", "Pray 2 rakah sunnah after Maghrib."]], isha:[["2 after", "Pray 2 rakah sunnah after Isha."]]};
-const zPray = (id, name) => { const sn = ZSN[id] || [], b = sn.filter(x => x[0].includes("before")), a = sn.filter(x => x[0].includes("after"));
-  return [id, "🕌", name, [...ZMOSQ, ...b.map(([t, en]) => zDeed("Sunnah · " + t, en, id + "_" + (t.includes("before") ? "b" : "a"))), zDeed("Pray " + name + " at the mosque", "Pray " + name + " with the jamaah.", id + "_m"), ...ZAFTER,
+const ZSN = {fajr:[["2 before", "Pray 2 rakah sunnah before Fajr. Better than the world and all in it. (Muslim)"]], dhuhr:[["4 before", "Pray 4 rakah sunnah before Dhuhr."], ["2 after", "Pray 2 rakah sunnah after Dhuhr."]],
+  asr:[["4 before", "Pray 4 rakah before Asr. \"May Allah have mercy on who prays 4 before Asr.\" (Abu Dawud, Tirmidhi)"]], maghrib:[["2 before", "Pray 2 rakah before Maghrib, for whoever wants. (Bukhari)"], ["2 after", "Pray 2 rakah sunnah after Maghrib."]],
+  isha:[["2 on entering", "Tahiyyat al-masjid: pray 2 rakah before you sit. (Bukhari, Muslim)"], ["2 after", "Pray 2 rakah sunnah after Isha."]]};
+const ZADHAN = ["After the adhan", "اللَّهُمَّ رَبَّ هَٰذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ", 1, "Repeat after the muadhin, then say this. You get the Prophet's ﷺ intercession. (Bukhari)"];
+const zPray = (id, name) => { const sn = ZSN[id] || [], b = sn.filter(x => !x[0].includes("after")), a = sn.filter(x => x[0].includes("after"));
+  return [id, "🕌", name, [ZADHAN, ...ZMOSQ, ...b.map(([t, en]) => zDeed("Sunnah · " + t, en, id + "_b")), zDeed("Dua before the iqamah", "Dua between the adhan and the iqamah is not rejected. (Abu Dawud, Tirmidhi)"), zDeed("Pray " + name + " at the mosque", "Pray " + name + " with the jamaah.", id + "_m"), ...ZAFTER,
     ...a.map(([t, en]) => zDeed("Sunnah · " + t, en, id + "_a")), zDeed("Qada · " + name, "Pray one more " + name + " as qada.", id + "_q"), ZLEAVE]]; };
 const zMornEve = eve => [ZQ.kursi, ZQ.ikh, ZQ.fal, ZQ.nas,
   eve ? ["Evening", "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ", 1, "We have reached the evening and the kingdom belongs to Allah. (Muslim)"]
@@ -930,6 +933,7 @@ const zMornEve = eve => [ZQ.kursi, ZQ.ikh, ZQ.fal, ZQ.nas,
   ["Sayyid al-Istighfar", "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ", 1, "The best way to ask forgiveness. (Bukhari)"],
   ["Protection", "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ", 3, "In the name of Allah, with whose name nothing can harm. (Abu Dawud, Tirmidhi)"],
   ...(eve ? [["Refuge", "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ", 3, "I seek refuge in the perfect words of Allah from the evil He created. (Muslim)"]] : []),
+  ...(eve ? [] : [["Heavy on the scale", "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ", 3, "Said 3 times, it outweighs hours of dhikr. (Muslim)"]]),
   ["Pleased with Allah", "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا", 3, "I am pleased with Allah as my Lord, Islam as my religion and Muhammad ﷺ as my Prophet."],
   ["SubhanAllahi wa bihamdihi", "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", 100, "Glory and praise be to Allah. (Muslim)"],
   ["La ilaha illa Allah", "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ", 10, "None has the right to be worshipped but Allah alone."], ZSAL];
@@ -948,35 +952,53 @@ const ZRIZQ = [["Istighfar", "أَسْتَغْفِرُ اللَّهَ وَأَت
   zDeed("Be honest in every sale", "Honest traders are blessed in their deals. (Bukhari, Muslim)"),
   zDeed("Start work early tomorrow, after Fajr", "\"O Allah, bless my nation in their early mornings.\" (Abu Dawud, Tirmidhi)"),
   ["Trust Allah", "وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا ۝ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ ۚ وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ", 1, "Fear Allah and trust Him: He gives you rizq from where you never expect. (At-Talaq 2–3)"]];
-const zTrip = () => [
+function hijri(d = new Date()) { try { const p = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {day:"numeric", month:"numeric", year:"numeric"}).formatToParts(d), g = t => +(p.find(x => x.type === t) || {}).value; return {d:g("day"), m:g("month"), y:g("year")}; } catch (e) { return null; } }
+function fastWhy(d = new Date()) {
+  const h = hijri(d); if (h && ((h.m === 10 && h.d === 1) || (h.m === 12 && h.d >= 10 && h.d <= 13))) return "";   // Eid and Tashreeq: no fasting
+  if (h && h.m === 9) return "Ramadan"; if (h && h.d >= 13 && h.d <= 15) return "White day"; const w = d.getDay(); return w === 1 ? "Monday" : w === 4 ? "Thursday" : "";
+}
+const zTom = () => { const d = new Date(); d.setDate(d.getDate() + 1); return d; };
+const zTrip = () => { const fw = fastWhy(), fri = new Date().getDay() === 5, tw = fastWhy(zTom()); return [
   ["wake", "🌅", "Wake up", [["Waking up", "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ", 1, "Praise be to Allah who gave us life after death. (Bukhari)"]]],
   ["wudu", "💧", "Wudu", [["Before wudu", "بِسْمِ اللَّهِ", 1, "In the name of Allah."], ["After wudu", "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ", 1, "I bear witness that there is no god but Allah, and Muhammad is His servant and messenger. (Muslim)"]]],
+  ...(fw ? [["fast", "🌙", "Fasting", [zDeed("Eat suhoor", "There is barakah in suhoor. (Bukhari, Muslim)"), zDeed("Fast today · " + fw, "Deeds are shown to Allah on Monday and Thursday; I love my deeds shown while I fast. (Tirmidhi)")]]] : []),
   zPray("fajr", "Fajr"),
   ["morn", "☀️", "Morning adhkar", zMornEve(false)],
+  ["quran", "📖", "Quran", [["Read Quran", "", 20, "Tap after every page. 20 pages = 1 juz a day = the whole Quran every month.", "qp", 1, 1], zDeed("Think about one ayah", "Read its meaning and act on it.")]],
+  ["duha", "☀️", "Duha", [zDeed("Pray Duha (2 to 8 rakah)", "Duha pays the charity for every joint of your body. (Muslim) Best: stay after Fajr until sunrise, then pray 2 rakah. (Tirmidhi)")]],
+  ...(fri ? [["jumua", "🕋", "Friday", [zDeed("Ghusl, nice clothes, perfume", "The sunnah of Friday. (Bukhari)"), zDeed("Read Surah al-Kahf", "A light for you until next Friday. (Hakim, Bayhaqi)"), zDeed("Go early to Jumu'ah", "The earlier you go, the bigger the reward. (Bukhari, Muslim)"), ZSAL]]] : []),
   ["sun", "🌟", "Today's sunnah", [zDeed(sunnahOf(dayKey()), "A small sunnah for today.", "sun")]],
   ["out", "🚪", "Leaving home", [["Leaving home", "بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", 1, "In the name of Allah, I trust in Allah. (Abu Dawud, Tirmidhi)"]]],
   zPray("dhuhr", "Dhuhr"),
   ["meal", "🍽️", "Meal", [["Before eating", "بِسْمِ اللَّهِ", 1, "In the name of Allah. Eat with your right hand."], ["After eating", "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَٰذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ", 1, "Praise be to Allah who fed me this without any power from me. (Abu Dawud, Tirmidhi)"]]],
+  ["zikr", "📿", "Dhikr", [["The best dhikr", "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ", 100, "100 times: like freeing 10 slaves, 100 good deeds, 100 sins erased. (Bukhari, Muslim)"],
+    ["Most loved words", "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَٰهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ", 33, "The words Allah loves most. (Muslim)"],
+    ["Heavy on the scale", "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ", 33, "Light on the tongue, heavy on the scale. (Bukhari)"],
+    ["Treasure of Jannah", "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", 33, "A treasure from the treasures of Jannah. (Bukhari, Muslim)"]]],
+  ...(fri ? [["fridua", "🤲", "Friday hour", [zDeed("Make dua before Maghrib", "On Friday there is an hour when dua is answered: look for it at the end of the day. (Abu Dawud)")]]] : []),
   zPray("asr", "Asr"),
   ["eve", "🌇", "Evening adhkar", zMornEve(true)],
+  ...(fw ? [["iftar", "🍽️", "Iftar", [["Iftar", "ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ", 1, "The thirst is gone, the veins are wet, and the reward is sure, insha'Allah. (Abu Dawud) Make dua: the fasting person's dua is not rejected."]]]] : []),
   zPray("maghrib", "Maghrib"),
-  ["home", "🏠", "Back home", [["Entering home", "بِسْمِ اللَّهِ وَلَجْنَا، وَبِسْمِ اللَّهِ خَرَجْنَا، وَعَلَى رَبِّنَا تَوَكَّلْنَا", 1, "In the name of Allah we enter and leave, and on our Lord we rely. (Abu Dawud)"]]],
+  ["home", "🏠", "Back home", [zDeed("Say salam to your family", "Salam when you enter home brings barakah. (Tirmidhi)"), zDeed("Be kind to your parents", "Visit them, call them, serve them. Their happiness is Allah's happiness. (Tirmidhi)"), ["Entering home", "بِسْمِ اللَّهِ وَلَجْنَا، وَبِسْمِ اللَّهِ خَرَجْنَا، وَعَلَى رَبِّنَا تَوَكَّلْنَا", 1, "In the name of Allah we enter and leave, and on our Lord we rely. (Abu Dawud)"]]],
   zPray("isha", "Isha"),
   ...(relX().length ? [["extra", "⭐", "My extras", relX().map(x => zDeed((x.icon || "⭐") + " " + x.text, "Tap when done.", "x_" + x.id))]] : []),
   ["rizq", "💰", "Rizq & barakah", ZRIZQ],
-  ["night", "🌙", "Night prayer", [["Night prayer", "", 20, "Tap after every 2 rakah. Goal: 20 or more.", "rk", 2, 1], zDeed("Witr", "End the night prayer with Witr.", "witr")]],
-  ["dua", "🤲", "Duaa", [["Duaa", "", 60, "Tap +15 for every 15 minutes. Goal: 60 minutes or more.", "du", 15, 1]]],
-  ["sleep", "😴", "Before sleep", [ZQ.kursi, ["The 3 Quls", "قُلْ هُوَ اللَّهُ أَحَدٌ · قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ · قُلْ أَعُوذُ بِرَبِّ النَّاسِ", 3, "Read the 3 surahs into your hands, then wipe your body. (Bukhari)"],
+  ["night", "🌙", "Night prayer", [zDeed("Salat at-Tawbah", "Make wudu, pray 2 rakah, then ask Allah to forgive you. He forgives. (Abu Dawud, Tirmidhi)"), ["Night prayer", "", 20, "Tap after every 2 rakah. Goal: 20 or more.", "rk", 2, 1], zDeed("Witr", "End the night prayer with Witr.", "witr")]],
+  ["dua", "🤲", "Duaa", [["Duaa", "", 60, "Tap +15 for every 15 minutes. Goal: 60 minutes or more. Best time: the last third of the night, when Allah asks: who calls Me, so I answer him? (Bukhari)", "du", 15, 1]]],
+  ["sleep", "😴", "Before sleep", [zDeed("Make wudu before sleep", "Sleep in wudu, on your right side. (Bukhari)"), zDeed("Forgive everyone", "Sleep with a clean heart toward all people."), zDeed("Think about your day", "Thank Allah for the good. Ask forgiveness for the bad."),
+    ...(tw ? [zDeed("Intend to fast tomorrow · " + tw, "Set an alarm for suhoor.")] : []), ZQ.kursi, ["The 3 Quls", "قُلْ هُوَ اللَّهُ أَحَدٌ · قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ · قُلْ أَعُوذُ بِرَبِّ النَّاسِ", 3, "Read the 3 surahs into your hands, then wipe your body. (Bukhari)"],
     ["End of al-Baqarah", "آمَنَ الرَّسُولُ ... (البقرة ٢٨٥–٢٨٦)", 1, "Read the last 2 ayat of Surah al-Baqarah. (Bukhari, Muslim)"],
     ["SubhanAllah", "سُبْحَانَ اللَّهِ", 33, "Glory be to Allah. (Bukhari)"], ["Alhamdulillah", "الْحَمْدُ لِلَّهِ", 33, "All praise is for Allah."], ["Allahu Akbar", "اللَّهُ أَكْبَرُ", 34, "Allah is the Greatest."],
-    ["Sleeping", "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا", 1, "In Your name, O Allah, I die and I live. (Bukhari)"]]]];
+    ["Sleeping", "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا", 1, "In Your name, O Allah, I die and I live. (Bukhari)"]]]]; };
 const zkDoc = k => D.wolf.find(x => x.k === "zk" && x.day === k);
 const zkDone = (k, id) => !!((zkDoc(k) || {}).d || {})[id];
 function zkStreak() { let n = 0, d = new Date(); const ok = k => zkDone(k, "morn") && zkDone(k, "eve"); if (!ok(dayKey(d))) d.setDate(d.getDate() - 1); while (ok(dayKey(d))) { n++; d.setDate(d.getDate() - 1); } return n; }
 function wZk() {
   const k = dayKey(), T = zTrip(), done = T.filter(([id]) => zkDone(k, id)).length, cur = T.findIndex(([id]) => !zkDone(k, id)), st = zkStreak(), X = [0, 70, 100, 70, 0, -70, -100, -70];
   const S = relSet(), goal = Math.round(S.years * 365.25 * 5), qd = (S.done0 || 0) + D.wolf.filter(x => x.k === "rel").reduce((n, x) => n + RELP.filter(([p]) => (x.t || {})[p + "_q"]).length, 0);
-  return `<div class="zkh"><span>🔥 <b>${st}</b> ${tr("day streak")}</span><span>⭐ <b>${done}</b>/${T.length}</span></div>
+  const hj = hijri(); let hs = ""; try { hs = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {day:"numeric", month:"long", year:"numeric"}).format(new Date()); } catch (e) {}
+  return `${hs ? `<p class="note" style="margin:0 0 8px">🌙 ${esc(hs)}${fastWhy() ? ` · <b>${tr("Fasting day")}</b>` : ""}</p>` : ""}<div class="zkh"><span>🔥 <b>${st}</b> ${tr("day streak")}</span><span>⭐ <b>${done}</b>/${T.length}</span></div>
   <div class="wbar" style="margin-bottom:16px"><i style="width:${pct(done, T.length)}%;background:linear-gradient(90deg,#f59e0b,#facc15)"></i></div>
   <div class="zkpath">${T.map(([id, ic, name], i) => { const ok = zkDone(k, id), now = i === cur;
     return `<div class="zks" style="--x:${X[i % 8]}px">${now ? `<span class="zkgo">${tr("START")}</span>` : ""}<button class="zkn${ok ? " ok" : now ? " now" : ""}" type="button" data-a="zkopen" data-v="${id}" aria-label="${esc(tr(name))}">${ok ? "✓" : ic}</button><span class="zkl">${tr(name)}</span></div>`; }).join("")}
@@ -1002,7 +1024,7 @@ function zkStep() {
       : `<button class="zkc" type="button" data-a="zktap" style="--p:${pct(Math.min(c, n), n)}%"><span><b id="zkc">${c}</b><small>/ ${n}${by ? "+" : ""}</small></span></button>`}
     ${free ? `<button class="btn go" type="button" data-a="zkfree" style="min-width:160px">${tr("Finish")} ›</button>` : `<button class="linkbtn" type="button" data-a="zknext">${tr("Skip")} ›</button>`}</footer></div>`);
 }
-function zkMark(step, c) { const [, , , , key] = step; if (!key) return; const d = relGet(dayKey()); if (key === "rk" || key === "du") d[key] = c; else d.t = {...d.t, [key]:true}; }
+function zkMark(step, c) { const [, , , , key] = step; if (!key) return; const d = relGet(dayKey()); if (step[6]) d[key] = c; else d.t = {...d.t, [key]:true}; }
 function zkAdvance(mark) {
   const s = zTrip().find(x => x[0] === ZK.id), step = s[3][ZK.i];
   if (mark) zkMark(step, ZK.c);
