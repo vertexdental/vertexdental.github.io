@@ -485,5 +485,6 @@ const KU = {
 "Before sleep":"پێش خەوتن",
 "Finish":"تەواو",
 "Qada settings":"ڕێکخستنی قەزا",
-"They show on your trip every day.":"هەموو ڕۆژێک لە گەشتەکەتدا دەردەکەون."
+"They show on your trip every day.":"هەموو ڕۆژێک لە گەشتەکەتدا دەردەکەون.",
+"Rizq & barakah":"ڕزق و بەرەکەت"
 };

@@ -485,5 +485,6 @@ const AR = {
 "Before sleep":"قبل النوم",
 "Finish":"إنهاء",
 "Qada settings":"إعدادات القضاء",
-"They show on your trip every day.":"تظهر في رحلتك كل يوم."
+"They show on your trip every day.":"تظهر في رحلتك كل يوم.",
+"Rizq & barakah":"الرزق والبركة"
 };
