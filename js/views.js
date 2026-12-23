@@ -997,13 +997,30 @@ function zEdu(id) { const [, ic, name] = EDU.find(x => x[0] === id); return ["ed
 const zkDoc = k => D.wolf.find(x => x.k === "zk" && x.day === k);
 const zkDone = (k, id) => !!((zkDoc(k) || {}).d || {})[id];
 function zkStreak() { let n = 0, d = new Date(); const ok = k => zkDone(k, "morn") && zkDone(k, "eve"); if (!ok(dayKey(d))) d.setDate(d.getDate() - 1); while (ok(dayKey(d))) { n++; d.setDate(d.getDate() - 1); } return n; }
+/* Prayer times for Sulaymaniyah (praytimes.org method: MWL 18°/17°, Shafi'i Asr, UTC+3) */
+function prayTimes(date, lat = 35.5613, lng = 45.4373, tz = 3) {
+  const r = Math.PI / 180, sin = d => Math.sin(d * r), cos = d => Math.cos(d * r), tan = d => Math.tan(d * r), asin = x => Math.asin(x) / r, acos = x => Math.acos(x) / r, atan2 = (y, x) => Math.atan2(y, x) / r, acot = x => Math.atan(1 / x) / r;
+  const fa = a => { a -= 360 * Math.floor(a / 360); return a; }, fh = h => { h -= 24 * Math.floor(h / 24); return h; };
+  let y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate(); if (m <= 2) { y--; m += 12; }
+  const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4), jd0 = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5 - lng / (15 * 24);
+  const sun = jd => { const D = jd - 2451545, g = fa(357.529 + .98560028 * D), q = fa(280.459 + .98564736 * D), L = fa(q + 1.915 * sin(g) + .02 * sin(2 * g)), e = 23.439 - .00000036 * D;
+    return {decl:asin(sin(e) * sin(L)), eqt:q / 15 - fh(atan2(cos(e) * sin(L), cos(L)) / 15)}; };
+  const noon = t => fh(12 - sun(jd0 + t).eqt);
+  const angT = (a, t, ccw) => { const dc = sun(jd0 + t).decl, T = acos((-sin(a) - sin(dc) * sin(lat)) / (cos(dc) * cos(lat))) / 15; return noon(t) + (ccw ? -T : T); };
+  const asrT = (f, t) => { const dc = sun(jd0 + t).decl; return angT(-acot(f + tan(Math.abs(lat - dc))), t); };
+  let T = {fajr:5, sunrise:6, dhuhr:12, asr:13, maghrib:18, isha:18};
+  for (let i = 0; i < 2; i++) { const p = h => h / 24; T = {fajr:angT(18, p(T.fajr), 1), sunrise:angT(.833, p(T.sunrise), 1), dhuhr:noon(p(T.dhuhr)), asr:asrT(1, p(T.asr)), maghrib:angT(.833, p(T.maghrib)), isha:angT(17, p(T.isha))}; }
+  const out = {}; for (const k in T) { const h = fh(T[k] + tz - lng / 15), mm = Math.round(h * 60); out[k] = String(Math.floor(mm / 60) % 24).padStart(2, "0") + ":" + String(mm % 60).padStart(2, "0"); }
+  return out;
+}
 const GAMEURL = "https://share.google/xSoMJJlFHiXG3pVtW";
 const zTime = () => { const S = relSet(); return [S.wake || "07:50", S.sleep || "00:20"]; };
 const hm = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 function zDay() {
   const [w, sl] = zTime(), n = new Date(), now = n.getHours() * 60 + n.getMinutes(), a = hm(w); let b = hm(sl); if (b <= a) b += 1440; let x = now; if (x < a && x + 1440 <= b) x += 1440;
   const p = x < a ? 0 : x > b ? 100 : Math.round((x - a) / (b - a) * 100), left = Math.max(0, b - Math.max(x, a));
-  return `<button class="zday" type="button" data-a="ztimes"><span>⏰ <b dir="ltr">${w}</b></span><div class="wbar sm"><i style="width:${p}%;background:linear-gradient(90deg,#ef4444,#f97316)"></i></div><span>🛏️ <b dir="ltr">${sl}</b></span><small dir="ltr">${x < a ? tr("Not started") : x > b ? tr("Sleep time") : Math.floor(left / 60) + "h " + (left % 60) + "m " + tr("left")}</small></button>`;
+  const pt = prayTimes(n), nx = RELP.map(([id, name]) => [name, pt[id]]).find(([, t]) => hm(t) > now) || ["Fajr", prayTimes(new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 12)).fajr];
+  return `<button class="zday" type="button" data-a="ztimes"><span>⏰ <b dir="ltr">${w}</b></span><div class="wbar sm"><i style="width:${p}%;background:linear-gradient(90deg,#ef4444,#f97316)"></i></div><span>🛏️ <b dir="ltr">${sl}</b></span><small dir="ltr">${x < a ? tr("Not started") : x > b ? tr("Sleep time") : Math.floor(left / 60) + "h " + (left % 60) + "m " + tr("left")} · 🕌 ${tr("Next")}: ${tr(nx[0])} <b dir="ltr">${nx[1]}</b></small></button>`;
 }
 function zTimesDlg() { const [w, sl] = zTime();
   openDlg(`<form class="dlg" id="ztF">${dhead("⏰ " + tr("My day"))}<div class="in"><label class="f">${tr("Wake up")}<input type="time" name="wake" value="${w}" required></label><label class="f">${tr("Sleep")}<input type="time" name="sleep" value="${sl}" required></label></div><footer><button class="btn pri" type="submit">${tr("Save")}</button></footer></form>`); }
@@ -1015,12 +1032,13 @@ function wZk() {
   const k = dayKey(), T = zTrip(), N = T.length, done = T.filter(([id]) => zkDone(k, id)).length, gd = T.filter(([id]) => zkG(k, id)).length, cur = T.findIndex(([id]) => !zkDone(k, id)), st = zkStreak(), C = 5, R = Math.ceil(N / C);
   const S = relSet(), goal = Math.round(S.years * 365.25 * 5), qd = (S.done0 || 0) + D.wolf.filter(x => x.k === "rel").reduce((n, x) => n + RELP.filter(([p]) => (x.t || {})[p + "_q"]).length, 0);
   let hs = ""; try { hs = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {day:"numeric", month:"long"}).format(new Date()); } catch (e) {}
+  const PT = prayTimes(new Date());
   const pos = i => { const r = Math.floor(i / C), c = r % 2 ? C - 1 - (i % C) : i % C; return [r, c]; }, [w, sl] = zTime();
   const pts = T.map((_, i) => { const [r, c] = pos(i); return `${c + .5},${r + .36}`; }).join(" ");
   return `${zDay()}
   <div class="zkh"><span>⭐ <b>${done}</b>/${N}</span><span>🎮 <b>${gd}</b>/${N}</span><span>🔥 <b>${st}</b></span>${hs ? `<span class="note">🌙 ${esc(hs)}${fastWhy() ? " · " + tr("Fast") : ""}</span>` : ""}</div>
   <div class="zkg" style="--r:${R}"><svg class="zkline" viewBox="0 0 ${C} ${R}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" /></svg>
-  ${T.map(([id, ic, name], i) => { const ok = zkDone(k, id), g = zkG(k, id), now = i === cur, [r, c] = pos(i), tm = id === "wake" ? w : id === "sleep" ? sl : "";
+  ${T.map(([id, ic, name], i) => { const ok = zkDone(k, id), g = zkG(k, id), now = i === cur, [r, c] = pos(i), tm = id === "wake" ? w : id === "sleep" ? sl : PT[id] || "";
     return `<div class="zkc2" style="grid-row:${r + 1};grid-column:${c + 1}"><button class="zkn${ok ? " ok" : now ? " now" : ""}" type="button" data-a="zkopen" data-v="${id}" aria-label="${esc(tr(name))}">${ok ? "✓" : ic}</button><button class="zkgb${g ? " on" : ""}" type="button" data-a="zkgame" data-v="${id}" aria-pressed="${g}" aria-label="THE GAME">${g ? "✓" : "🎮"}</button><span class="zkl">${tm ? `<b dir="ltr">${tm}</b> ` : ""}${tr(name)}</span></div>`; }).join("")}</div>
   <div class="zkfoot"><button class="linkbtn" type="button" data-a="rlset">🔁 ${tr("Qada")} <b dir="ltr">${num(qd)}</b>/<span dir="ltr">${num(goal)}</span></button><button class="linkbtn" type="button" data-a="zkx">⭐ ${tr("My extras")}</button></div>
   <p class="rlay" dir="auto">﴿ لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ ۚ إِنَّ اللَّهَ يَغْفِرُ الذُّنُوبَ جَمِيعًا ﴾<small>${tr("Do not lose hope in the mercy of Allah. Allah forgives all sins. (Az-Zumar 53)")}</small></p>`;
