@@ -845,11 +845,11 @@ const WIN = ["Salary", "Business", "Gift", "Other"], WOUT = ["Food", "Transport"
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 function vWolf() {
   // The owner kept only Religion and the Matrix (Dec 2026); week, diary, ideas, to-do and money are hidden, their data is kept
-  const tabs = [["rel", "🕌 " + tr("Religion")], ["mx", "🎯 " + tr("Matrix")]], t = tabs.some(([k]) => k === U.wtab) ? U.wtab : "rel";
+  const tabs = [["rel", "🕌 " + tr("Religion")], ["edu", "📚 " + tr("Study")], ["mx", "🎯 " + tr("Matrix")]], t = tabs.some(([k]) => k === U.wtab) ? U.wtab : "rel";
   return `${head("🐺 " + tr("The Wolf"), `<div class="wsnd"><button class="btn" type="button" data-a="wsound" aria-pressed="${WS.on}" aria-label="${tr("Music")}">${WS.on ? "🔊" : "🔇"}</button><button class="btn" type="button" data-a="whowl" aria-label="${tr("Howl")}">🐺</button></div>`)}<p class="note" style="margin:-8px 0 12px">🔒 ${tr("Only you can see this.")}</p>
   <div class="chips" data-keep="wtab" style="margin-bottom:14px">${tabs.map(([k, l]) => `<button class="chip" type="button" data-a="wtab" data-v="${k}" aria-pressed="${t === k}">${l}</button>`).join("")}</div>
   <a class="wlink" href="https://share.google/xSoMJJlFHiXG3pVtW" target="_blank" rel="noopener"><span class="wli">🎮</span><span class="wlt"><b>THE GAME</b><span>60 day challenge</span><small>${tr("Tap to open")}</small></span><span class="wla">↗</span></a>
-  ${t === "mx" ? wMatrix() : wRel()}
+  ${t === "mx" ? wMatrix() : t === "edu" ? wEdu() : wRel()}
   <p class="wcredit">📷 <a href="https://commons.wikimedia.org/wiki/File:Howling_White_Wolf_(cropped).jpg" target="_blank" rel="noopener">Howling White Wolf</a> · Baccharus · <a href="https://creativecommons.org/licenses/by/3.0" target="_blank" rel="noopener">CC BY 3.0</a></p>`;
 }
 /* The Wolf: Religion. One doc a day (k:"rel", t: ticks, rk: night rakah, du: dua minutes); extras k:"relx"; settings k:"relset". */
@@ -904,6 +904,17 @@ function relSetDlg() {
     <label class="f">${tr("Qada prayers I already prayed before")}<input type="number" name="done0" min="0" step="1" value="${S.done0 || 0}" inputmode="numeric"></label>
     <p class="note" style="margin:0">${tr("1 year = 365 days × 5 prayers = 1,826 prayers.")}</p></div>
     <footer><button class="btn pri" type="submit">${tr("Save")}</button></footer></form>`);
+}
+/* Study: 4 subjects every day. One doc a day (k:"edu", m:{subject:minutes}). */
+const EDU = [["ai", "🤖", "AI", "#8b5cf6"], ["rel", "📿", "Religion", "#10b981"], ["med", "🩺", "Medicine", "#ef4444"], ["phy", "⚛️", "Physics", "#3b82f6"]], EDUGOAL = 30;
+const eduDoc = k => D.wolf.find(x => x.k === "edu" && x.day === k);
+function eduStreak(id) { let n = 0, d = new Date(); const m = k => ((eduDoc(k) || {}).m || {})[id] || 0; if (!m(dayKey(d))) d.setDate(d.getDate() - 1); while (m(dayKey(d)) > 0) { n++; d.setDate(d.getDate() - 1); } return n; }
+function wEdu() {
+  const k = dayKey(), m = (eduDoc(k) || {}).m || {}, done = EDU.filter(([id]) => (m[id] || 0) >= EDUGOAL).length;
+  return `<div class="rlhead"><div><b dir="ltr">${done}/4</b><span>${tr("subjects today")} · ${tr("goal")} ${EDUGOAL} ${tr("min")}</span></div></div>
+  <div class="edu">${EDU.map(([id, ic, name, c]) => { const v = m[id] || 0, p = Math.min(100, v / EDUGOAL * 100), st = eduStreak(id);
+    return `<section class="educ${v >= EDUGOAL ? " ok" : ""}" style="--c:${c};--p:${p}%"><div class="edur"><span>${v >= EDUGOAL ? "✓" : ic}</span></div><b>${tr(name)}</b><div class="edum" dir="ltr">${v} ${tr("min")}</div><div class="edus">${st ? "🔥 " + (st === 1 ? tr("1 day") : tr("{0} days", st)) : "&nbsp;"}</div>
+      <div class="edub"><button type="button" data-a="edun" data-v="${id}|-15" aria-label="−15" ${v ? "" : "disabled"}>−</button><button type="button" class="go" data-a="edun" data-v="${id}|15">+15</button></div></section>`; }).join("")}</div>`;
 }
 const MXQ = [[1, "🔥", "Fast & important", "Do it now"], [2, "📅", "Important, not fast", "Plan it"], [3, "⚡", "Fast, not important", "Do it quick or give it away"], [4, "🗑️", "Not fast, not important", "Drop it"]];
 function wMatrix() {
@@ -1304,6 +1315,7 @@ const A = {
   aptab(v) { U.aptab = v; render(); },
   wtab(v) { U.wtab = v; render(); },
   rday(v) { U.rd = v; render(); },
+  edun(v) { const [id, n] = v.split("|"), k = dayKey(); let d = eduDoc(k); if (!d) { d = {id:"edu-" + k, k:"edu", day:k, m:{}, at:Date.now()}; D.wolf.push(d); } const was = d.m[id] || 0; d.m = {...d.m, [id]:Math.max(0, was + +n)}; if (was < EDUGOAL && d.m[id] >= EDUGOAL) chime(true); save(); render(); },
   rlt(v) { const d = relGet(U.rd && U.rd <= dayKey() ? U.rd : dayKey()); d.t[v] = !d.t[v]; if (!d.t[v]) delete d.t[v]; chime(!!d.t[v]); d.t = {...d.t}; save(); render(); },
   rlnum(v) { const [f, n] = v.split("|"), d = relGet(U.rd && U.rd <= dayKey() ? U.rd : dayKey()); d[f] = Math.max(0, (d[f] || 0) + +n); save(); render(); },
   rlxadd(v) { const i = v.indexOf("|"); D.wolf.push({id:uid("w"), k:"relx", icon:v.slice(0, i), text:tr(v.slice(i + 1)), at:Date.now()}); save(); render(); },

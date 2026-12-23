@@ -459,5 +459,12 @@ const KU = {
 "goal":"ئامانج",
 "My extras":"زیادەکانم",
 "Qada (double prayer)":"قەزا (نوێژی دووبارە)",
-"years":"ساڵ"
+"years":"ساڵ",
+"Study":"خوێندن",
+"AI":"زیرەکی دەستکرد",
+"Medicine":"پزیشکی",
+"Physics":"فیزیا",
+"subjects today":"بابەتی ئەمڕۆ",
+"{0} days":"{0} ڕۆژ",
+"1 day":"١ ڕۆژ"
 };
