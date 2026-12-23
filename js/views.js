@@ -847,7 +847,9 @@ function vWolf() {
   // One page (Dec 2026): the whole day is one trip. Week, diary, ideas, to-do and money are hidden, their data is kept.
   return `<div class="wtop"><h1>🐺 ${tr("The Wolf")}</h1><div class="wsnd"><button class="btn" type="button" data-a="wsound" aria-pressed="${WS.on}" aria-label="${tr("Music")}">${WS.on ? "🔊" : "🔇"}</button><button class="btn" type="button" data-a="whowl" aria-label="${tr("Howl")}">🐺</button></div></div>
   <a class="wlink sm" href="${GAMEURL}" target="_blank" rel="noopener"><span class="wli">🎮</span><span class="wlt"><b>THE GAME</b><span>60 day challenge</span></span><span class="wla">↗</span></a>
-  ${wZk()}`;
+  ${wZk()}
+  <h2 class="wsec">📚 ${tr("Study")}</h2>${wEdu()}
+  <h2 class="wsec">🎯 ${tr("Fast & important")}</h2>${wMatrix()}`;
 }
 /* The Wolf: Religion. One doc a day (k:"rel", t: ticks, rk: night rakah, du: dua minutes); extras k:"relx"; settings k:"relset". */
 const SUNNAH = ["Say Bismillah before you eat, and eat with your right hand.", "Use the miswak before you pray.", "Smile at people. A smile is charity.", "Say Salam first to everyone you meet.", "Read Ayat al-Kursi after every fard prayer.",
@@ -962,7 +964,6 @@ const zTrip = () => { const fw = fastWhy(), fri = new Date().getDay() === 5, tw 
   zPray("fajr", "Fajr"),
   ["morn", "☀️", "Morning adhkar", zMornEve(false)],
   ["start", "🚀", "Start the day", [zDeed("Start the day", "Bismillah. Go and win today.")]],
-  ["plan", "🎯", "Plan the day", null],
   ["quran", "📖", "Quran", [["Read Quran", "", 20, "Tap after every page. 20 pages = 1 juz a day = the whole Quran every month.", "qp", 1, 1], zDeed("Think about one ayah", "Read its meaning and act on it.")]],
   ["duha", "☀️", "Duha", [zDeed("Pray Duha (2 to 8 rakah)", "Duha pays the charity for every joint of your body. (Muslim) Best: stay after Fajr until sunrise, then pray 2 rakah. (Tirmidhi)")]],
   ...(fri ? [["jumua", "🕋", "Friday", [zDeed("Ghusl, nice clothes, perfume", "The sunnah of Friday. (Bukhari)"), zDeed("Read Surah al-Kahf", "A light for you until next Friday. (Hakim, Bayhaqi)"), zDeed("Go early to Jumu'ah", "The earlier you go, the bigger the reward. (Bukhari, Muslim)"), ZSAL]]] : []),
@@ -970,21 +971,17 @@ const zTrip = () => { const fw = fastWhy(), fri = new Date().getDay() === 5, tw 
   ["out", "🚪", "Leaving home", [["Leaving home", "بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", 1, "In the name of Allah, I trust in Allah. (Abu Dawud, Tirmidhi)"]]],
   zPray("dhuhr", "Dhuhr"),
   ["meal", "🍽️", "Meal", [["Before eating", "بِسْمِ اللَّهِ", 1, "In the name of Allah. Eat with your right hand."], ["After eating", "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَٰذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ", 1, "Praise be to Allah who fed me this without any power from me. (Abu Dawud, Tirmidhi)"]]],
-  zEdu("ai"),
   ["zikr", "📿", "Dhikr", [["The best dhikr", "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ", 100, "100 times: like freeing 10 slaves, 100 good deeds, 100 sins erased. (Bukhari, Muslim)"],
     ["Most loved words", "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَٰهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ", 33, "The words Allah loves most. (Muslim)"],
     ["Heavy on the scale", "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ", 33, "Light on the tongue, heavy on the scale. (Bukhari)"],
     ["Treasure of Jannah", "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", 33, "A treasure from the treasures of Jannah. (Bukhari, Muslim)"]]],
   ...(fri ? [["fridua", "🤲", "Friday hour", [zDeed("Make dua before Maghrib", "On Friday there is an hour when dua is answered: look for it at the end of the day. (Abu Dawud)")]]] : []),
   zPray("asr", "Asr"),
-  zEdu("med"),
   ["eve", "🌇", "Evening adhkar", zMornEve(true)],
   ...(fw ? [["iftar", "🍽️", "Iftar", [["Iftar", "ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ", 1, "The thirst is gone, the veins are wet, and the reward is sure, insha'Allah. (Abu Dawud) Make dua: the fasting person's dua is not rejected."]]]] : []),
   zPray("maghrib", "Maghrib"),
   ["home", "🏠", "Back home", [zDeed("Say salam to your family", "Salam when you enter home brings barakah. (Tirmidhi)"), zDeed("Be kind to your parents", "Visit them, call them, serve them. Their happiness is Allah's happiness. (Tirmidhi)"), ["Entering home", "بِسْمِ اللَّهِ وَلَجْنَا، وَبِسْمِ اللَّهِ خَرَجْنَا، وَعَلَى رَبِّنَا تَوَكَّلْنَا", 1, "In the name of Allah we enter and leave, and on our Lord we rely. (Abu Dawud)"]]],
-  zEdu("phy"),
   zPray("isha", "Isha"),
-  zEdu("rel"),
   ...(relX().length ? [["extra", "⭐", "My extras", relX().map(x => zDeed((x.icon || "⭐") + " " + x.text, "Tap when done.", "x_" + x.id))]] : []),
   ["rizq", "💰", "Rizq & barakah", ZRIZQ],
   ["night", "🌙", "Night prayer", [zDeed("Salat at-Tawbah", "Make wudu, pray 2 rakah, then ask Allah to forgive you. He forgives. (Abu Dawud, Tirmidhi)"), ["Night prayer", "", 20, "Tap after every 2 rakah. Goal: 20 or more.", "rk", 2, 1], zDeed("Witr", "End the night prayer with Witr.", "witr")]],
