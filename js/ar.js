@@ -494,5 +494,14 @@ const AR = {
 "Dhikr":"الذكر",
 "Friday hour":"ساعة الجمعة",
 "Iftar":"الإفطار",
-"Fasting day":"يوم صيام"
+"Fasting day":"يوم صيام",
+"My day":"يومي",
+"Sleep":"النوم",
+"Sleep time":"وقت النوم",
+"left":"متبقي",
+"Plan the day":"خطط ليومك",
+"Done planning":"انتهيت من التخطيط",
+"Now check it in THE GAME":"الآن سجّلها في THE GAME",
+"Fast":"صيام",
+"Study AI":"دراسة الذكاء الاصطناعي"
 };

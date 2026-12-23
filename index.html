@@ -482,6 +482,28 @@ body.wolfpage{background:#050a18}.wolfpage #wolfbg{display:block}.wolfpage #app{
 .zkc:active span{transform:scale(.95)}
 .zkwin{text-align:center;align-content:center}.zkbig{font-size:80px;animation:zkb 1s ease-in-out infinite}
 .zkdeed{font-size:22px;font-weight:800;line-height:1.4;margin:10px 0}.zkc.ok{background:#22c55e}.zkc.ok b{color:#22c55e}
+.wtop{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}.wtop h1{font-size:24px;margin:0}.wtop .btn{height:38px;padding:0 10px}
+.wlink.sm{padding:8px 12px;margin-bottom:8px;border-radius:14px}.wlink.sm .wli{width:34px;height:34px;font-size:17px}.wlink.sm .wlt b{font-size:15px}.wlink.sm .wlt span{font-size:12px}
+.zday{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;width:100%;padding:6px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(10,10,14,.7);color:#fff;font:inherit;font-size:13px;cursor:pointer;margin-bottom:6px}
+.zday .wbar{margin:0}.zday small{grid-column:1/-1;text-align:center;color:var(--soft);font-size:11px;margin-top:-4px}
+.zkh{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;font-size:13px;margin:0 0 4px}.zkh b{font-size:16px}.zkh .note{margin-inline-start:auto;font-size:11.5px}
+.zkg{position:relative;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(var(--r),76px);margin:4px 0 6px}
+.zkline{position:absolute;inset:0;width:100%;height:100%;z-index:0}.zkline polyline{fill:none;stroke:rgba(239,68,68,.45);stroke-width:3;stroke-dasharray:2 5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.zkc2{position:relative;z-index:1;display:grid;justify-items:center;align-content:start;gap:3px}
+.zkc2 .zkn{width:46px;height:44px;font-size:21px;box-shadow:0 4px 0 #111827;background:#27272a}
+.zkc2 .zkn.now{background:#dc2626;box-shadow:0 4px 0 #7f1d1d,0 0 0 5px rgba(220,38,38,.3);animation:zkp 1.4s ease-in-out infinite}
+.zkc2 .zkn.ok{background:#facc15;box-shadow:0 4px 0 #a16207;font-size:20px}
+@keyframes zkp{50%{box-shadow:0 4px 0 #7f1d1d,0 0 0 9px rgba(220,38,38,.12)}}
+.zkgb{position:absolute;top:-4px;left:calc(50% + 14px);width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);background:#18181b;font-size:10px;line-height:1;padding:0;cursor:pointer;display:grid;place-items:center;color:#fff;filter:grayscale(1);opacity:.75}
+.zkgb.on{background:#7c3aed;border-color:#a78bfa;filter:none;opacity:1;font-weight:900;font-size:11px}
+.zkl{font-size:9.5px;font-weight:700;line-height:1.15;text-align:center;max-width:72px;color:#e5e7eb;text-shadow:0 1px 4px #000;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.zkl b{color:#fca5a5}
+.zkfoot{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin:2px 0 6px}
+.wolfpage .rlay{font-size:14px;margin:4px 0 6px;line-height:1.6}.wolfpage .rlay small{font-size:11px}
+.zkgl{margin-top:14px;background:#7c3aed!important;border-color:#7c3aed!important;color:#fff!important;justify-self:center}
+.wph{filter:grayscale(.9) brightness(.55) contrast(1.45)!important}
+#wolfbg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 65% 30%,rgba(185,28,28,.35),transparent 60%),linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.6))}
+.wolfpage .wshade{background:linear-gradient(180deg,#000 0%,#000a 9%,#0000 25%,#0004 45%,#000e 65%,#000 75%)!important}
+body.wolfpage,.wolfpage #wolfbg{background:#000!important}
 </style>
 </head>
 <body>
@@ -498,7 +520,7 @@ body.wolfpage{background:#050a18}.wolfpage #wolfbg{display:block}.wolfpage #app{
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 47;
+const APPV = 48;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -506,9 +528,9 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=47"></script>
-<script src="js/ku.js?v=47"></script>
-<script src="js/core.js?v=47"></script>
-<script src="js/views.js?v=47"></script>
+<script src="js/ar.js?v=48"></script>
+<script src="js/ku.js?v=48"></script>
+<script src="js/core.js?v=48"></script>
+<script src="js/views.js?v=48"></script>
 </body>
 </html>

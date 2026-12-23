@@ -494,5 +494,13 @@ const KU = {
 "Dhikr":"زیکر",
 "Friday hour":"کاتژمێری هەینی",
 "Iftar":"بەربانگ",
-"Fasting day":"ڕۆژی ڕۆژوو"
+"Fasting day":"ڕۆژی ڕۆژوو",
+"My day":"ڕۆژەکەم",
+"Sleep":"خەوتن",
+"Sleep time":"کاتی خەوە",
+"left":"ماوە",
+"Plan the day":"پلانی ڕۆژ",
+"Done planning":"پلانەکە تەواو بوو",
+"Now check it in THE GAME":"ئێستا لە THE GAME نیشانەی بکە",
+"Fast":"ڕۆژوو"
 };
