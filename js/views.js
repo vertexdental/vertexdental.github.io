@@ -845,11 +845,11 @@ const WIN = ["Salary", "Business", "Gift", "Other"], WOUT = ["Food", "Transport"
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 function vWolf() {
   // The owner kept only Religion and the Matrix (Dec 2026); week, diary, ideas, to-do and money are hidden, their data is kept
-  const tabs = [["rel", "🕌 " + tr("Religion")], ["edu", "📚 " + tr("Study")], ["mx", "🎯 " + tr("Matrix")]], t = tabs.some(([k]) => k === U.wtab) ? U.wtab : "rel";
+  const tabs = [["rel", "🕌 " + tr("Religion")], ["zk", "📿 " + tr("Adhkar")], ["edu", "📚 " + tr("Study")], ["mx", "🎯 " + tr("Matrix")]], t = tabs.some(([k]) => k === U.wtab) ? U.wtab : "rel";
   return `${head("🐺 " + tr("The Wolf"), `<div class="wsnd"><button class="btn" type="button" data-a="wsound" aria-pressed="${WS.on}" aria-label="${tr("Music")}">${WS.on ? "🔊" : "🔇"}</button><button class="btn" type="button" data-a="whowl" aria-label="${tr("Howl")}">🐺</button></div>`)}<p class="note" style="margin:-8px 0 12px">🔒 ${tr("Only you can see this.")}</p>
   <div class="chips" data-keep="wtab" style="margin-bottom:14px">${tabs.map(([k, l]) => `<button class="chip" type="button" data-a="wtab" data-v="${k}" aria-pressed="${t === k}">${l}</button>`).join("")}</div>
   <a class="wlink" href="https://share.google/xSoMJJlFHiXG3pVtW" target="_blank" rel="noopener"><span class="wli">🎮</span><span class="wlt"><b>THE GAME</b><span>60 day challenge</span><small>${tr("Tap to open")}</small></span><span class="wla">↗</span></a>
-  ${t === "mx" ? wMatrix() : t === "edu" ? wEdu() : wRel()}
+  ${t === "mx" ? wMatrix() : t === "edu" ? wEdu() : t === "zk" ? wZk() : wRel()}
   <p class="wcredit">📷 <a href="https://commons.wikimedia.org/wiki/File:Howling_White_Wolf_(cropped).jpg" target="_blank" rel="noopener">Howling White Wolf</a> · Baccharus · <a href="https://creativecommons.org/licenses/by/3.0" target="_blank" rel="noopener">CC BY 3.0</a></p>`;
 }
 /* The Wolf: Religion. One doc a day (k:"rel", t: ticks, rk: night rakah, du: dua minutes); extras k:"relx"; settings k:"relset". */
@@ -904,6 +904,70 @@ function relSetDlg() {
     <label class="f">${tr("Qada prayers I already prayed before")}<input type="number" name="done0" min="0" step="1" value="${S.done0 || 0}" inputmode="numeric"></label>
     <p class="note" style="margin:0">${tr("1 year = 365 days × 5 prayers = 1,826 prayers.")}</p></div>
     <footer><button class="btn pri" type="submit">${tr("Save")}</button></footer></form>`);
+}
+/* Adhkar trip: the day's adhkar as a path, from waking up to sleep. One doc a day (k:"zk", d:{stop:true}). */
+const ZKURSI = "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ";
+const ZQ = {kursi:["Ayat al-Kursi", ZKURSI, 1, "Allah: there is no god but Him, the Ever-Living."],
+  ikh:["Surah al-Ikhlas", "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ", 3, "Say: He is Allah, the One."],
+  fal:["Surah al-Falaq", "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ", 3, "Say: I seek refuge with the Lord of the dawn."],
+  nas:["Surah an-Nas", "قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ", 3, "Say: I seek refuge with the Lord of mankind."]};
+const ZSAL = ["Salawat", "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ", 10, "O Allah, send peace and blessings on our Prophet Muhammad ﷺ."];
+const ZMOSQ = [["Entering the mosque", "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ", 1, "O Allah, open for me the doors of Your mercy. (Muslim)"]];
+const ZAFTER = [["Astaghfirullah", "أَسْتَغْفِرُ اللَّهَ", 3, "I ask Allah to forgive me. (Muslim)"],
+  ["After the salam", "اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ", 1, "O Allah, You are Peace and from You is peace. (Muslim)"],
+  ["SubhanAllah", "سُبْحَانَ اللَّهِ", 33, "Glory be to Allah."], ["Alhamdulillah", "الْحَمْدُ لِلَّهِ", 33, "All praise is for Allah."], ["Allahu Akbar", "اللَّهُ أَكْبَرُ", 33, "Allah is the Greatest."],
+  ["To make 100", "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ", 1, "None has the right to be worshipped but Allah alone. (Muslim)"], ZQ.kursi,
+  ["Leaving the mosque", "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ", 1, "O Allah, I ask You from Your bounty. (Muslim)"]];
+const zPray = (id, name) => [id, "🕌", name, [...ZMOSQ, ...ZAFTER]];
+const zMornEve = eve => [ZQ.kursi, ZQ.ikh, ZQ.fal, ZQ.nas,
+  eve ? ["Evening", "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ", 1, "We have reached the evening and the kingdom belongs to Allah. (Muslim)"]
+      : ["Morning", "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ", 1, "We have reached the morning and the kingdom belongs to Allah. (Muslim)"],
+  ["Sayyid al-Istighfar", "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ", 1, "The best way to ask forgiveness. (Bukhari)"],
+  ["Protection", "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ", 3, "In the name of Allah, with whose name nothing can harm. (Abu Dawud, Tirmidhi)"],
+  ...(eve ? [["Refuge", "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ", 3, "I seek refuge in the perfect words of Allah from the evil He created. (Muslim)"]] : []),
+  ["Pleased with Allah", "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا", 3, "I am pleased with Allah as my Lord, Islam as my religion and Muhammad ﷺ as my Prophet."],
+  ["SubhanAllahi wa bihamdihi", "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", 100, "Glory and praise be to Allah. (Muslim)"],
+  ["La ilaha illa Allah", "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ", 10, "None has the right to be worshipped but Allah alone."], ZSAL];
+const ZTRIP = [
+  ["wake", "🌅", "Wake up", [["Waking up", "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ", 1, "Praise be to Allah who gave us life after death. (Bukhari)"]]],
+  ["wudu", "💧", "Wudu", [["Before wudu", "بِسْمِ اللَّهِ", 1, "In the name of Allah."], ["After wudu", "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ", 1, "I bear witness that there is no god but Allah, and Muhammad is His servant and messenger. (Muslim)"]]],
+  zPray("fajr", "Fajr"),
+  ["morn", "☀️", "Morning adhkar", zMornEve(false)],
+  ["out", "🚪", "Leaving home", [["Leaving home", "بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", 1, "In the name of Allah, I trust in Allah. (Abu Dawud, Tirmidhi)"]]],
+  zPray("dhuhr", "Dhuhr"),
+  ["meal", "🍽️", "Meal", [["Before eating", "بِسْمِ اللَّهِ", 1, "In the name of Allah. Eat with your right hand."], ["After eating", "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَٰذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ", 1, "Praise be to Allah who fed me this without any power from me. (Abu Dawud, Tirmidhi)"]]],
+  zPray("asr", "Asr"),
+  ["eve", "🌇", "Evening adhkar", zMornEve(true)],
+  zPray("maghrib", "Maghrib"),
+  ["home", "🏠", "Back home", [["Entering home", "بِسْمِ اللَّهِ وَلَجْنَا، وَبِسْمِ اللَّهِ خَرَجْنَا، وَعَلَى رَبِّنَا تَوَكَّلْنَا", 1, "In the name of Allah we enter and leave, and on our Lord we rely. (Abu Dawud)"]]],
+  zPray("isha", "Isha"),
+  ["sleep", "🌙", "Before sleep", [ZQ.kursi, ["The 3 Quls", "قُلْ هُوَ اللَّهُ أَحَدٌ · قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ · قُلْ أَعُوذُ بِرَبِّ النَّاسِ", 3, "Read the 3 surahs into your hands, then wipe your body. (Bukhari)"],
+    ["End of al-Baqarah", "آمَنَ الرَّسُولُ ... (البقرة ٢٨٥–٢٨٦)", 1, "Read the last 2 ayat of Surah al-Baqarah. (Bukhari, Muslim)"],
+    ["SubhanAllah", "سُبْحَانَ اللَّهِ", 33, "Glory be to Allah. (Bukhari)"], ["Alhamdulillah", "الْحَمْدُ لِلَّهِ", 33, "All praise is for Allah."], ["Allahu Akbar", "اللَّهُ أَكْبَرُ", 34, "Allah is the Greatest."],
+    ["Sleeping", "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا", 1, "In Your name, O Allah, I die and I live. (Bukhari)"]]]];
+const zkDoc = k => D.wolf.find(x => x.k === "zk" && x.day === k);
+const zkDone = (k, id) => !!((zkDoc(k) || {}).d || {})[id];
+function zkStreak() { let n = 0, d = new Date(); const ok = k => zkDone(k, "morn") && zkDone(k, "eve"); if (!ok(dayKey(d))) d.setDate(d.getDate() - 1); while (ok(dayKey(d))) { n++; d.setDate(d.getDate() - 1); } return n; }
+function wZk() {
+  const k = dayKey(), done = ZTRIP.filter(([id]) => zkDone(k, id)).length, cur = ZTRIP.findIndex(([id]) => !zkDone(k, id)), st = zkStreak(), X = [0, 70, 100, 70, 0, -70, -100, -70];
+  return `<div class="zkh"><span>🔥 <b>${st}</b> ${tr("day streak")}</span><span>⭐ <b>${done}</b>/${ZTRIP.length}</span></div>
+  <div class="wbar" style="margin-bottom:16px"><i style="width:${pct(done, ZTRIP.length)}%;background:linear-gradient(90deg,#f59e0b,#facc15)"></i></div>
+  <div class="zkpath">${ZTRIP.map(([id, ic, name], i) => { const ok = zkDone(k, id), now = i === cur;
+    return `<div class="zks" style="--x:${X[i % 8]}px">${now ? `<span class="zkgo">${tr("START")}</span>` : ""}<button class="zkn${ok ? " ok" : now ? " now" : ""}" type="button" data-a="zkopen" data-v="${id}" aria-label="${esc(tr(name))}">${ok ? "✓" : ic}</button><span class="zkl">${tr(name)}</span></div>`; }).join("")}
+  <div class="zks end" style="--x:0px"><div class="zkn fin${done === ZTRIP.length ? " ok" : ""}">🏆</div><span class="zkl">${done === ZTRIP.length ? tr("Day complete! MashaAllah") : tr("End of the day")}</span></div></div>`;
+}
+let ZK = null;
+function zkStep() {
+  const s = ZTRIP.find(x => x[0] === ZK.id), steps = s[3], [title, ar, n, en] = steps[ZK.i], c = ZK.c;
+  openDlg(`<div class="dlg zkd"><header class="zkt"><button class="x" type="button" data-a="close" aria-label="${tr("Close")}">×</button><div class="wbar"><i style="width:${pct(ZK.i, steps.length)}%;background:#22c55e"></i></div><span dir="ltr">${ZK.i + 1}/${steps.length}</span></header>
+    <div class="in zkb"><p class="zkk">${s[1]} ${tr(s[2])} · <b>${esc(title)}</b></p><p class="zka" dir="rtl" lang="ar">${ar}</p><p class="zke">${esc(en)}</p></div>
+    <footer class="zkf"><button class="zkc" type="button" data-a="zktap" style="--p:${pct(c, n)}%"><span><b id="zkc">${c}</b><small>/ ${n}</small></span></button><button class="linkbtn" type="button" data-a="zknext">${tr("Skip")} ›</button></footer></div>`);
+}
+function zkAdvance() {
+  const s = ZTRIP.find(x => x[0] === ZK.id);
+  if (ZK.i + 1 < s[3].length) { ZK.i++; ZK.c = 0; zkStep(); return; }
+  const k = dayKey(); let d = zkDoc(k); if (!d) { d = {id:"zk-" + k, k:"zk", day:k, d:{}, at:Date.now()}; D.wolf.push(d); } d.d = {...d.d, [ZK.id]:true}; save(); chime(true);
+  openDlg(`<div class="dlg zkd"><div class="in zkwin"><div class="zkbig">🎉</div><h2>${tr(s[2])} ✓</h2><p>${tr("MashaAllah! Keep going.")}</p></div><footer><button class="btn go wide" type="button" data-a="close">${tr("Continue")}</button></footer></div>`); ZK = null; render();
 }
 /* Study: 4 subjects every day. One doc a day (k:"edu", m:{subject:minutes}). */
 const EDU = [["ai", "🤖", "AI", "#8b5cf6"], ["rel", "📿", "Religion", "#10b981"], ["med", "🩺", "Medicine", "#ef4444"], ["phy", "⚛️", "Physics", "#3b82f6"]], EDUGOAL = 30;
@@ -1315,6 +1379,11 @@ const A = {
   aptab(v) { U.aptab = v; render(); },
   wtab(v) { U.wtab = v; render(); },
   rday(v) { U.rd = v; render(); },
+  zkopen(v) { ZK = {id:v, i:0, c:0}; zkStep(); },
+  zktap() { if (!ZK || ZK.busy) return; const s = ZTRIP.find(x => x[0] === ZK.id), n = s[3][ZK.i][2]; ZK.c++; if (navigator.vibrate) navigator.vibrate(12);
+    const b = $("#zkc"); if (b) { b.textContent = ZK.c; b.closest(".zkc").style.setProperty("--p", pct(ZK.c, n) + "%"); }
+    if (ZK.c >= n) { ZK.busy = 1; setTimeout(() => { if (ZK) { ZK.busy = 0; zkAdvance(); } }, 250); } },
+  zknext() { if (ZK && !ZK.busy) zkAdvance(); },
   edun(v) { const [id, n] = v.split("|"), k = dayKey(); let d = eduDoc(k); if (!d) { d = {id:"edu-" + k, k:"edu", day:k, m:{}, at:Date.now()}; D.wolf.push(d); } const was = d.m[id] || 0; d.m = {...d.m, [id]:Math.max(0, was + +n)}; if (was < EDUGOAL && d.m[id] >= EDUGOAL) chime(true); save(); render(); },
   rlt(v) { const d = relGet(U.rd && U.rd <= dayKey() ? U.rd : dayKey()); d.t[v] = !d.t[v]; if (!d.t[v]) delete d.t[v]; chime(!!d.t[v]); d.t = {...d.t}; save(); render(); },
   rlnum(v) { const [f, n] = v.split("|"), d = relGet(U.rd && U.rd <= dayKey() ? U.rd : dayKey()); d[f] = Math.max(0, (d[f] || 0) + +n); save(); render(); },

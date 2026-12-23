@@ -466,5 +466,21 @@ const KU = {
 "Physics":"فیزیا",
 "subjects today":"بابەتی ئەمڕۆ",
 "{0} days":"{0} ڕۆژ",
-"1 day":"١ ڕۆژ"
+"1 day":"١ ڕۆژ",
+"Adhkar":"زیکرەکان",
+"day streak":"ڕۆژی بەردەوام",
+"START":"دەست پێبکە",
+"Skip":"تێپەڕە",
+"Continue":"بەردەوام بە",
+"MashaAllah! Keep going.":"ماشاءاللە! بەردەوام بە.",
+"Day complete! MashaAllah":"ڕۆژەکە تەواو بوو! ماشاءاللە",
+"End of the day":"کۆتایی ڕۆژ",
+"Wake up":"هەستان",
+"Wudu":"دەستنوێژ",
+"Morning adhkar":"زیکری بەیانیان",
+"Evening adhkar":"زیکری ئێواران",
+"Leaving home":"دەرچوون لە ماڵ",
+"Back home":"گەڕانەوە بۆ ماڵ",
+"Meal":"نانخواردن",
+"Before sleep":"پێش خەوتن"
 };

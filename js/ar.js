@@ -466,5 +466,21 @@ const AR = {
 "Physics":"الفيزياء",
 "subjects today":"مواد اليوم",
 "{0} days":"{0} أيام",
-"1 day":"يوم واحد"
+"1 day":"يوم واحد",
+"Adhkar":"الأذكار",
+"day streak":"أيام متتالية",
+"START":"ابدأ",
+"Skip":"تخطَّ",
+"Continue":"متابعة",
+"MashaAllah! Keep going.":"ما شاء الله! استمر.",
+"Day complete! MashaAllah":"اكتمل اليوم! ما شاء الله",
+"End of the day":"نهاية اليوم",
+"Wake up":"الاستيقاظ",
+"Wudu":"الوضوء",
+"Morning adhkar":"أذكار الصباح",
+"Evening adhkar":"أذكار المساء",
+"Leaving home":"الخروج من البيت",
+"Back home":"العودة للبيت",
+"Meal":"الطعام",
+"Before sleep":"قبل النوم"
 };

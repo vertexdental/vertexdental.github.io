@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE calm, exact, friendly to a busy owner and to students
    IDEA one front door (sign in), then two buildings: the shop for customers, the control room for the team
@@ -459,6 +459,28 @@ body.wolfpage{background:#050a18}.wolfpage #wolfbg{display:block}.wolfpage #app{
 .educ b{font-size:17px;margin-top:4px}.edum{font-size:14px;color:#cbd5e1;font-weight:700}.edus{font-size:12.5px;color:#fbbf24;font-weight:700;min-height:18px}
 .edub{display:flex;gap:6px;width:100%;margin-top:4px}.edub button{height:40px;border-radius:12px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer;width:44px}
 .edub button.go{flex:1;background:var(--c);border-color:var(--c)}.edub button:disabled{opacity:.35}
+.zkh{display:flex;justify-content:space-between;font-size:16px;margin-bottom:8px}.zkh b{font-size:20px}
+.zkpath{display:grid;justify-items:center;gap:18px;padding:10px 0 20px}
+.zks{display:grid;justify-items:center;gap:6px;transform:translateX(var(--x));position:relative}
+.zkn{width:74px;height:70px;border-radius:50%;border:0;font-size:30px;cursor:pointer;color:#fff;background:#374151;box-shadow:0 7px 0 #1f2937;display:grid;place-items:center;transition:transform .1s}
+.zkn:active{transform:translateY(5px);box-shadow:0 2px 0 #1f2937}
+.zkn.now{background:#22c55e;box-shadow:0 7px 0 #15803d,0 0 0 8px rgba(34,197,94,.25)}
+.zkn.ok{background:#facc15;box-shadow:0 7px 0 #ca8a04;color:#713f12;font-weight:900}
+.zkn.fin{width:90px;height:86px;font-size:40px;cursor:default}
+.zkl{font-size:13px;font-weight:800;background:rgba(15,23,42,.75);padding:3px 10px;border-radius:10px}
+.zkgo{position:absolute;top:-34px;background:#fff;color:#16a34a;font-weight:900;font-size:13px;padding:5px 12px;border-radius:12px;animation:zkb 1.2s ease-in-out infinite;white-space:nowrap}
+.zkgo::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+@keyframes zkb{50%{transform:translateY(-5px)}}
+.zkd{min-height:min(84dvh,820px)}
+.zkt{display:flex!important;align-items:center;gap:12px}.zkt .wbar{flex:1;height:14px;margin:0}.zkt span{font-weight:800;color:var(--soft)}
+.zkb{text-align:center;align-content:center}.zkk{margin:0;color:var(--soft);font-size:14px}
+.zka{font-size:26px;line-height:2;margin:8px 0;font-family:"Amiri","Noto Naskh Arabic","Geeza Pro",serif;font-weight:600}
+.zke{margin:0;color:var(--soft);font-size:14.5px}
+.zkf{display:grid!important;justify-items:center;gap:6px}
+.zkc{width:132px;height:132px;border-radius:50%;border:0;cursor:pointer;background:conic-gradient(#22c55e var(--p),rgba(127,127,127,.25) 0);display:grid;place-items:center;-webkit-tap-highlight-color:transparent;user-select:none}
+.zkc span{width:112px;height:112px;border-radius:50%;background:var(--bg);display:grid;place-items:center;align-content:center;color:var(--ink)}.zkc b{font-size:38px;line-height:1}.zkc small{color:var(--soft)}
+.zkc:active span{transform:scale(.95)}
+.zkwin{text-align:center;align-content:center}.zkbig{font-size:80px;animation:zkb 1s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -475,7 +497,7 @@ body.wolfpage{background:#050a18}.wolfpage #wolfbg{display:block}.wolfpage #app{
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 42;
+const APPV = 43;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -483,9 +505,9 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=42"></script>
-<script src="js/ku.js?v=42"></script>
-<script src="js/core.js?v=42"></script>
-<script src="js/views.js?v=42"></script>
+<script src="js/ar.js?v=43"></script>
+<script src="js/ku.js?v=43"></script>
+<script src="js/core.js?v=43"></script>
+<script src="js/views.js?v=43"></script>
 </body>
 </html>
