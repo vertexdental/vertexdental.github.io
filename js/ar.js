@@ -387,7 +387,7 @@ const AR = {
 "Last visit: {0}":"آخر زيارة: {0}",
 "Put Vertex on your Home Screen":"ضع Vertex على الشاشة الرئيسية",
 "Tap Share ⬆️ at the bottom, then “Add to Home Screen”.":"اضغط مشاركة ⬆️ في الأسفل، ثم «إضافة إلى الشاشة الرئيسية».",
-"Dr Mohammed Haji courses":"دورات د. محمد حاجي",
+"Dr Mohammed Jassem courses":"دورات د. محمد جاسم",
 "Coming soon":"قريباً",
 "More courses":"دورات أخرى",
 "We sent a link to {0}.":"أرسلنا رابطاً إلى {0}.",
