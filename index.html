@@ -329,7 +329,7 @@ html.ghost.wolfp #bg{display:none}
 /* The Wolf: photo scene behind the page (photo: "Howling White Wolf" by Baccharus, CC BY 3.0, Wikimedia Commons) */
 #wolfbg{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#050a18}
 #wolfbg svg{position:absolute;inset:0;width:100%;height:100%}
-.wph{position:absolute;inset:0;background:#050a18 url(img/wolf.jpg) center 56px/100% auto no-repeat;transform-origin:70% 25%;animation:kb 28s ease-in-out infinite alternate;filter:saturate(.75) brightness(.8)}
+.wph{position:absolute;inset:0;background:#050a18 url(img/wolf2.jpg?v=1) center 56px/100% auto no-repeat;transform-origin:70% 25%;animation:kb 28s ease-in-out infinite alternate;filter:saturate(.75) brightness(.8)}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.1)}}
 .wshade{position:absolute;inset:0;background:linear-gradient(180deg,#050a18 0%,#050a18aa 9%,#0a1a3c40 22%,#0a1a3c55 42%,#050a18ee 62%,#050a18 72%)}
 body.wolfpage{background:#050a18}.wolfpage #wolfbg{display:block}.wolfpage #app{position:relative;z-index:1}
@@ -500,8 +500,8 @@ body.wolfpage{background:#050a18}.wolfpage #wolfbg{display:block}.wolfpage #app{
 .zkfoot{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin:2px 0 6px}
 .wolfpage .rlay{font-size:14px;margin:4px 0 6px;line-height:1.6}.wolfpage .rlay small{font-size:11px}
 .zkgl{margin-top:14px;background:#7c3aed!important;border-color:#7c3aed!important;color:#fff!important;justify-self:center}
-.wph{filter:grayscale(.9) brightness(.55) contrast(1.45)!important}
-#wolfbg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 65% 30%,rgba(185,28,28,.35),transparent 60%),linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.6))}
+.wph{filter:brightness(.8) saturate(1.1)!important}
+#wolfbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.45))}
 .wolfpage .wshade{background:linear-gradient(180deg,#000 0%,#000a 9%,#0000 25%,#0004 45%,#000e 65%,#000 75%)!important}
 body.wolfpage,.wolfpage #wolfbg{background:#000!important}
 .wsec{font-size:16px;margin:16px 0 8px}
@@ -525,7 +525,7 @@ body.wolfpage,.wolfpage #wolfbg{background:#000!important}
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 52;
+const APPV = 53;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -533,9 +533,9 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=52"></script>
-<script src="js/ku.js?v=52"></script>
-<script src="js/core.js?v=52"></script>
-<script src="js/views.js?v=52"></script>
+<script src="js/ar.js?v=53"></script>
+<script src="js/ku.js?v=53"></script>
+<script src="js/core.js?v=53"></script>
+<script src="js/views.js?v=53"></script>
 </body>
 </html>
