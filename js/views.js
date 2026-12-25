@@ -844,12 +844,8 @@ function wolfScene(on) {
 const WIN = ["Salary", "Business", "Gift", "Other"], WOUT = ["Food", "Transport", "Home", "Family", "Health", "Shopping", "Bills", "Other"];
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 function vWolf() {
-  // One page (Dec 2026): the whole day is one trip. Week, diary, ideas, to-do and money are hidden, their data is kept.
-  return `<div class="wtop"><h1>🐺 ${tr("The Wolf")}</h1><div class="wsnd"><button class="btn" type="button" data-a="wsound" aria-pressed="${WS.on}" aria-label="${tr("Music")}">${WS.on ? "🔊" : "🔇"}</button><button class="btn" type="button" data-a="whowl" aria-label="${tr("Howl")}">🐺</button></div></div>
-  <a class="wlink sm" href="${GAMEURL}" target="_blank" rel="noopener"><span class="wli">🎮</span><span class="wlt"><b>THE GAME</b><span>60 day challenge</span></span><span class="wla">↗</span></a>
-  ${wZk()}
-  <h2 class="wsec">📚 ${tr("Study")}</h2>${wEdu()}
-  <h2 class="wsec">🎯 ${tr("Fast & important")}</h2>${wMatrix()}`;
+  // New design (Dec 2026): js/wolf.js. The old trip, week, diary, ideas, to-do and money are hidden, their data is kept.
+  return wfView();
 }
 /* The Wolf: Religion. One doc a day (k:"rel", t: ticks, rk: night rakah, du: dua minutes); extras k:"relx"; settings k:"relset". */
 const SUNNAH = ["Say Bismillah before you eat, and eat with your right hand.", "Use the miswak before you pray.", "Smile at people. A smile is charity.", "Say Salam first to everyone you meet.", "Read Ayat al-Kursi after every fard prayer.",
