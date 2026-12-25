@@ -288,7 +288,7 @@ function authErr(e) {
   if (/weak-password/.test(c)) return tr("Password needs at least 6 characters.");
   if (/too-many-requests/.test(c)) return tr("Too many tries. Wait a few minutes.");
   if (/network/.test(c)) return tr("No internet. Try again.");
-  return tr("Something went wrong. Try again.");
+  return tr("Something went wrong. Try again.") + (c ? " (" + c.replace("auth/", "") + ")" : "");
 }
 let DONE = null;   // the sign-in that onAuth finished last
 const waitMe = id => new Promise(r => { const t0 = Date.now(); (function k() { if ((READY && DONE === id) || Date.now() - t0 > 25000) return r(); setTimeout(k, 50); })(); });
@@ -308,7 +308,7 @@ async function onAuth(fu) {
           : p ? {id:fu.uid, name:p.name, email, phone:p.phone, role:p.role, stage:p.stage, target:0, on:true, at:Date.now()} : null;
         if (u) { d = split("users", u)[0]; await ref.set(d); }
       }
-      if (!d) U.err = tr("Something went wrong. Try again.");
+      if (!d) U.err = tr("Something went wrong. Try again.") + " (g1)";
       else {
         const me = joinRec("users", d);
         if (me.on === false) U.err = tr("This account is off.");
@@ -365,9 +365,9 @@ async function googleIn(role, stage) {
   try { cr = await FB.auth.signInWithPopup(pr); }
   catch (e) { const c = e.code || "";
     if (/popup-blocked|operation-not-supported/.test(c)) { try { localStorage.setItem(KEY + "-gp", JSON.stringify(PENDING)); } catch {} await FB.auth.signInWithRedirect(pr); return ""; }
-    PENDING = null; if (/popup-closed|cancelled-popup/.test(c)) return ""; if (/operation-not-allowed/.test(c)) return tr("Google sign-in is not turned on yet."); return authErr(e); }
+    console.warn("google", e); PENDING = null; if (/popup-closed|cancelled-popup/.test(c)) return ""; if (/unauthorized-domain/.test(c)) return tr("Google sign-in is not turned on yet.") + " (" + location.hostname + ")"; if (/operation-not-allowed/.test(c)) return tr("Google sign-in is not turned on yet."); return authErr(e); }
   await waitMe(cr.user.uid);
-  return ME ? "" : (U.err || tr("Something went wrong. Try again."));
+  return ME ? "" : (U.err || tr("Something went wrong. Try again.") + " (g2)");
 }
 function sendCheck(fu) { FB.auth.languageCode = lang === "en" ? "en" : "ar"; return (fu || FB.auth.currentUser).sendEmailVerification(); }
 async function checkVerified() {
