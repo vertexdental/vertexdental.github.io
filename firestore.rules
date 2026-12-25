@@ -28,10 +28,10 @@ service cloud.firestore {
     match /sec/{id}      { allow read: if can('money') || fam(); allow write: if owner(); }
     match /expenses/{id} { allow read: if can('money') || fam(); allow write: if owner(); }
 
-    // XDust car wash: workers add washes and tick their tasks; owner and admins see all money
+    // XDust car wash: workers add washes and spends, tick their tasks, read the wash steps; owner, admins and family see all money
     match /xdust/{id} {
-      allow read: if boss() || fam() || (xd() && (od().by == request.auth.uid || od().k in ['task', 'svc']));
-      allow create: if xd() && nd().by == request.auth.uid && (boss() || nd().k in ['wash', 'tick']);
+      allow read: if boss() || fam() || (xd() && (od().by == request.auth.uid || od().k in ['task', 'svc', 'step']));
+      allow create: if xd() && nd().by == request.auth.uid && (boss() || nd().k in ['wash', 'tick', 'spend']);
       allow update: if boss();
       allow delete: if boss() || (xd() && od().by == request.auth.uid && od().k == 'tick');
     }

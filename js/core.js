@@ -56,7 +56,7 @@ const packValue = p => p.items.reduce((s, [id, q]) => { const x = prod(id); retu
 const packCost = p => p.items.reduce((s, [id, q]) => { const x = prod(id); return s + (x ? x.cost * q : 0); }, 0);
 const packCount = p => p.items.reduce((s, [, q]) => s + q, 0);
 const unitCost = (k, id) => { const r = ref(k, id); return !r ? 0 : k === "item" ? r.cost : k === "pack" ? packCost(r) : (r.cost || 0); };
-const DEF_PERMS = {admin:["rc", "posts"], rep:["rc", "cat"]};
+const DEF_PERMS = {admin:["rc", "posts"], rep:["rc", "cat"], washer:["xd"]};
 const permsOf = u => !u ? [] : u.role === "owner" ? ["rc", "posts", "cat", "money"] : Array.isArray(u.perms) ? u.perms : (DEF_PERMS[u.role] || []);
 const hasXd = u => !!u && (u.role === "owner" || u.role === "admin" || permsOf(u).includes("xd"));   // XDust car wash access
 const can = k => k === "xd" ? hasXd(ME) : permsOf(ME).includes(k);
@@ -236,7 +236,7 @@ function startAll(me) {
     listen("tx", db.collection("tx")); listen("clients", db.collection("clients")); listen("users", db.collection("users"), () => { if (owner && !REAL) restoreSession(); }); }
   else { listen("tx", fam ? db.collection("tx") : db.collection("tx").where("by", "==", me.id)); listenMe(db.collection("users").doc(me.id)); }
   if (boss || fam) listen("xdust", db.collection("xdust"));   // XDust car wash: bosses and family see all
-  else if (STXD) { listen("xdust", db.collection("xdust").where("by", "==", me.id)); listen("xdust", db.collection("xdust").where("k", "in", ["task", "svc"])); }
+  else if (STXD) { listen("xdust", db.collection("xdust").where("by", "==", me.id)); listen("xdust", db.collection("xdust").where("k", "in", ["task", "svc", "step"])); }
   if (money) listen("expenses", db.collection("expenses"));
   if (owner) listen("wolf", db.collection("wolf"));   // the owner's private to-do list and money
 }
@@ -373,4 +373,4 @@ function cloudStart() {
     ON = true; FB.auth.onAuthStateChanged(onAuth);
   } catch (e) { console.warn(e); READY = true; U.err = tr("No internet. Try again."); render(); }
 }
-const roleName = r => tr({owner:"Owner", admin:"Admin", rep:"Representative", doctor:"Doctor", student:"Student", family:"Family"}[r] || r);
+const roleName = r => tr({owner:"Owner", admin:"Admin", rep:"Representative", doctor:"Doctor", student:"Student", family:"Family", washer:"Car wash worker"}[r] || r);
