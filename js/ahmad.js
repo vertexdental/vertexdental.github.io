@@ -136,5 +136,46 @@ function avSvg(id, small) {
   let m = AVMAP[id];
   if (id === "gsm") m = [wfGymDay(wfKey()).small === "abs" ? "abs" : "curl"];
   if (!m || !AVS[m[0]]) return "";
-  return `<svg class="av" viewBox="0 0 200 200" aria-hidden="true" focusable="false">${AVS[m[0]](m[1])}</svg>`;
+  return avWrap(AVS[m[0]](m[1]));
+}
+
+/* Inside the mosque: green wall, arches, lamp, red carpet with rows */
+const avMIn = () => `<rect width="200" height="200" fill="#0b3b36"/>${[20, 70, 120, 170].map(x => `<path d="M${x - 20},150 v-70 q20,-34 40,0 v70z" fill="#0f5249"/><path d="M${x - 14},150 v-64 q14,-24 28,0 v64z" fill="#0a2f2b"/>`).join("")}
+  <line x1="100" y1="0" x2="100" y2="22" stroke="#facc15" stroke-width="1.5"/><g>${avRot(100, 0, "-4;4;-4", "5s")}<path d="M88,22 h24 l-4,12 h-16z" fill="#facc15"/><circle cx="100" cy="36" r="10" fill="#fde68a" opacity=".35"/></g>
+  <rect x="0" y="150" width="200" height="50" fill="#991b1b"/>${[160, 176, 192].map(y => `<path d="M0,${y} h200" stroke="#facc15" stroke-width="1" opacity=".5"/>`).join("")}`;
+Object.assign(AVS, {
+  mwalk: (sky = "dawn") => avBg(sky) + (sky === "night" ? avStars(9) + avT(30, 30, "🌙", 18) : sky === "day" ? avT(30, 30, "☀️", 18) : "") + avMosque(148, 80, .95) + `<path d="M0,170 q100,-20 200,0 v30 h-200z" fill="#1e293b"/>` +
+    avBoy(70, 72, .8, {legs:"walk", l:[-14, "-14;14;-14", ".7s"], r:[14, "14;-14;14", ".7s"], bob:"0 0;0 -2;0 0", bobDur:".35s"}) + avFloat(110, 40, "✨", 12, "2.2s"),
+  menter: () => avBg("dawn") + `<rect x="40" y="40" width="120" height="130" fill="#f8fafc"/><path d="M60,170 v-80 q40,-50 80,0 v80z" fill="#0b3b36"/><path d="M70,170 v-74 q30,-38 60,0 v74z" fill="#facc15" opacity=".2"/>` +
+    `<g>${avMove("0 6;0 -2;0 6", "2s")}` + avBoy(100, 96, .62, {legs:"walk", l:[-14, "-14;14;-14", ".7s"], r:[14, "14;-14;14", ".7s"]}) + `</g>` + avT(100, 26, "🕌", 18),
+  mpray: () => avMIn() + avBoyF(100, 70, .82, {closed:1, l:[-58, "", "", 26], r:[58, "", "", 26], head:"0;6;0", headDur:"4s"}) + avBoy(36, 84, .5, {closed:1, l:[-6], r:[6]}) + avBoy(164, 84, .5, {closed:1, l:[-6], r:[6]}),
+  mtasbih: () => avMIn() + avBoyF(100, 84, .82, {legs:"sit", closed:1, l:[-35, "", "", 28], r:[-145, "", "", 22, `<g>${avRot(0, 0, "0;360", "3s")}<circle r="7" fill="none" stroke="#facc15" stroke-width="2.4" stroke-dasharray="2.4 2"/></g>`]}) + avFloat(150, 60, "📿", 16, "3s"),
+  mdua: () => avMIn() + `<circle cx="100" cy="100" r="44" fill="#facc15" opacity=".1"><animate attributeName="r" values="38;50;38" dur="4s" repeatCount="indefinite"/></circle>` +
+    avBoyF(100, 84, .82, {legs:"sit", closed:1, l:[-158, "-158;-152;-158", "3s", 24], r:[158, "158;152;158", "3s", 24]}) + avFloat(100, 40, "✨", 14, "3s"),
+  mleave: () => avBg("day") + avMosque(48, 80, .9) + `<path d="M0,170 q100,-20 200,0 v30 h-200z" fill="#1e293b"/>` + avBoy(130, 72, .8, {legs:"walk", l:[-14, "-14;14;-14", ".7s"], r:[14, "14;-14;14", ".7s"], bob:"0 0;0 -2;0 0", bobDur:".35s"}) + avFloat(170, 40, "🏠", 16, "3s"),
+  gymwalk: () => avBg("dawn") + `<rect x="120" y="70" width="74" height="100" fill="#111827"/><rect x="128" y="80" width="58" height="18" rx="3" fill="#ef4444"/>${avT(157, 89, "GYM", 11, ' fill="#fff" font-weight="800" font-family="sans-serif"')}<rect x="146" y="120" width="24" height="50" fill="#374151"/>` +
+    `<path d="M0,170 h200 v30 h-200z" fill="#1e293b"/>` + avBoy(66, 72, .8, {legs:"walk", l:[-12, "-12;12;-12", ".7s", 30, `<rect x="-12" y="-2" width="24" height="14" rx="5" fill="#dc2626"/><path d="M-6,-2 q6,-7 12,0" stroke="#111" stroke-width="2" fill="none"/>`], r:[14, "14;-14;14", ".7s"], bob:"0 0;0 -2;0 0", bobDur:".35s"}) + avFloat(110, 46, "💪", 14, "2.4s"),
+  iftar: () => AVS.eat("🥛")
+});
+const AVSKYP = {fajr:"dawn", dhuhr:"day", asr:"day", maghrib:"eve", isha:"night", jumua:"day"};
+for (const id in AVSKYP) AVMAP[id] = ["mwalk", AVSKYP[id]];
+AVMAP.ggo = ["gymwalk"];
+const avWrap = (inner, cls = "av") => `<svg class="${cls}" viewBox="0 0 200 200" preserveAspectRatio="${cls === "av" ? "xMidYMid slice" : "xMidYMax meet"}" aria-hidden="true" focusable="false">${inner}</svg>`;
+/* The scene for one step of a task: before the prayer → walking to the mosque; at the mosque → praying, tasbih or dua there; after → walking home. */
+function avStep(t, st) {
+  const ti = String(st[0] || ""), key = String(st[4] || ""), P = AVSKYP[t.id] && t.id !== "jumua";
+  let m = null;
+  if (P || t.id === "jumua") {
+    if (/^Ghusl/.test(ti)) m = ["shower"]; else if (/al-Kahf/.test(ti)) m = ["quran"];
+    else if (/^(After the adhan|Leaving home|Go early)/.test(ti)) m = ["mwalk", AVSKYP[t.id]];
+    else if (/^Entering the mosque/.test(ti)) m = ["menter"];
+    else if (/^Leaving the mosque/.test(ti)) m = ["mleave"];
+    else if (/^(Break your fast|Iftar)/.test(ti)) m = ["iftar"];
+    else if (/^(Sunnah|Qada|Pray)/.test(ti) || /_m$/.test(key)) m = ["mpray"];
+    else if (/[Dd]ua|Listen/.test(ti)) m = ["mdua"];
+    else if (P || /dhuhr/.test(t.id)) m = ["mtasbih"];
+  }
+  if (!m) m = AVMAP[t.id];
+  if (t.id === "gsm") m = [wfGymDay(wfKey()).small === "abs" ? "abs" : "curl"];
+  return m && AVS[m[0]] ? avWrap(AVS[m[0]](m[1]), "av avbg") : "";
 }

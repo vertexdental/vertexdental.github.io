@@ -690,5 +690,7 @@ const AR = {
 "Test a full day":"جرّب يوماً كاملاً",
 "go through Day 1 task by task":"مرّ على اليوم الأول مهمة مهمة",
 "Test day: tap each task. It is all removed when you exit.":"يوم تجربة: اضغط على كل مهمة. يُحذف كله عند الخروج.",
-"Day over":"انتهى اليوم"
+"Day over":"انتهى اليوم",
+"Go to the gym":"اذهب إلى الجيم",
+"Take your bag, water and towel":"خذ حقيبتك والماء والمنشفة"
 };

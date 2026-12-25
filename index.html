@@ -606,6 +606,7 @@ dialog .wfr{background:var(--panel);color:var(--ink)}
 .wfb.av{position:relative}.wfb.av span{overflow:hidden;background:#050508}.wfb .av{width:100%;height:100%;display:block}
 .n1 .wfb.av{--s:min(232px,70vw)}.n2 .wfb.av{--s:min(150px,40vw)}
 .wfbi{position:absolute;right:2px;bottom:2px;width:30%;height:30%;max-width:46px;max-height:46px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:min(22px,6vw);background:#0b0b12;border:3px solid var(--c);box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.zkb.hasav{position:relative;overflow:hidden;isolation:isolate}.zkb .avbg{position:absolute;left:0;right:0;bottom:0;width:100%;height:100%;z-index:-2;opacity:.75;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 35%);mask-image:linear-gradient(180deg,transparent 0,#000 35%)}.zkb.hasav::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(5,8,16,.6) 0%,rgba(5,8,16,.25) 50%,rgba(5,8,16,0) 100%)}.zkb.hasav .zke,.zkb.hasav .zkk,.zkb.hasav .zka,.zkb.hasav .zkdeed{text-shadow:0 1px 3px #000,0 0 12px #000}.zkb.hasav.long .avbg{opacity:.3}
 </style>
 </head>
 <body>
@@ -622,7 +623,7 @@ dialog .wfr{background:var(--panel);color:var(--ink)}
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 59;
+const APPV = 60;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -630,11 +631,11 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=59"></script>
-<script src="js/ku.js?v=59"></script>
-<script src="js/core.js?v=59"></script>
-<script src="js/views.js?v=59"></script>
-<script src="js/ahmad.js?v=59"></script>
-<script src="js/wolf.js?v=59"></script>
+<script src="js/ar.js?v=60"></script>
+<script src="js/ku.js?v=60"></script>
+<script src="js/core.js?v=60"></script>
+<script src="js/views.js?v=60"></script>
+<script src="js/ahmad.js?v=60"></script>
+<script src="js/wolf.js?v=60"></script>
 </body>
 </html>

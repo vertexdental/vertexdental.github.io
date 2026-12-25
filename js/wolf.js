@@ -77,7 +77,8 @@ function wfPlan(k) {
   fx(mk("fajr", "rel", "🕌", "Fajr", "steps", 35, {steps:pray("fajr", "Fajr", 1), win:"until sunrise"}), pm("fajr"), pm("sunrise"));
   tie(mk("morn", "rel", "☀️", "Morning adhkar", "steps", 15, {steps:Z.morn}), "fajr");
   const g0 = hm(wfGym());
-  nx(mk("quran", "rel", "📖", "Quran", "steps", Math.max(10, g0 - cur), {steps:Z.quran}));
+  nx(mk("quran", "rel", "📖", "Quran", "steps", Math.max(10, g0 - (G.fri ? 0 : 15) - cur), {steps:Z.quran}));
+  if (!G.fri) nx(mk("ggo", "gym", "🚶", "Go to the gym", "deed", 15, {sub:tr("Take your bag, water and towel")}));
   // Gym (Friday at home)
   const gy = WGYM[G.type], home = G.fri ? "🏠 " + tr("At home") : "";
   at(mk("gw", "gym", "⚖️", "Weight", "w", 3, {sub:tr("Every day, before training")}), Math.max(g0, cur));
@@ -254,7 +255,7 @@ function wfStepDlg() {
   const t = WFR.t; if (!t || !t.steps || !t.steps[WFR.i]) { WFR = null; return closeDlg(); }
   const steps = t.steps, [title, ar, n, en, , by, free] = steps[WFR.i], c = WFR.c, deed = !ar;
   openDlg(`<div class="dlg zkd"><header class="zkt"><button class="x" type="button" data-a="close" aria-label="${tr("Close")}">×</button><div class="wbar"><i style="width:${pct(WFR.i, steps.length)}%;background:${WLN[t.ln][2]}"></i></div><span dir="ltr">${WFR.i + 1}/${steps.length}</span></header>
-    <div class="in zkb"><p class="zkk">${t.ic} ${tr(t.nm)}${deed ? "" : ` · <b>${esc(tr(title))}</b>`}</p>${deed ? `<p class="zkdeed" dir="auto">${esc(tr(title))}</p>` : `<p class="zka" dir="rtl" lang="ar">${ar}</p>`}<p class="zke">${esc(tr(en))}</p></div>
+    <div class="in zkb${typeof avStep === "function" && avStep(t, steps[WFR.i]) ? " hasav" + ((ar || "").length > 110 ? " long" : "") : ""}">${typeof avStep === "function" ? avStep(t, steps[WFR.i]) : ""}<p class="zkk">${t.ic} ${tr(t.nm)}${deed ? "" : ` · <b>${esc(tr(title))}</b>`}</p>${deed ? `<p class="zkdeed" dir="auto">${esc(tr(title))}</p>` : `<p class="zka" dir="rtl" lang="ar">${ar}</p>`}<p class="zke">${esc(tr(en))}</p></div>
     <footer class="zkf">${deed && n === 1 ? `<button class="zkc ok" type="button" data-a="wftap" style="--p:0%"><span><b>✓</b><small>${tr("Done")}</small></span></button>`
       : `<button class="zkc" type="button" data-a="wftap" style="--p:${pct(Math.min(c, n), n)}%"><span><b id="zkc">${c}</b><small>/ ${n}${by ? "+" : ""}</small></span></button>`}
     ${free ? `<button class="btn go" type="button" data-a="wffree" style="min-width:160px">${tr("Finish")} ›</button>` : `<button class="linkbtn" type="button" data-a="wfnext">${tr("Skip")} ›</button>`}</footer></div>`);

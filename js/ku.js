@@ -689,5 +689,7 @@ const KU = {
 "Test a full day":"ڕۆژێکی تەواو تاقی بکەوە",
 "go through Day 1 task by task":"بە ڕۆژی یەکەمدا کار بە کار بڕۆ",
 "Test day: tap each task. It is all removed when you exit.":"ڕۆژی تاقیکردنەوە: دەست لە هەر کارێک بدە. کە دەرچوویت هەمووی دەسڕێتەوە.",
-"Day over":"ڕۆژەکە کۆتایی هات"
+"Day over":"ڕۆژەکە کۆتایی هات",
+"Go to the gym":"بڕۆ بۆ جیم",
+"Take your bag, water and towel":"جانتا و ئاو و خاولییەکەت ببە"
 };
