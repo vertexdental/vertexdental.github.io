@@ -1304,8 +1304,8 @@ function menuDlg() {
   const li = (a, ic, label, v = "", cls = "") => `<button class="li ${cls}" type="button" data-a="${a}" data-v="${v}">${I[ic]}<div class="tx"><b>${label}</b></div></button>`;
   openDlg(`<div class="dlg menu">${dhead(esc(ME.name))}<div class="in"><p class="muted">${roleName(ME.role)}${ME.role === "student" ? " · " + tr("Stage {0}", ME.stage) : ""} · <span dir="ltr">${esc(ME.email)}</span></p>
     ${langBtns()}
-    ${owner ? `<h3 class="h2" style="margin-top:6px">👁 ${tr("See as")}</h3><div class="asgrid">${D.users.filter(u => u.role !== "owner" && !u.demo && (u.role === "admin" || u.role === "rep")).map(u => `<button class="btn" type="button" data-a="viewas" data-v="${u.id}"><b>${esc(u.name)}</b><small>${roleName(u.role)}</small></button>`).join("")}
-      <button class="btn" type="button" data-a="viewdemo" data-v="doctor"><b>${tr("Doctor")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="student"><b>${tr("Student")}</b><small>${tr("Example")}</small></button></div>` : ""}
+    ${owner ? `<h3 class="h2" style="margin-top:6px">👁 ${tr("See as")}</h3><div class="asgrid">${D.users.filter(u => u.role !== "owner" && !u.demo && (u.role === "admin" || u.role === "rep" || u.role === "washer")).map(u => `<button class="btn" type="button" data-a="viewas" data-v="${u.id}"><b>${esc(u.name)}</b><small>${roleName(u.role)}</small></button>`).join("")}
+      <button class="btn" type="button" data-a="viewdemo" data-v="doctor"><b>${tr("Doctor")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="student"><b>${tr("Student")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="washer"><b>🚗 ${tr("Car wash worker")}</b><small>${tr("Example")}</small></button></div>` : ""}
     <div class="list">
       ${staff ? `<a class="li" href="#shop" data-a="close">${I.shop}<div class="tx"><b>${tr("Customer view")}</b></div></a>` : ""}
       ${ME.role === "student" ? `<div class="li">${I.stage}<div class="tx"><b>${tr("Stage")}</b></div><select data-i="mystage" style="width:90px">${STAGES.map(s => `<option value="${s}" ${ME.stage === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>` : ""}
@@ -1437,7 +1437,7 @@ const A = {
   viewas(v) { const u = user(v); if (!u || !isOwner()) return; REAL = ME; ME = u; try { localStorage.setItem(KEY + "-as", u.id); } catch {} U.sn = 40; loadCart(); closeDlg(); location.hash = PAGES[u.role] ? HOME(u.role) : "#shop"; render(); toast("👁 " + u.name); },
   viewdemo(v) {
     const id = "u-demo-" + v; let u = user(id);
-    if (!u) { u = {id, name:v === "doctor" ? "Example Doctor" : "Example Student", email:id + "@example", phone:"", role:v, stage:v === "student" ? 1 : 0, target:0, on:true, demo:true, at:Date.now()}; D.users.push(u); save(); }
+    if (!u) { u = {id, name:v === "doctor" ? "Example Doctor" : v === "washer" ? "Example Car wash worker" : "Example Student", perms:v === "washer" ? ["xd"] : [], email:id + "@example", phone:"", role:v, stage:v === "student" ? 1 : 0, target:0, on:true, demo:true, at:Date.now()}; D.users.push(u); save(); }
     A.viewas(id);
   },
   asback() { if (!REAL) return; ME = REAL; REAL = null; try { localStorage.removeItem(KEY + "-as"); } catch {} loadCart(); closeDlg(); location.hash = HOME("owner"); render(); },
