@@ -670,5 +670,6 @@ const AR = {
 "Religion study":"دراسة الدين",
 "Water a day":"الماء يومياً",
 "Review stands":"ستاندات التقييم",
-"Set your alarm for suhoor.":"اضبط المنبه للسحور."
+"Set your alarm for suhoor.":"اضبط المنبه للسحور.",
+"Day 1. A clean start!":"اليوم الأول. بداية نظيفة!"
 };

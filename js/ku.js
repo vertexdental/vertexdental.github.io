@@ -669,5 +669,6 @@ const KU = {
 "Religion study":"خوێندنی ئایین",
 "Water a day":"ئاو لە ڕۆژێکدا",
 "Review stands":"ستاندی هەڵسەنگاندن",
-"Set your alarm for suhoor.":"ئەلارم بۆ پارشێو دابنێ."
+"Set your alarm for suhoor.":"ئەلارم بۆ پارشێو دابنێ.",
+"Day 1. A clean start!":"ڕۆژی یەکەم. دەستپێکێکی پاک!"
 };

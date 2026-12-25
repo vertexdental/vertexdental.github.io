@@ -162,7 +162,16 @@ function wfCard(t, now) {
     ${t.link ? `<a class="btn sm wfgl" href="${t.link}" target="_blank" rel="noopener">🎮 ${tr("Open THE GAME")} ↗</a>` : ""}
     <button class="linkbtn wfsk" type="button" data-a="wfskip" data-v="${t.id}">${tr("Skip")} ›</button></div>`;
 }
+/* One clean start: on Day 1 (Sat 26 Dec) all test days from before are removed once (days, their prayer marks, and settings). */
+function wfReset1() {
+  if (!ON || !isOwner() || wfKey() < "2026-12-26" || D.wolf.some(x => x.k === "wreset1")) return;
+  if (!D.wolf.some(x => x.k === "wd" || x.k === "wset")) return;   // wait until the data is loaded
+  const n = D.wolf.length;
+  D.wolf = D.wolf.filter(x => !((x.k === "wd" && x.day < "2026-12-26") || (x.k === "rel" && x.day >= "2026-12-24" && x.day < "2026-12-26") || x.k === "wset"));
+  D.wolf.push({id:"wreset1", k:"wreset1", at:Date.now()}); WFLAST = null; save(); if (n - D.wolf.length + 1) toast("🐺 " + tr("Day 1. A clean start!"));
+}
 function wfView() {
+  wfReset1();
   const k = wfKey(), T = wfPlan(k), d = wfDoc(k) || {d:{}, g:{}}, now = wfNowMin(k), st = id => (d.d || {})[id] || 0, g = d.g || {};
   const O = wfOpen(T, d, now), G = wfGymDay(k), N = T.length, dn = T.filter(t => st(t.id) === 1).length, gd = T.filter(t => st(t.id) === 1 && g[t.id]).length;
   const day = fromKey(k), r = relDoc(k) || {t:{}}, lw = wfLastW(k), w0 = wfW0();
