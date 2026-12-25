@@ -883,6 +883,23 @@ main.wrap.fade>*:nth-child(2){animation-delay:.06s}main.wrap.fade>*:nth-child(3)
 .sk-fw{position:absolute;left:0;right:0;top:0;bottom:var(--ch)}
 .sk-logo{margin-top:24px}.sk-chip{margin-top:12px}
 .sk-card{animation-fill-mode:both}
+/* v6: no form box, the scene is behind everything */
+.sk-ground{display:none}
+.sk-mt{bottom:0;height:60vh;transition:none}
+.sk-card{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:12px 8px}
+.sk-moon,.sk-cres,.sk-sun.day{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 168px);inset-inline-end:auto;inset-inline-start:18px;width:44px;height:44px}
+.sk-cres{box-shadow:-10px 4px 0 0 #f6e3a1}
+.sk-sun.dawn,.sk-sun.dusk{bottom:calc(43vh - 55px)}
+.sk-fw{bottom:50%}
+.sk label.f,.sk .orline,.sk .afoot,.sk .aforgot{text-shadow:0 1px 8px #000c}
+.auth.sk .aw input[type]{background:color-mix(in srgb,var(--in) 88%,transparent)}
+/* v7: mountains above the form, hills continue under it (no box) */
+.sk-mt{bottom:calc(var(--ch) - 70px);height:min(252px,64vw)}
+.sk-ground{display:block;height:calc(var(--ch) - 69px);background:linear-gradient(var(--m3),color-mix(in srgb,var(--m3) 70%,#000))}
+.sk.ph-night .sk-ground,.sk.ph-dusk .sk-ground{background-image:radial-gradient(1.6px 1.6px at 14px 22px,#ffd27a,transparent),radial-gradient(1.2px 1.2px at 52px 60px,#ffe9b0,transparent),radial-gradient(1.6px 1.6px at 88px 34px,#ffb35c,transparent),radial-gradient(1.2px 1.2px at 120px 90px,#ffd27a,transparent),radial-gradient(1.4px 1.4px at 30px 110px,#ffe9b0,transparent),linear-gradient(var(--m3),color-mix(in srgb,var(--m3) 70%,#000));background-size:140px 130px,140px 130px,140px 130px,140px 130px,140px 130px,100% 100%;opacity:.95}
+.sk-moon,.sk-cres,.sk-sun.day{top:auto;bottom:calc(var(--ch) + 112px);inset-inline-start:auto;inset-inline-end:18px}
+.sk-sun.dawn,.sk-sun.dusk{bottom:calc(var(--ch) - 15px)}
+.sk-fw{bottom:var(--ch)}
 </style>
 </head>
 <body>
@@ -899,7 +916,7 @@ main.wrap.fade>*:nth-child(2){animation-delay:.06s}main.wrap.fade>*:nth-child(3)
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 72;
+const APPV = 73;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -907,12 +924,12 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=72"></script>
-<script src="js/ku.js?v=72"></script>
-<script src="js/core.js?v=72"></script>
-<script src="js/views.js?v=72"></script>
-<script src="js/sky.js?v=72"></script>
-<script src="js/motion.js?v=72"></script>
-<script src="js/wolf.js?v=72"></script>
+<script src="js/ar.js?v=73"></script>
+<script src="js/ku.js?v=73"></script>
+<script src="js/core.js?v=73"></script>
+<script src="js/views.js?v=73"></script>
+<script src="js/sky.js?v=73"></script>
+<script src="js/motion.js?v=73"></script>
+<script src="js/wolf.js?v=73"></script>
 </body>
 </html>

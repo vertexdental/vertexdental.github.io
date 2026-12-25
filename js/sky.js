@@ -88,7 +88,7 @@ function skyArt(S) {
   const tooth = S.ev === "dentist" ? `<g class="sk-tooth" transform="translate(312 96) scale(.5)"><path d="M60 16c-10 0-15 5-24 5S20 15 14 25c-6 11-2 24 2 34 4 11 4 33 13 40 7 5 10-9 12-19 2-9 6-15 19-15s17 6 19 15c2 10 5 24 12 19 9-7 9-29 13-40 4-10 8-23 2-34-6-10-13-4-22-4s-14-5-24-5z" fill="#fff" stroke="#0b1026" stroke-width="4"/><circle cx="44" cy="38" r="6" fill="#0b1026"/><circle cx="76" cy="38" r="6" fill="#0b1026"/><path d="M46 50q14 12 28 0" fill="none" stroke="#0b1026" stroke-width="4" stroke-linecap="round"/></g>` : "";
   const lant = S.ev === "ramadan" ? `<div class="sk-lant">${r(3, i => `<span style="left:${[14, 74, 44][i]}%;--l:${[54, 34, 74][i]}px;animation-delay:-${i * .8}s"><i></i></span>`)}</div>` : "";
   const fw = S.ev === "eid" || S.ev === "newyear" ? `<div class="sk-fw">${r(4, k => `<div class="burst" style="left:${[16, 78, 50, 88][k]}%;top:${[16, 12, 28, 34][k]}%;animation-delay:-${k * .7}s;--c:${["#fde047", "#f472b6", "#60a5fa", "#4ade80"][k]}">${r(12, i => `<i style="transform:rotate(${i * 30}deg)"></i>`)}</div>`)}</div>` : "";
-  const mts = `<svg class="sk-mt" viewBox="0 -50 390 250" preserveAspectRatio="none" aria-hidden="true">
+  const mts = `<svg class="sk-mt" viewBox="0 -50 390 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <path class="m1" d="M0 120 60 60l40 30 50-70 60 80 40-40 60 50 40-30 40 40v120H0z"/>${caps}${fire}${flag}
     <path class="m2" d="M0 150l70-50 50 40 60-60 70 70 50-30 90 50v20H0z"/>
     <path class="m3" d="M0 175l90-30 80 25 90-35 130 40v25H0z"/>${flowers}${lights}${tree}${tooth}</svg>`;
