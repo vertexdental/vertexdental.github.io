@@ -678,5 +678,17 @@ const AR = {
 "Opens at its time":"يفتح في وقته",
 "Same time as another step":"في نفس وقت خطوة أخرى",
 "Hours of sleep":"ساعات النوم",
-"{0} hours of sleep":"{0} ساعات نوم"
+"{0} hours of sleep":"{0} ساعات نوم",
+"THE GAME check":"فحص THE GAME",
+"Goal of the day, prayers, training, learning, wake and sleep":"هدف اليوم، الصلوات، التمرين، التعلّم، الاستيقاظ والنوم",
+"Goal of the day":"هدف اليوم",
+"Sleep time":"وقت النوم",
+"Before you sleep, check these in THE GAME.":"قبل أن تنام، علّم على هذه في THE GAME.",
+"All checked in THE GAME":"علّمت عليها كلها في THE GAME",
+"TEST":"تجربة",
+"Exit test":"إنهاء التجربة",
+"Test a full day":"جرّب يوماً كاملاً",
+"go through Day 1 task by task":"مرّ على اليوم الأول مهمة مهمة",
+"Test day: tap each task. It is all removed when you exit.":"يوم تجربة: اضغط على كل مهمة. يُحذف كله عند الخروج.",
+"Day over":"انتهى اليوم"
 };

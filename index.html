@@ -601,6 +601,8 @@ dialog .wfr{background:var(--panel);color:var(--ink)}
 .wfp{display:grid;grid-template-columns:46px 34px minmax(0,1fr);gap:8px;align-items:center;padding:7px 10px;border-radius:12px;background:var(--panel);border-inline-start:4px solid var(--c)}
 .wfp>b{font-size:13px;color:var(--soft)}.wfpi{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:color-mix(in srgb,var(--c) 25%,transparent)}
 .wfp span b{display:block;font-size:14px}.wfp small{display:block;font-size:11.5px;color:var(--soft);line-height:1.3}
+.wftest{position:sticky;top:64px;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;margin:0 0 10px;border-radius:14px;background:#7c3aed;color:#fff;box-shadow:0 6px 20px rgba(124,58,237,.45)}.wftest .btn{background:rgba(0,0,0,.25);color:#fff;border-color:transparent}
+.wftb{border-color:#7c3aed;background:linear-gradient(135deg,rgba(124,58,237,.35),rgba(124,58,237,.12))}
 </style>
 </head>
 <body>
@@ -617,7 +619,7 @@ dialog .wfr{background:var(--panel);color:var(--ink)}
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 57;
+const APPV = 58;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -625,10 +627,10 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=57"></script>
-<script src="js/ku.js?v=57"></script>
-<script src="js/core.js?v=57"></script>
-<script src="js/views.js?v=57"></script>
-<script src="js/wolf.js?v=57"></script>
+<script src="js/ar.js?v=58"></script>
+<script src="js/ku.js?v=58"></script>
+<script src="js/core.js?v=58"></script>
+<script src="js/views.js?v=58"></script>
+<script src="js/wolf.js?v=58"></script>
 </body>
 </html>

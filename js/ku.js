@@ -677,5 +677,17 @@ const KU = {
 "Opens at its time":"لە کاتی خۆیدا دەکرێتەوە",
 "Same time as another step":"هاوکاتە لەگەڵ هەنگاوێکی تر",
 "Hours of sleep":"کاتژمێرەکانی خەو",
-"{0} hours of sleep":"{0} کاتژمێر خەو"
+"{0} hours of sleep":"{0} کاتژمێر خەو",
+"THE GAME check":"پشکنینی THE GAME",
+"Goal of the day, prayers, training, learning, wake and sleep":"ئامانجی ڕۆژ، نوێژەکان، ڕاهێنان، فێربوون، هەستان و خەوتن",
+"Goal of the day":"ئامانجی ڕۆژ",
+"Sleep time":"کاتی خەوتن",
+"Before you sleep, check these in THE GAME.":"پێش خەوتن، ئەمانە لە THE GAME نیشانە بکە.",
+"All checked in THE GAME":"هەمووم لە THE GAME نیشانە کرد",
+"TEST":"تاقیکردنەوە",
+"Exit test":"کۆتایی تاقیکردنەوە",
+"Test a full day":"ڕۆژێکی تەواو تاقی بکەوە",
+"go through Day 1 task by task":"بە ڕۆژی یەکەمدا کار بە کار بڕۆ",
+"Test day: tap each task. It is all removed when you exit.":"ڕۆژی تاقیکردنەوە: دەست لە هەر کارێک بدە. کە دەرچوویت هەمووی دەسڕێتەوە.",
+"Day over":"ڕۆژەکە کۆتایی هات"
 };

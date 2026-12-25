@@ -27,12 +27,16 @@ const wfSh = () => +wfS().sh || 7;                                              
 function wfSleepAt(k) { const d = fromKey(k), t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 12); return 1440 + hm(prayTimes(t).fajr) - wfWk() - Math.round(wfSh() * 60); }
 const wfW0 = () => +wfS().w0 || 92.45;
 /* The wolf day starts 1 hour before waking up, so a late night still counts for the day before. */
-function wfKey(n = new Date()) {
+/* Test mode: walk through Day 1 task by task. The clock jumps to each task's time. Test data is removed on exit and on Day 1. */
+let WFT = null;
+function wfKey(n) {
+  if (WFT && !n) return WFT.k;
+  n = n || new Date();
   const wake = hm(prayTimes(n).fajr) - wfWk(), now = n.getHours() * 60 + n.getMinutes();
   if (now < wake - 60) { const y = new Date(n); y.setDate(y.getDate() - 1); return dayKey(y); }
   return dayKey(n);
 }
-const wfNowMin = k => Math.floor((Date.now() - new Date(k + "T00:00").getTime()) / 60000);
+const wfNowMin = k => WFT && k === WFT.k ? WFT.now : Math.floor((Date.now() - new Date(k + "T00:00").getTime()) / 60000);
 const wfDoc = k => D.wolf.find(x => x.k === "wd" && x.day === k);
 function wfGet(k) { let d = wfDoc(k); if (!d) { d = {id:"wd-" + k, k:"wd", day:k, d:{}, g:{}, at:Date.now()}; D.wolf.push(d); } d.d = d.d || {}; d.g = d.g || {}; return d; }
 const wfDur = m => { m = Math.max(0, Math.round(m)); const h = Math.floor(m / 60), r = m % 60; return h ? tr("{0}h {1}m", h, r) : tr("{0} min", r); };
@@ -123,8 +127,9 @@ function wfPlan(k) {
   at(mk("read", "read", "📖", "Reading · 30 min", "read", 30, {par:"n22", sub:S.book ? "📘 " + S.book : tr("Phone away, any book you like")}), sl - 30);
   const ss = (Z.sleep || []).filter(s => !String(s[0]).startsWith("Intend to fast"));
   if (fastT) ss.splice(3, 0, zDeed(tr("Intend to fast tomorrow") + (whyT ? " · " + tr(whyT) : ""), "Set your alarm for suhoor."));
+  at(mk("game", "learn", "🎮", "THE GAME check", "game", 5, {sub:tr("Goal of the day, prayers, training, learning, wake and sleep")}), sl - 5);
   at(mk("sleep", "rel", "😴", "Sleep", "steps", 10, {steps:ss, last:1, sub:tr("{0} hours of sleep", wfSh())}), sl);
-  T.forEach((t, i) => { t.o = i; });
+  T.forEach((t, i) => { t.o = i; if (WFGM.includes(t.id)) t.gm = 1; });
   return T.sort((a, b) => (a.last || 0) - (b.last || 0) || a.at - b.at || a.o - b.o);
 }
 /* What is open now: the first unfinished task (and its group), plus prayers whose time has come and what follows them. */
@@ -148,6 +153,8 @@ function wfStreak(k) { let n = 0; const d = fromKey(k); if (wfScore(k) < .8) d.s
 function wfLastW(k, before) { const w = D.wolf.filter(x => x.k === "wd" && x.w && (before ? x.day < k : x.day <= k)).sort((a, b) => a.day < b.day ? 1 : -1)[0]; return w ? w.w : 0; }
 
 /* ---------- The page ---------- */
+/* What you must also check in THE GAME: wake up, the 5 prayers, training, learning and sleep (+ the goal of the day, at night) */
+const WFGM = ["wake", "fajr", "dhuhr", "asr", "maghrib", "isha", "gtr", "ai", "phy", "med", "rstudy"];
 let WFLAST = null, WFR = null, WFM = 0, WFOPEN = "";
 function wfTimeLine(t, now) {
   if (now < t.at) return [`⏰ <b dir="ltr">${mm2t(t.at)}</b> · ${tr("in {0}", wfDur(t.at - now))}`, ""];
@@ -156,7 +163,7 @@ function wfTimeLine(t, now) {
 }
 function wfCard(t, now) {
   const [lic, lnm, c] = WLN[t.ln], p = Math.max(3, Math.min(100, Math.round((now - t.at) / Math.max(1, t.en - t.at) * 100))), [cd, late] = wfTimeLine(t, now);
-  const hint = {deed:"Tap when done", steps:"Tap to start", w:"Tap to write it", job:"Tap to open", read:"Tap to open"}[t.ty];
+  const hint = {deed:"Tap when done", steps:"Tap to start", w:"Tap to write it", job:"Tap to open", read:"Tap to open", game:"Tap to open"}[t.ty];
   return `<div class="wfc" style="--c:${c}"><span class="wfln">${lic} ${tr(lnm)}</span>
     <button class="wfb${late}" type="button" data-a="wfgo" data-v="${t.id}" style="--p:${p}%" aria-label="${esc(tr(t.nm))}"><span>${t.ic}</span></button>
     <h2 dir="auto">${esc(tr(t.nm))}</h2>${t.sub ? `<p class="wfsub" dir="auto">${esc(t.sub)}</p>` : ""}
@@ -165,29 +172,33 @@ function wfCard(t, now) {
     <button class="linkbtn wfsk" type="button" data-a="wfskip" data-v="${t.id}">${tr("Skip")} ›</button></div>`;
 }
 /* One clean start: on Day 1 (Sat 26 Dec) all test days from before are removed once (days, their prayer marks, and settings). */
+const WFHM = ["Muharram", "Safar", "Rabi' I", "Rabi' II", "Jumada I", "Jumada II", "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhul-Qa'dah", "Dhul-Hijjah"];
+const wfTestClean = () => { D.wolf = D.wolf.filter(x => !((x.k === "wd" || x.k === "rel") && x.day === wfStart())); };
 function wfReset1() {
-  if (!ON || !isOwner() || wfKey() < "2026-12-26" || D.wolf.some(x => x.k === "wreset1")) return;
+  if (WFT || !ON || !isOwner() || wfKey() < "2026-12-26" || D.wolf.some(x => x.k === "wreset1")) return;
   if (!D.wolf.some(x => x.k === "wd" || x.k === "wset")) return;   // wait until the data is loaded
   const n = D.wolf.length;
-  D.wolf = D.wolf.filter(x => !((x.k === "wd" && x.day < "2026-12-26") || (x.k === "rel" && x.day >= "2026-12-24" && x.day < "2026-12-26") || x.k === "wset"));
+  D.wolf = D.wolf.filter(x => !((x.k === "wd" && x.day <= "2026-12-26") || (x.k === "rel" && x.day >= "2026-12-24" && x.day <= "2026-12-26") || x.k === "wset"));
   D.wolf.push({id:"wreset1", k:"wreset1", at:Date.now()}); WFLAST = null; save(); if (n - D.wolf.length + 1) toast("🐺 " + tr("Day 1. A clean start!"));
 }
 function wfView() {
   wfReset1();
-  const k = wfKey(), T = wfPlan(k), d = wfDoc(k) || {d:{}, g:{}}, now = wfNowMin(k), st = id => (d.d || {})[id] || 0, g = d.g || {};
-  const O = wfOpen(T, d, now), G = wfGymDay(k), N = T.length, dn = T.filter(t => st(t.id) === 1).length, gd = T.filter(t => st(t.id) === 1 && g[t.id]).length;
+  const k = wfKey(), T = wfPlan(k), d = wfDoc(k) || {d:{}, g:{}}, st = id => (d.d || {})[id] || 0, g = d.g || {};
+  let now = wfNowMin(k);
+  if (WFT) { const h = T.find(t => !st(t.id)); if (h && h.at > WFT.now) WFT.now = h.at; now = WFT.now; }
+  const O = wfOpen(T, d, now), G = wfGymDay(k), N = T.length, dn = T.filter(t => st(t.id) === 1).length, gd = T.filter(t => t.gm && st(t.id) === 1 && g[t.id]).length;
   const day = fromKey(k), r = relDoc(k) || {t:{}}, lw = wfLastW(k), w0 = wfW0();
   WFOPEN = O.open.map(t => t.id).join();
-  let hs = ""; try { hs = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {day:"numeric", month:"long"}).format(day); } catch (e) {}
+  const hj = hijri(day), hs = hj && hj.m >= 1 && hj.m <= 12 ? hj.d + " " + WFHM[hj.m - 1] : "";
   const prog = G.n < 0 ? `🏁 ${tr("Starts in {0} days", -G.n)}` : `🏋️ ${tr("Week {0}", G.wk)} · ${tr("Day {0} of 42", G.n + 1)}`;
   const lanes = Object.entries(WLN).map(([id, [ic, , c]]) => { const L = T.filter(t => t.ln === id), n = L.filter(t => st(t.id) === 1).length;
     return L.length ? `<div class="wflr${n === L.length ? " full" : ""}" style="--c:${c};--p:${pct(n, L.length)}%"><i><span>${ic}</span></i><b dir="ltr">${n}/${L.length}</b></div>` : ""; }).join("");
   const strip = T.map(t => { const s = st(t.id); return `<i class="${s === 1 ? "ok" : s === -1 ? "no" : O.open.includes(t) ? "on" : ""}" style="--c:${WLN[t.ln][2]}"></i>`; }).join("");
   const L = WFLAST && WFLAST.k === k && T.find(t => t.id === WFLAST.id && st(t.id) === 1);
-  const banner = L ? `<div class="wfdone"><span>✅ <b dir="auto">${esc(tr(L.nm))}</b></span>${g[L.id] ? `<span class="wfgok">🎮 ✓</span>` : `<a class="btn sm wfg" href="${GAMEURL}" target="_blank" rel="noopener" data-a="wfgame1" data-v="${L.id}">🎮 ${tr("Check it in THE GAME")} ↗</a>`}<button class="linkbtn" type="button" data-a="wfundo" data-v="${L.id}">↩ ${tr("Undo")}</button><button class="x" type="button" data-a="wflastx" aria-label="${tr("Close")}">×</button></div>` : "";
+  const banner = L ? `<div class="wfdone"><span>✅ <b dir="auto">${esc(tr(L.nm))}</b></span>${!L.gm ? "" : g[L.id] ? `<span class="wfgok">🎮 ✓</span>` : `<a class="btn sm wfg" href="${GAMEURL}" target="_blank" rel="noopener" data-a="wfgame1" data-v="${L.id}">🎮 ${tr("Check it in THE GAME")} ↗</a>`}<button class="linkbtn" type="button" data-a="wfundo" data-v="${L.id}">↩ ${tr("Undo")}</button><button class="x" type="button" data-a="wflastx" aria-label="${tr("Close")}">×</button></div>` : "";
   const late = T.filter(t => !st(t.id) && wfMissed(t, now));
   let body;
-  if (!O.head) body = `<div class="wfc win" style="--c:#facc15"><div class="zkbig">🐺</div><h2>${tr("Day complete!")}</h2><p class="wfsub">⭐ ${dn}/${N} · 🎮 ${gd}</p><p class="wfsub">${tr("MashaAllah. Sleep well, wolf.")}</p></div>`;
+  if (!O.head) body = `<div class="wfc win" style="--c:#facc15"><div class="zkbig">🐺</div><h2>${dn === N ? tr("Day complete!") : tr("Day over")}</h2><p class="wfsub">⭐ ${dn}/${N} · 🎮 ${gd}</p><p class="wfsub">${tr("MashaAllah. Sleep well, wolf.")}</p></div>`;
   else if (!O.open.length) { const t = O.head, [lic, lnm, c] = WLN[t.ln];
     body = `<div class="wfc" style="--c:${c}"><span class="wfln">${lic} ${tr(lnm)}</span><button class="wfb lock" type="button" disabled style="--p:0%"><span>🔒</span></button><h2 dir="auto">${t.ic} ${esc(tr(t.nm))}</h2><p class="wfcd">🔒 ${tr("Opens at {0}", `<b dir="ltr">${mm2t(t.at)}</b>`)} · ${tr("in {0}", wfDur(t.at - now))}</p><p class="wfhint">${tr("Wait for the time. You are early: MashaAllah!")}</p></div>`; }
   else body = `<section class="wfnow n${Math.min(O.big.length, 6)}">${O.big.map(t => wfCard(t, now)).join("")}</section>
@@ -195,7 +206,9 @@ function wfView() {
   const nx = O.next && O.open.length ? `<p class="wfnext">🔒 ${tr("Next")}: <b dir="ltr">${mm2t(O.next.at)}</b> ${O.next.ic} ${esc(tr(O.next.nm))}${O.next.fx ? ` · ${tr("in {0}", wfDur(O.next.at - now))}` : ""}</p>` : "";
   const dl = T.filter(t => st(t.id)), sunOk = !!(r.t || {}).sun, wl = d.wl || 0, fri = day.getDay() === 5;
   const RS = relSet(), qg = Math.round(RS.years * 365.25 * 5), qd = (RS.done0 || 0) + D.wolf.filter(x => x.k === "rel").reduce((n, x) => n + RELP.filter(([q]) => (x.t || {})[q + "_q"]).length, 0);
-  return `<div class="wf">
+  const tbar = WFT ? `<div class="wftest"><span>🧪 <b>${tr("TEST")}</b> · ${esc(day.toLocaleDateString(loc(), {weekday:"short", day:"numeric", month:"short"}))} · 🕐 <b dir="ltr">${mm2t(now % 1440)}</b></span><button class="btn sm" type="button" data-a="wftest" data-v="0">✖ ${tr("Exit test")}</button></div>` : "";
+  const tbtn = !WFT && wfKey() < wfStart() ? `<button class="btn wide wfpb wftb" type="button" data-a="wftest" data-v="1">🧪 ${tr("Test a full day")}: ${tr("go through Day 1 task by task")}</button>` : "";
+  return `<div class="wf">${tbar}
   <div class="wfh"><div><h1>🐺 THE WOLF</h1><p>${esc(day.toLocaleDateString(loc(), {weekday:"long", day:"numeric", month:"short"}))}${hs ? " · 🌙 " + esc(hs) : ""}</p><p>${prog}${fastWhy(day) ? " · 🌙 " + tr(fastWhy(day)) : ""}</p></div>
     <div class="wsnd"><button class="btn" type="button" data-a="wsound" aria-pressed="${WS.on}" aria-label="${tr("Music")}">${WS.on ? "🔊" : "🔇"}</button><button class="btn" type="button" data-a="whowl" aria-label="${tr("Howl")}">🐺</button></div></div>
   <div class="wfst"><span>⭐ <b dir="ltr">${dn}/${N}</b></span><span>🎮 <b dir="ltr">${gd}</b></span><span>🔥 <b dir="ltr">${wfStreak(k)}</b></span><button type="button" data-a="wfwh" dir="ltr">⚖️ <b dir="ltr">${lw || w0}</b> kg${lw ? ` <small dir="ltr">(${wfSign(lw - w0)})</small>` : ""}</button></div>
@@ -210,10 +223,10 @@ function wfView() {
   <div class="wfchips"><div class="wfchip">💧 <button type="button" data-a="wfwater" data-v="-1" aria-label="−">−</button><b dir="ltr">${wl} / 3 L</b><button type="button" data-a="wfwater" data-v="1" aria-label="+">+</button></div>
     <button class="wfchip wfsun${sunOk ? " on" : ""}" type="button" data-a="wfsun" aria-pressed="${sunOk}"><span>🌟</span><span dir="auto">${esc(tr(sunnahOf(k)))}</span><b>${sunOk ? "✅" : "⬜"}</b></button></div>
   <button class="wfdlb" type="button" data-a="wfdl" aria-expanded="${!!U.wfdl}">✓ ${tr("Done today")} <b>${dn}</b> · 🎮 <b>${gd}</b> <span>${U.wfdl ? "▴" : "▾"}</span></button>
-  ${U.wfdl ? `<div class="wfl">${dl.length ? dl.map(t => { const s = st(t.id), on = !!g[t.id]; return `<div class="wfr${s === 1 ? "" : " no"}"><span>${s === 1 ? "✅" : "❌"}</span><span dir="auto">${t.ic} ${esc(tr(t.nm))}</span>${s === 1 ? `<button class="wfgb${on ? " on" : ""}" type="button" data-a="wfgame" data-v="${t.id}" aria-pressed="${on}" aria-label="THE GAME">🎮${on ? " ✓" : ""}</button>` : "<span></span>"}<button class="linkbtn" type="button" data-a="wfundo" data-v="${t.id}" aria-label="${tr("Undo")}">↩</button></div>`; }).join("") : `<p class="muted" style="margin:0">${tr("Nothing yet")}</p>`}</div>` : ""}
+  ${U.wfdl ? `<div class="wfl">${dl.length ? dl.map(t => { const s = st(t.id), on = !!g[t.id]; return `<div class="wfr${s === 1 ? "" : " no"}"><span>${s === 1 ? "✅" : "❌"}</span><span dir="auto">${t.ic} ${esc(tr(t.nm))}</span>${s === 1 && t.gm ? `<button class="wfgb${on ? " on" : ""}" type="button" data-a="wfgame" data-v="${t.id}" aria-pressed="${on}" aria-label="THE GAME">🎮${on ? " ✓" : ""}</button>` : "<span></span>"}<button class="linkbtn" type="button" data-a="wfundo" data-v="${t.id}" aria-label="${tr("Undo")}">↩</button></div>`; }).join("") : `<p class="muted" style="margin:0">${tr("Nothing yet")}</p>`}</div>` : ""}
   <div class="wfbtns"><button class="btn" type="button" data-a="wfarch">🗂 ${tr("Archive")}</button><button class="btn" type="button" data-a="wfweek" data-v="0">📊 ${tr("Week")}</button><button class="btn" type="button" data-a="wfset">⚙️ ${tr("Times")}</button></div>
   <div class="wfbtns two"><button class="btn" type="button" data-a="rlset">🔁 ${tr("Qada")} <b dir="ltr">${num(qd)}</b>/<span dir="ltr">${num(qg)}</span></button><button class="btn" type="button" data-a="zkx">⭐ ${tr("My extras")}</button></div>
-  <button class="btn wide wfpb" type="button" data-a="wfplan" data-v="${k < wfStart() ? wfStart() : k}">📋 ${tr("Full day")}: ${tr("see every step until sleep")}</button>
+  ${tbtn}<button class="btn wide wfpb" type="button" data-a="wfplan" data-v="${k < wfStart() ? wfStart() : k}">📋 ${tr("Full day")}: ${tr("see every step until sleep")}</button>
   <h2 class="wsec">🎯 ${tr("Fast & important")}</h2>${wMatrix()}
   <p class="rlay" dir="auto">﴿ لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ ۚ إِنَّ اللَّهَ يَغْفِرُ الذُّنُوبَ جَمِيعًا ﴾<small>${tr("Do not lose hope in the mercy of Allah. Allah forgives all sins. (Az-Zumar 53)")}</small></p></div>`;
 }
@@ -300,6 +313,22 @@ function wfPlanDlg(k) {
     <div class="wfl">${T.map(t => `<div class="wfp" style="--c:${WLN[t.ln][2]}"><b dir="ltr">${mm2t(t.at)}</b><span class="wfpi">${t.ic}</span><span><b dir="auto">${esc(tr(t.nm))}</b>${t.sub ? `<small dir="auto">${esc(t.sub)}</small>` : ""}${t.fx ? `<small>🕌 ${tr("Opens at its time")}</small>` : ""}${t.par ? `<small>⏸ ${tr("Same time as another step")}</small>` : ""}</span></div>`).join("")}</div>
   </div></div>`);
 }
+/* Before sleep: check the whole day in THE GAME */
+function wfGameDlg(k) {
+  const T = wfPlan(k), d = wfGet(k), g = d.g || {}, st = id => (d.d || {})[id] || 0, tm = d.tm || {};
+  const clock = ms => { const x = new Date(ms); return mm2t(x.getHours() * 60 + x.getMinutes()); };
+  const wk = T.find(t => t.id === "wake"), sl = T.find(t => t.id === "sleep");
+  const rows = [...T.filter(t => t.gm).map(t => [t.id, t.ic, tr(t.nm), st(t.id), t.id === "wake" ? (tm.wake ? clock(tm.wake) : mm2t(wk.at)) : ""]),
+    ["goal", "🎯", tr("Goal of the day"), T.filter(t => t.gm).every(t => st(t.id) === 1) ? 1 : 0, ""],
+    ["sleep", "😴", tr("Sleep time"), 0, mm2t(sl.at % 1440)]];
+  const n = rows.filter(r => g[r[0]]).length;
+  openDlg(`<div class="dlg">${dhead("🎮 " + tr("THE GAME check"))}<div class="in">
+    <p class="wfc1">${tr("Before you sleep, check these in THE GAME.")}</p>
+    <a class="wlink sm" href="${GAMEURL}" target="_blank" rel="noopener"><span class="wli">🎮</span><span class="wlt"><b>THE GAME</b><span>${tr("Open THE GAME")}</span></span><span class="wla">↗</span></a>
+    <div class="wfl" style="margin-top:10px">${rows.map(([id, ic, nm, s, tx]) => { const on = !!g[id]; return `<div class="wfr${s === -1 ? " no" : ""}"><span>${s === 1 ? "✅" : s === -1 ? "❌" : "⬜"}</span><span dir="auto">${ic} ${esc(nm)}${tx ? ` <b dir="ltr">${tx}</b>` : ""}</span><button class="wfgb${on ? " on" : ""}" type="button" data-a="wfgamed" data-v="${id}" aria-pressed="${on}" aria-label="THE GAME">🎮${on ? " ✓" : ""}</button><span></span></div>`; }).join("")}</div>
+    <p class="wfc1" style="margin-top:10px">🎮 <b dir="ltr">${n}/${rows.length}</b></p>
+  </div><footer><button class="btn go wide" type="button" data-a="wfgamedone">✅ ${tr("All checked in THE GAME")}</button></footer></div>`);
+}
 /* The archive: every day, newest first */
 function wfArchDlg() {
   const today = wfKey(), first = [today, wfStart(), ...D.wolf.filter(x => x.k === "wd").map(x => x.day)].sort()[0], ks = [];
@@ -326,10 +355,10 @@ function wfWeekDlg(o = 0) {
   const today = wfKey(), ws = wkStart(fromKey(today)); ws.setDate(ws.getDate() - 7 * o);
   const ks = []; for (let i = 0; i < 7; i++) { const k = dayKey(new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + i, 12)); if (k <= today) ks.push(k); }
   const P5 = ["fajr", "dhuhr", "asr", "maghrib", "isha"], lane = {}, per = [], cnt = {gtr:0, ghi:0, gsm:0, read:0, vx:0, rs:0, xd:0}, mins = {ai:0, phy:0, med:0, rstudy:0}, W = [];
-  let all = 0, dn = 0, gm = 0, mosq = 0, qada = 0, rk = 0, du = 0, qp = 0, sun = 0, wl = 0, perfect = 0;
+  let all = 0, dn = 0, gm = 0, gdn = 0, mosq = 0, qada = 0, rk = 0, du = 0, qp = 0, sun = 0, wl = 0, perfect = 0;
   for (const k of ks) {
     const T = wfPlan(k), d = wfDoc(k) || {d:{}, g:{}}, r = relDoc(k) || {t:{}}, rt = r.t || {}, st = id => (d.d || {})[id] || 0, n = T.filter(t => st(t.id) === 1).length;
-    all += T.length; dn += n; gm += T.filter(t => st(t.id) === 1 && (d.g || {})[t.id]).length; per.push([k, T.length ? n / T.length : 0]); if (T.length && n === T.length) perfect++;
+    all += T.length; dn += n; gm += T.filter(t => t.gm && st(t.id) === 1 && (d.g || {})[t.id]).length; gdn += T.filter(t => t.gm && st(t.id) === 1).length; per.push([k, T.length ? n / T.length : 0]); if (T.length && n === T.length) perfect++;
     T.forEach(t => { const x = lane[t.ln] = lane[t.ln] || [0, 0]; x[1]++; if (st(t.id) === 1) x[0]++; });
     mosq += P5.filter(p => rt[p + "_m"]).length; qada += P5.filter(p => rt[p + "_q"]).length; rk += r.rk || 0; du += r.du || 0; qp += r.qp || 0; if (rt.sun) sun++;
     for (const id in cnt) if (st(id) === 1) cnt[id]++;
@@ -342,7 +371,7 @@ function wfWeekDlg(o = 0) {
   openDlg(`<div class="dlg">${dhead("📊 " + tr("Week summary"))}<div class="in">
     <div class="wfwh"><button class="btn sm" type="button" data-a="wfweek" data-v="${o + 1}" aria-label="${tr("Before")}">‹</button><b dir="ltr">${esc(fmtDate(ws))} – ${esc(fmtDate(we))}</b><button class="btn sm" type="button" data-a="wfweek" data-v="${o - 1}" ${o ? "" : "disabled"} aria-label="${tr("Next")}">›</button></div>
     ${ks.length ? `<div class="wfring" style="--p:${sc}%"><span><b>${sc}%</b><small dir="ltr">⭐ ${dn}/${all}</small></span></div>
-    <p class="wfc1">🔥 ${tr("Perfect days")}: <b>${perfect}</b> · 🎮 <b dir="ltr">${pct(gm, dn)}%</b>${best ? ` · 🏆 ${tr("Best day")}: <b>${wd(best[0])}</b>` : ""}</p>
+    <p class="wfc1">🔥 ${tr("Perfect days")}: <b>${perfect}</b> · 🎮 <b dir="ltr">${pct(gm, gdn)}%</b>${best ? ` · 🏆 ${tr("Best day")}: <b>${wd(best[0])}</b>` : ""}</p>
     ${weak && weak[1] < 100 ? `<div class="wffix">🎯 <b>${tr("Fix next week")}: ${WLN[weak[0]][0]} ${tr(WLN[weak[0]][1])} · ${weak[1]}%</b><br>${tr(WTIP[weak[0]])}</div>` : `<div class="wffix">🏆 <b>${tr("Perfect week. Keep going, wolf!")}</b></div>`}
     <div class="wflb">${lanes.slice().reverse().map(([id, p]) => `<div class="wfl1"><span>${WLN[id][0]} ${tr(WLN[id][1])}</span><span class="wbar sm"><i style="width:${p}%;background:${WLN[id][2]}"></i></span><b dir="ltr">${p}%</b></div>`).join("")}</div>
     <div class="wfdays">${per.map(([k, p]) => `<button class="wfdy" type="button" data-a="wfday" data-v="${k}" aria-label="${wd(k)}"><span><i style="height:${Math.max(4, Math.round(p * 100))}%"></i></span><b dir="ltr">${Math.round(p * 100)}</b><small>${wd(k)}</small></button>`).join("")}</div>
@@ -363,6 +392,7 @@ Object.assign(A, {
     if (t.ty === "w") return wfWDlg(k);
     if (t.ty === "job") return wfJobDlg(k, id);
     if (t.ty === "read") return wfReadDlg();
+    if (t.ty === "game") return wfGameDlg(k);
   },
   wftap() { if (!WFR || WFR.busy) return; const t = WFR.t; if (!t) return; const s = t.steps[WFR.i], n = s[2], by = s[5] || 1; WFR.c += by; if (navigator.vibrate) navigator.vibrate(12);
     const b = $("#zkc"); if (b) { b.textContent = WFR.c; b.closest(".zkc").style.setProperty("--p", pct(Math.min(WFR.c, n), n) + "%"); }
@@ -375,8 +405,12 @@ Object.assign(A, {
   wfundo(id, b) { if (b && !b.closest(".wfdone") && !arm(b)) return; const k = wfKey(), d = wfDoc(k); if (!d) return;
     for (const f of ["d", "g", "tm", "m"]) if (d[f]) { d[f] = {...d[f]}; delete d[f][id]; }
     if (WFLAST && WFLAST.id === id) WFLAST = null; save(); chime(false); render(); },
+  wftest(v) { if (+v) { wfTestClean(); WFT = {k:wfStart(), now:0}; WFLAST = null; WFR = null; toast("🧪 " + tr("Test day: tap each task. It is all removed when you exit.")); }
+    else { WFT = null; WFLAST = null; WFR = null; wfTestClean(); save(); } scrollTo(0, 0); render(); },
   wflastx() { WFLAST = null; render(); },
   wfgame(id) { const d = wfGet(wfKey()); d.g = {...d.g}; if (d.g[id]) delete d.g[id]; else d.g[id] = 1; chime(!!d.g[id]); save(); render(); },
+  wfgamed(id) { const k = wfKey(), d = wfGet(k); d.g = {...d.g}; if (d.g[id]) delete d.g[id]; else d.g[id] = 1; chime(!!d.g[id]); save(); wfGameDlg(k); },
+  wfgamedone() { const k = wfKey(), t = wfTask(k, "game"); closeDlg(); if (t && wfIsOpen(k, "game")) wfMarkDone(k, t); else render(); },
   wfgame1(id) { const d = wfGet(wfKey()); d.g = {...d.g, [id]:1}; save(); setTimeout(render, 80); },
   wfwater(v) { const d = wfGet(wfKey()); d.wl = Math.max(0, Math.min(10, (d.wl || 0) + (+v) * .5)); if (d.wl === 3 && +v > 0) chime(true); save(); render(); },
   wfsun() { const k = wfKey(), r = relGet(k); r.t = {...r.t}; if (r.t.sun) delete r.t.sun; else r.t.sun = true; chime(!!r.t.sun); save(); render(); },
