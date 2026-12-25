@@ -719,5 +719,12 @@ const AR = {
 "New":"جديد",
 "Day {0}":"اليوم {0}",
 "Write what you will do today.":"اكتب ما ستفعله اليوم.",
-"All done today. MashaAllah!":"أنجزت كل شيء اليوم. ما شاء الله!"
+"All done today. MashaAllah!":"أنجزت كل شيء اليوم. ما شاء الله!",
+"Every day, it changes: Abs, then Forearm":"كل يوم يتغير: البطن ثم الساعد",
+"10 min, before training":"10 دقائق قبل التمرين",
+"10 min, after HIIT":"10 دقائق بعد HIIT",
+"At the gym: shower, brush your teeth, put on your outside clothes":"في الجيم: استحم، نظّف أسنانك، والبس ملابس الخروج",
+"5 eggs + 1 bread · before the Fajr adhan":"5 بيضات + خبزة · قبل أذان الفجر",
+"300 g chicken + 100 g rice · after the Maghrib prayer":"300 غ دجاج + 100 غ رز · بعد صلاة المغرب",
+"300 g chicken + 100 g rice · 22:00":"300 غ دجاج + 100 غ رز · 22:00"
 };

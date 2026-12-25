@@ -718,5 +718,12 @@ const KU = {
 "New":"نوێ",
 "Day {0}":"ڕۆژی {0}",
 "Write what you will do today.":"ئەوەی ئەمڕۆ دەیکەیت بینووسە.",
-"All done today. MashaAllah!":"ئەمڕۆ هەمووت تەواو کرد. ماشاءاللە!"
+"All done today. MashaAllah!":"ئەمڕۆ هەمووت تەواو کرد. ماشاءاللە!",
+"Every day, it changes: Abs, then Forearm":"هەموو ڕۆژێک دەگۆڕێت: سک، پاشان باسک",
+"10 min, before training":"10 خولەک پێش ڕاهێنان",
+"10 min, after HIIT":"10 خولەک دوای HIIT",
+"At the gym: shower, brush your teeth, put on your outside clothes":"لە جیم: خۆت بشۆ، ددانەکانت بشۆ، جلی دەرەوە لەبەر بکە",
+"5 eggs + 1 bread · before the Fajr adhan":"5 هێلکە + 1 نان · پێش بانگی بەیانی",
+"300 g chicken + 100 g rice · after the Maghrib prayer":"300 گم مریشک + 100 گم برنج · دوای نوێژی ئێوارە",
+"300 g chicken + 100 g rice · 22:00":"300 گم مریشک + 100 گم برنج · 22:00"
 };
