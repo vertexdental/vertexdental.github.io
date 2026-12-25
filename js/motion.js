@@ -25,7 +25,7 @@ function uiSound(kind = "tap") {
 const TAPS = "button, .btn, .chip, .li[data-a], [data-a]:not(input):not(select):not(textarea), .dock a";
 document.addEventListener("pointerdown", e => {
   const el = e.target.closest && e.target.closest(TAPS); if (!el || el.disabled) return;
-  uiSound(el.closest(".dock") ? "nav" : "tap"); if (navigator.vibrate) try { navigator.vibrate(8); } catch {}
+  uiSound(el.closest(".dock") ? "nav" : "tap"); if (navigator.vibrate) try { navigator.vibrate(22); } catch {}
   if (el.closest(".dock") || el.classList.contains("x")) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); return; }
   const r = el.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, rp = document.createElement("span");
   rp.className = "rip"; rp.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;

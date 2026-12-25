@@ -205,29 +205,25 @@ function vAuth() {
     eye:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'};
   const fld = (label, icon, input, extra = "") => `<label class="f af">${label}<span class="aw">${icon}${input}${extra}</span></label>`;
   const lng = `<div class="alang" role="group" aria-label="Language">${LANGS.map(([k, l]) => `<button type="button" data-a="lang" data-v="${k}" aria-pressed="${lang === k}" lang="${k === "ku" ? "ckb" : k}">${k === "en" ? "EN" : k === "ar" ? "ع" : "کو"}</button>`).join("")}</div>`;
-  const S = skyState(), T = skyText(S, isNew); skyFetch();
-  return `<div class="${skyCls(S)}${isNew ? " new" : ""}" id="skyRoot"><div class="sk-art" id="skyArt" aria-hidden="true">${skyArt(S)}</div>
-    <div class="sk-head">${lng}<div class="sk-logo"><img src="img/logo-dark.png" alt="Vertex Dental Supply"><i class="sk-shine"></i></div>
+  const old = U.tab === "email", S = skyState(), T = skyText(S, false); skyFetch();
+  return `<div class="${skyCls(S)}${old ? " old" : ""}" id="skyRoot"><div class="sk-art" id="skyArt" aria-hidden="true">${skyArt(S)}</div>
+    <div class="sk-head"><div class="sk-logo"><img src="img/logo-dark.png" alt="Vertex Dental Supply"><i class="sk-shine"></i></div>
     <div class="sk-chip" id="skyChip">${skyChip(S)}</div>
-    <h1 class="ah">${T.h1}</h1>${isNew ? "" : `<p class="lead">${T.p}</p>`}</div>
+    <h1 class="ah">${T.h1}</h1><p class="lead">${T.p}</p></div>
   <form class="sk-card" id="authF" novalidate>
-    <div class="atabs" role="group" data-pos="${U.tabFrom || (isNew ? "new" : "in")}"><i class="atpill"></i><button type="button" data-a="atab" data-v="in" aria-pressed="${!isNew}">${tr("Sign in")}</button><button type="button" data-a="atab" data-v="new" aria-pressed="${isNew}">${tr("Create account")}</button></div>
-    <div class="stack">
-    ${isNew ? `<div class="who2" role="group">
-        <button type="button" data-a="who" data-v="doctor" aria-pressed="${U.who === "doctor"}">${I.doctor}${tr("Doctor")}</button>
-        <button type="button" data-a="who" data-v="student" aria-pressed="${U.who === "student"}">${I.stage}${tr("Student")}</button></div>
-      ${U.who === "student" ? `<div><div class="lbl">${tr("Stage")}</div><div class="stg" role="group">${STAGES.map(s => `<button type="button" data-a="ustage" data-v="${s}" aria-pressed="${U.stage === s}">${s}</button>`).join("")}</div></div>` : ""}` : ""}
-      <button class="btn gbtn" type="button" data-a="gin"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>${tr("Continue with Google")}</button>
-      <div class="orline"><span>${tr("or with email")}</span></div>
-      ${isNew ? fld(tr("Name"), ic.user, `<input type="text" name="name" autocomplete="name" required>`) + fld(tr("Phone"), ic.phone, `<input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="0770 123 4567" dir="ltr">`) : ""}
-      ${fld(tr("Email"), ic.mail, `<input type="email" name="email" value="${esc(U.aem || "")}" autocomplete="${isNew ? "email" : "username"}" placeholder="name@gmail.com" required dir="ltr">`)}
-      ${fld(tr("Password"), ic.lock, `<input type="password" name="pw" autocomplete="${isNew ? "new-password" : "current-password"}" ${isNew ? `placeholder="${tr("At least 6 characters")}"` : ""} required dir="ltr">`, `<button class="aeye" type="button" data-a="pweye" aria-label="${tr("Show password")}">${ic.eye}</button>`)}
-      ${isNew ? "" : `<button class="linkbtn aforgot" type="button" data-a="forgot">${tr("Forgot password?")}</button>`}
+    ${old ? `<div class="stack">
+      ${fld(tr("Email"), ic.mail, `<input type="email" name="email" value="${esc(U.aem || "")}" autocomplete="username" placeholder="name@gmail.com" required dir="ltr">`)}
+      ${fld(tr("Password"), ic.lock, `<input type="password" name="pw" autocomplete="current-password" required dir="ltr">`, `<button class="aeye" type="button" data-a="pweye" aria-label="${tr("Show password")}">${ic.eye}</button>`)}
+      <button class="linkbtn aforgot" type="button" data-a="forgot">${tr("Forgot password?")}</button>
       ${U.err ? `<div class="err" role="alert">${esc(U.err)}</div>` : ""}
-      ${U.aok && !isNew ? `<div class="err" role="status" style="background:#0f5132;color:#d1f7e2;border-color:#1f7a4d">📧 ${esc(tr("We sent a link to {0}.", U.aok))}<br>${esc(tr("Open your email. If you don't see it, look in Spam (Junk). Open the link and make a new password."))}</div>` : ""}
-      <button class="btn pri skgo" type="submit"><span>${isNew ? tr("Create account") : tr("Sign in")}</span><i class="spin"><b></b><b></b><b></b></i></button>
-    </div>
-    <p class="afoot">Vertex Dental Supply · ${tr("Sulaymaniyah")}</p>
+      ${U.aok ? `<div class="err" role="status" style="background:#0f5132;color:#d1f7e2;border-color:#1f7a4d">📧 ${esc(tr("We sent a link to {0}.", U.aok))}<br>${esc(tr("Open your email. If you don't see it, look in Spam (Junk). Open the link and make a new password."))}</div>` : ""}
+      <button class="btn pri skgo" type="submit"><span>${tr("Sign in")}</span><i class="spin"><b></b><b></b><b></b></i></button>
+      <button class="linkbtn sk-old" type="button" data-a="atab" data-v="in">← ${tr("Back to Google sign-in")}</button></div>`
+    : `<div class="stack">
+      <div class="gxw"><button class="gx" type="button" data-a="gin"><span class="gx-ring"></span><span class="gx-in"><span class="gx-g"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg></span><span class="gx-t"><b>${tr("Continue with Google")}</b><small>${tr("One tap · no password needed")}</small></span><span class="gx-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><i class="spin"><b></b><b></b><b></b></i></span></span></button></div>
+      ${U.err ? `<div class="err" role="alert">${esc(U.err)}</div>` : ""}
+      <p class="sk-safe">🔒 ${tr("Safe sign-in with your Google account. New here? The same button makes your account.")}</p>
+      <button class="linkbtn sk-old" type="button" data-a="atab" data-v="email">${tr("Old account with email and password?")}</button></div>`}
   </form></div>`;
 }
 
@@ -1449,8 +1445,8 @@ const A = {
   close: closeDlg,
   lang(v) { lang = LANGS.some(x => x[0] === v) ? v : "en"; try { localStorage.setItem("vd-lang", lang); } catch {} applyLang(); closeDlg(); render(); },
   pweye(v, b) { const i = b.parentNode.querySelector("input"); if (!i) return; const show = i.type === "password"; i.type = show ? "text" : "password"; b.classList.toggle("on", show); },
-  atab(v) { if (U.tab === v) return; U.tabFrom = U.tab === "new" ? "new" : "in"; U.tab = v; U.err = ""; U.aok = ""; render(); U.tabFrom = ""; requestAnimationFrame(() => requestAnimationFrame(() => { const t = $(".atabs"); if (t) t.dataset.pos = v === "new" ? "new" : "in"; })); },
-  async gin(v, b) { if (b) { b.disabled = true; b.classList.add("busy"); } AUTHHOLD = true; const e = await googleIn(U.tab === "new" ? U.who : "doctor", U.stage); U.err = e;
+  atab(v) { if (U.tab === v) return; U.tab = v; U.err = ""; U.aok = ""; render(); },
+  async gin(v, b) { if (b) { b.disabled = true; b.classList.add("busy"); } if (navigator.vibrate) try { navigator.vibrate([15, 40, 25]); } catch {} AUTHHOLD = true; const e = await googleIn("doctor", 1); U.err = e;
     await authDone(!e && ME && !NEEDV); },
   who(v) { U.who = v; render(); },
   ustage(v) { U.stage = +v; render(); },
@@ -1822,8 +1818,7 @@ document.addEventListener("submit", async e => {
   if (f.id === "authF") {
     const g = n => f.elements[n] ? f.elements[n].value : "";
     const btn = f.querySelector('[type=submit]'); btn.disabled = true; btn.classList.add("busy"); AUTHHOLD = true; const t0 = Date.now();
-    if (U.tab === "in") { U.err = await signIn(g("email"), g("pw")); }
-    else { const [u, err] = await createUser({name:g("name"), email:g("email"), phone:g("phone"), pw:g("pw"), role:U.who, stage:U.stage}); U.err = err; }
+    U.err = await signIn(g("email"), g("pw"));
     if (Date.now() - t0 < 900) await new Promise(r => setTimeout(r, 900 - (Date.now() - t0)));
     await authDone(!U.err && ME); return;
   }

@@ -784,5 +784,9 @@ const AR = {
 "Kurdish Flag Day ☀️":"يوم العلم الكردي ☀️",
 "Proud of our flag, proud of Kurdistan.":"فخورون بعلمنا وبكردستان.",
 "Happy Dentist's Day 🦷":"يوم طبيب الأسنان سعيد 🦷",
-"Thank you for every smile you make.":"شكراً لكل ابتسامة تصنعها."
+"Thank you for every smile you make.":"شكراً لكل ابتسامة تصنعها.",
+"One tap · no password needed":"بلمسة واحدة · بدون كلمة مرور",
+"Safe sign-in with your Google account. New here? The same button makes your account.":"دخول آمن بحساب Google. جديد هنا؟ نفس الزر ينشئ حسابك.",
+"Old account with email and password?":"حساب قديم بالبريد وكلمة المرور؟",
+"Back to Google sign-in":"العودة إلى الدخول بـ Google"
 };

@@ -783,5 +783,9 @@ const KU = {
 "Kurdish Flag Day ☀️":"ڕۆژی ئاڵای کوردستان ☀️",
 "Proud of our flag, proud of Kurdistan.":"شانازی بە ئاڵاکەمان و بە کوردستان دەکەین.",
 "Happy Dentist's Day 🦷":"ڕۆژی پزیشکی ددان پیرۆز 🦷",
-"Thank you for every smile you make.":"سوپاس بۆ هەموو بزەیەک کە دروستی دەکەیت."
+"Thank you for every smile you make.":"سوپاس بۆ هەموو بزەیەک کە دروستی دەکەیت.",
+"One tap · no password needed":"بە یەک دەستلێدان · بێ وشەی نهێنی",
+"Safe sign-in with your Google account. New here? The same button makes your account.":"چوونەژوورەوەی پارێزراو بە هەژماری Google. نوێیت؟ هەمان دوگمە هەژمارەکەت دروست دەکات.",
+"Old account with email and password?":"هەژماری کۆن بە ئیمەیڵ و وشەی نهێنی؟",
+"Back to Google sign-in":"گەڕانەوە بۆ چوونەژوورەوە بە Google"
 };
