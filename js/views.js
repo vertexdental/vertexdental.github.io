@@ -188,29 +188,34 @@ function vVerify() {
 function vAuth() {
   const teeth = Array.from({length:9}, (_, i) => `<span class="tooth" style="left:${(i * 11 + 4) % 96}%;animation-duration:${16 + (i * 7) % 14}s;animation-delay:-${(i * 5) % 17}s;transform:scale(${0.7 + (i % 3) * 0.3})">${TOOTH}</span>`).join("");
   const isNew = U.tab === "new";
-  return `<div class="auth"><div class="sky" aria-hidden="true"><div class="grid-bg"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>${teeth}</div>
-  <form class="authbox" id="authF" novalidate>
-    <div class="authlogo"><img src="img/logo.jpg" alt="Vertex Dental Supply"></div>
+  const ic = {mail:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>', lock:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+    user:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>', phone:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',
+    eye:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'};
+  const fld = (label, icon, input, extra = "") => `<label class="f af">${label}<span class="aw">${icon}${input}${extra}</span></label>`;
+  const lng = `<div class="alang" role="group" aria-label="Language">${LANGS.map(([k, l]) => `<button type="button" data-a="lang" data-v="${k}" aria-pressed="${lang === k}" lang="${k === "ku" ? "ckb" : k}">${k === "en" ? "EN" : k === "ar" ? "ع" : "کو"}</button>`).join("")}</div>`;
+  const S = skyState(), T = skyText(S, isNew); skyFetch();
+  return `<div class="${skyCls(S)}${isNew ? " new" : ""}" id="skyRoot"><div class="sk-art" id="skyArt" aria-hidden="true">${skyArt(S)}</div>
+    <div class="sk-head"><div class="sk-top"><div class="sk-logo"><img src="img/logo.jpg" alt="Vertex Dental Supply"></div>${lng}</div>
+    <div class="sk-chip" id="skyChip">${skyChip(S)}</div>
+    <h1 class="ah">${T.h1}</h1><p class="lead">${T.p}</p></div>
+  <form class="sk-card" id="authF" novalidate>
     <div class="atabs" role="group"><button type="button" data-a="atab" data-v="in" aria-pressed="${!isNew}">${tr("Sign in")}</button><button type="button" data-a="atab" data-v="new" aria-pressed="${isNew}">${tr("Create account")}</button></div>
     <div class="stack">
     ${isNew ? `<div class="who2" role="group">
         <button type="button" data-a="who" data-v="doctor" aria-pressed="${U.who === "doctor"}">${I.doctor}${tr("Doctor")}</button>
         <button type="button" data-a="who" data-v="student" aria-pressed="${U.who === "student"}">${I.stage}${tr("Student")}</button></div>
-      ${U.who === "student" ? `<div><div class="lbl">${tr("Stage")}</div><div class="stg" role="group">${STAGES.map(s => `<button type="button" data-a="ustage" data-v="${s}" aria-pressed="${U.stage === s}">${s}</button>`).join("")}</div></div>` : ""}
-` : ""}
+      ${U.who === "student" ? `<div><div class="lbl">${tr("Stage")}</div><div class="stg" role="group">${STAGES.map(s => `<button type="button" data-a="ustage" data-v="${s}" aria-pressed="${U.stage === s}">${s}</button>`).join("")}</div></div>` : ""}` : ""}
       <button class="btn gbtn" type="button" data-a="gin"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>${tr("Continue with Google")}</button>
-      ${isNew ? `<p class="note" style="margin:-4px 0 0;color:#9fb0c6;text-align:center">${tr("Fastest: no email to open. Or use email below.")}</p>` : ""}
-      <div class="orline"><span>${tr("or")}</span></div>
-      ${isNew ? `      <label class="f">${tr("Name")}<input type="text" name="name" autocomplete="name" required></label>
-      <label class="f">${tr("Phone")}<input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="0770 123 4567" dir="ltr"></label>` : ""}
-      <label class="f">${tr("Email")}<input type="email" name="email" value="${esc(U.aem || "")}" autocomplete="${isNew ? "email" : "username"}" required dir="ltr"></label>
-      <label class="f">${tr("Password")}<input type="password" name="pw" autocomplete="${isNew ? "new-password" : "current-password"}" required dir="ltr"></label>
+      <div class="orline"><span>${tr("or with email")}</span></div>
+      ${isNew ? fld(tr("Name"), ic.user, `<input type="text" name="name" autocomplete="name" required>`) + fld(tr("Phone"), ic.phone, `<input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="0770 123 4567" dir="ltr">`) : ""}
+      ${fld(tr("Email"), ic.mail, `<input type="email" name="email" value="${esc(U.aem || "")}" autocomplete="${isNew ? "email" : "username"}" placeholder="name@gmail.com" required dir="ltr">`)}
+      ${fld(tr("Password"), ic.lock, `<input type="password" name="pw" autocomplete="${isNew ? "new-password" : "current-password"}" ${isNew ? `placeholder="${tr("At least 6 characters")}"` : ""} required dir="ltr">`, `<button class="aeye" type="button" data-a="pweye" aria-label="${tr("Show password")}">${ic.eye}</button>`)}
+      ${isNew ? "" : `<button class="linkbtn aforgot" type="button" data-a="forgot">${tr("Forgot password?")}</button>`}
       ${U.err ? `<div class="err" role="alert">${esc(U.err)}</div>` : ""}
       ${U.aok && !isNew ? `<div class="err" role="status" style="background:#0f5132;color:#d1f7e2;border-color:#1f7a4d">📧 ${esc(tr("We sent a link to {0}.", U.aok))}<br>${esc(tr("Open your email. If you don't see it, look in Spam (Junk). Open the link and make a new password."))}</div>` : ""}
       <button class="btn pri" type="submit">${isNew ? tr("Create account") : tr("Sign in")}</button>
-      ${isNew ? "" : `<button class="linkbtn" type="button" data-a="forgot">${tr("Forgot password?")}</button>`}
     </div>
-    ${langBtns("dark")}
+    <p class="afoot">Vertex Dental Supply · ${tr("Sulaymaniyah")}</p>
   </form></div>`;
 }
 
@@ -1431,6 +1436,7 @@ const newPid = () => "i" + (D.products.reduce((m, x) => Math.max(m, +x.id.slice(
 const A = {
   close: closeDlg,
   lang(v) { lang = LANGS.some(x => x[0] === v) ? v : "en"; try { localStorage.setItem("vd-lang", lang); } catch {} applyLang(); closeDlg(); render(); },
+  pweye(v, b) { const i = b.parentNode.querySelector("input"); if (!i) return; const show = i.type === "password"; i.type = show ? "text" : "password"; b.classList.toggle("on", show); },
   atab(v) { U.tab = v; U.err = ""; U.aok = ""; render(); },
   async gin(v, b) { if (b) b.disabled = true; const e = await googleIn(U.tab === "new" ? U.who : "doctor", U.stage); U.err = e;
     if (!e && ME && !NEEDV) { loadCart(); location.hash = PAGES[ME.role] ? HOME(ME.role) : "#shop"; toast(tr("Welcome, {0}", ME.name)); } render(); },
