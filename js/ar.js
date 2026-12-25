@@ -676,5 +676,7 @@ const AR = {
 "see every step until sleep":"شاهد كل خطوة حتى النوم",
 "steps":"خطوات",
 "Opens at its time":"يفتح في وقته",
-"Same time as another step":"في نفس وقت خطوة أخرى"
+"Same time as another step":"في نفس وقت خطوة أخرى",
+"Hours of sleep":"ساعات النوم",
+"{0} hours of sleep":"{0} ساعات نوم"
 };

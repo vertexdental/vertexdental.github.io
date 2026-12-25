@@ -675,5 +675,7 @@ const KU = {
 "see every step until sleep":"هەموو هەنگاوەکان تا خەوتن ببینە",
 "steps":"هەنگاو",
 "Opens at its time":"لە کاتی خۆیدا دەکرێتەوە",
-"Same time as another step":"هاوکاتە لەگەڵ هەنگاوێکی تر"
+"Same time as another step":"هاوکاتە لەگەڵ هەنگاوێکی تر",
+"Hours of sleep":"کاتژمێرەکانی خەو",
+"{0} hours of sleep":"{0} کاتژمێر خەو"
 };

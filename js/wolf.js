@@ -20,9 +20,11 @@ const WJUM = [zDeed("Ghusl, nice clothes, perfume", "The sunnah of Friday. (Bukh
 const wfS = () => D.wolf.find(x => x.k === "wset") || {};
 function wfSet(p) { let s = D.wolf.find(x => x.k === "wset"); if (!s) { s = {id:"wset", k:"wset", at:Date.now()}; D.wolf.push(s); } Object.assign(s, p); save(); return s; }
 const wfStart = () => wfS().start || "2026-12-26";
-const wfWk = () => { const v = wfS().wk; return v == null ? 40 : +v; };          // wake up: minutes before Fajr
+const wfWk = () => { const v = wfS().wk; return v == null ? 30 : +v; };          // wake up: minutes before Fajr
 const wfGym = () => wfS().gym || "07:00";
-const wfSleep = () => wfS().sleep || "22:30";
+const wfSh = () => +wfS().sh || 7;                                                // hours of sleep
+/* Sleep time of day k, in minutes from its midnight: tomorrow's wake-up (Fajr − wk) minus the hours of sleep. */
+function wfSleepAt(k) { const d = fromKey(k), t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 12); return 1440 + hm(prayTimes(t).fajr) - wfWk() - Math.round(wfSh() * 60); }
 const wfW0 = () => +wfS().w0 || 92.45;
 /* The wolf day starts 1 hour before waking up, so a late night still counts for the day before. */
 function wfKey(n = new Date()) {
@@ -97,31 +99,31 @@ function wfPlan(k) {
   }
   nx(mk("zikr", "rel", "📿", "Dhikr", "steps", 10, {steps:Z.zikr}));
   if (cur <= 790) nx(mk("nap", "rel", "😴", "Qaylulah", "deed", 20, {sub:tr("A short nap, 20 min. A sunnah.")}));
-  // Work: 13:30 → 18:00, the 3 jobs together
-  for (const j of ["vx", "rs", "xd"]) { const [ic, nm] = WJOBS[j]; at(mk(j, "work", ic, nm, "job", 270, {par:"work", keep:1, sub:"13:30 → 18:00"}), 810); }
+  // Work: 13:30 → Maghrib, the 3 jobs together
+  for (const j of ["vx", "rs", "xd"]) { const [ic, nm] = WJOBS[j]; at(mk(j, "work", ic, nm, "job", Math.max(60, pm("maghrib") - 810), {par:"work", keep:1, sub:"13:30 → " + tr("Maghrib") + " " + P.maghrib}), 810); }
   fx(mk("asr", "rel", "🕌", "Asr", "steps", 20, {steps:pray("asr", "Asr"), win:"until Maghrib"}), pm("asr"), pm("maghrib"));
   tie(mk("eve", "rel", "🌇", "Evening adhkar", "steps", 15, {steps:Z.eve}), "asr");
   if (fri) fx(mk("fridua", "rel", "🤲", "Friday hour", "steps", 15, {steps:[zDeed("Make dua before Maghrib", "On Friday there is an hour when dua is answered: look for it at the end of the day. (Abu Dawud)")]}), pm("maghrib") - 25);
   const ms = pray("maghrib", "Maghrib"); if (fast) ms.splice(1, 0, ...WIF);
   fx(mk("maghrib", "rel", "🕌", "Maghrib", "steps", 20, {steps:ms, win:"until Isha"}), pm("maghrib"), pm("isha"));
-  tie(mk("meal2", "food", "🍗", "Meal 2", "deed", 15, {sub:tr("300 g chicken + 100 g rice")}), "maghrib");
+  // Evening: home 30 min after Maghrib, then meal 2
+  at(mk("home", "rel", "🏠", "Back home", "steps", 5, {steps:Z.home}), pm("maghrib") + 30);
+  nx(mk("meal2", "food", "🍗", "Meal 2", "deed", 15, {sub:tr("300 g chicken + 100 g rice")}));
   tie(mk("vit2", "food", "💊", "Vitamin C + Zinc", "deed", 2, {sub:tr("With meal 2")}), "meal2");
-  // Evening
-  at(mk("home", "rel", "🏠", "Back home", "steps", 5, {steps:Z.home}), 1080);
+  nx(mk("med", "learn", "🩺", "Medicine · 1 hour", "deed", 60, {min:60, sub:tr("Between meal 2 and meal 3")}));
   fx(mk("isha", "rel", "🕌", "Isha", "steps", 30, {steps:pray("isha", "Isha", 1), win:"until midnight"}), pm("isha"), Math.round((pm("maghrib") + pm("fajr") + 1440) / 2));
   nx(mk("rstudy", "learn", "📿", "Religion study · 30 min", "deed", 30, {min:30}));
-  nx(mk("med", "learn", "🩺", "Medicine · 1 hour", "deed", 60, {min:60, sub:tr("Between meal 2 and meal 3")}));
   if (Z.extra) nx(mk("extra", "rel", "⭐", "My extras", "steps", 5, {steps:Z.extra}));
   nx(mk("rizq", "rel", "💰", "Rizq & barakah", "steps", 15, {steps:Z.rizq}));
   nx(mk("night", "rel", "🌙", "Night prayer", "steps", 50, {steps:Z.night}));
   nx(mk("dua", "rel", "🤲", "Duaa · 1 hour", "steps", 60, {steps:Z.dua}));
-  fx(mk("meal3", "food", "🍗", "Meal 3", "deed", 15, {par:"n22", sub:tr("300 g chicken + 100 g rice")}), 1320);
+  const sl = wfSleepAt(k);
+  fx(mk("meal3", "food", "🍗", "Meal 3", "deed", 15, {par:"n22", sub:tr("300 g chicken + 100 g rice")}), sl - 30);
   tie(mk("vit3", "food", "💊", "Magnesium", "deed", 2, {sub:tr("Helps you sleep")}), "meal3");
-  at(mk("read", "read", "📖", "Reading · 30 min", "read", 30, {par:"n22", sub:S.book ? "📘 " + S.book : tr("Phone away, any book you like")}), 1320);
+  at(mk("read", "read", "📖", "Reading · 30 min", "read", 30, {par:"n22", sub:S.book ? "📘 " + S.book : tr("Phone away, any book you like")}), sl - 30);
   const ss = (Z.sleep || []).filter(s => !String(s[0]).startsWith("Intend to fast"));
   if (fastT) ss.splice(3, 0, zDeed(tr("Intend to fast tomorrow") + (whyT ? " · " + tr(whyT) : ""), "Set your alarm for suhoor."));
-  const sl = hm(wfSleep()) < 720 ? hm(wfSleep()) + 1440 : hm(wfSleep());
-  at(mk("sleep", "rel", "😴", "Sleep", "steps", 10, {steps:ss, last:1}), sl);
+  at(mk("sleep", "rel", "😴", "Sleep", "steps", 10, {steps:ss, last:1, sub:tr("{0} hours of sleep", wfSh())}), sl);
   T.forEach((t, i) => { t.o = i; });
   return T.sort((a, b) => (a.last || 0) - (b.last || 0) || a.at - b.at || a.o - b.o);
 }
@@ -284,7 +286,7 @@ function wfSetDlg() {
     <p class="note" style="margin:0">⏰ ${tr("Prayer times are for Sulaymaniyah and change every day.")}</p>
     <label class="f">${tr("Wake up: minutes before Fajr")}<input type="number" name="wk" min="0" max="180" value="${wfWk()}" required></label>
     <label class="f">🏋️ ${tr("Gym")}<input type="time" name="gym" value="${wfGym()}" required></label>
-    <label class="f">😴 ${tr("Sleep")}<input type="time" name="sleep" value="${wfSleep()}" required></label>
+    <label class="f">😴 ${tr("Hours of sleep")}<input type="number" name="sh" min="4" max="10" step="0.5" value="${wfSh()}" required></label>
     <label class="f">🏁 ${tr("Day 1 of the program")}<input type="date" name="start" value="${wfStart()}" required></label>
     <label class="f">⚖️ ${tr("Start weight (kg)")}<input type="text" name="w0" inputmode="decimal" value="${wfW0()}" required></label>
   </div><footer><button class="btn pri" type="submit">${tr("Save")}</button></footer></form>`);
@@ -395,7 +397,7 @@ document.addEventListener("submit", e => {
   const f = e.target; if (!/^wf[a-z]F$/.test(f.id)) return; e.preventDefault();
   const k = wfKey(), v = n => (f.elements[n] ? f.elements[n].value : "").trim();
   if (f.id === "wfwF") { const w = Math.round(parseFloat(v("w").replace(",", ".")) * 100) / 100; if (!(w >= 30 && w <= 300)) return toast(tr("Write your weight in kg.")); const d = wfGet(k); d.w = w; closeDlg(); const t = wfTask(k, "gw"); if (t && !d.d.gw && wfIsOpen(k, "gw")) wfMarkDone(k, t); else { save(); render(); } return; }
-  if (f.id === "wfsF") { const w0 = parseFloat(v("w0").replace(",", ".")); wfSet({wk:Math.max(0, Math.min(180, +v("wk") || 0)), gym:v("gym") || "07:00", sleep:v("sleep") || "22:30", start:v("start") || "2026-12-26", w0:w0 > 30 ? w0 : 92.45}); closeDlg(); toast("✓"); render(); return; }
+  if (f.id === "wfsF") { const w0 = parseFloat(v("w0").replace(",", ".")); wfSet({wk:Math.max(0, Math.min(180, +v("wk") || 0)), gym:v("gym") || "07:00", sh:Math.max(4, Math.min(10, parseFloat(v("sh")) || 7)), start:v("start") || "2026-12-26", w0:w0 > 30 ? w0 : 92.45}); closeDlg(); toast("✓"); render(); return; }
   if (f.id === "wfjF") { const j = f.dataset.j, t = v("t"); if (!t || !WJOBS[j]) return; const S = wfS(), jt = {...(S.jt || {})}; jt[j] = [...(jt[j] || []), {id:uid("j"), t}]; wfSet({jt}); wfJobDlg(k, j); setTimeout(() => { const i = $("#wfjF input"); if (i) i.focus(); }, 30); return; }
   if (f.id === "wfbF") { const t = v("t"); if (!t) return; wfSet({book:t}); toast("📘 ✓"); wfReadDlg(); render(); return; }
 });
