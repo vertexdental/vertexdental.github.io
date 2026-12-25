@@ -844,8 +844,8 @@ function wolfScene(on) {
 const WIN = ["Salary", "Business", "Gift", "Other"], WOUT = ["Food", "Transport", "Home", "Family", "Health", "Shopping", "Bills", "Other"];
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 function vWolf() {
-  // New design (Dec 2026): js/wolf.js. The old trip, week, diary, ideas, to-do and money are hidden, their data is kept.
-  return wfView();
+  // Simple to-do list (26 Dec 2026): js/wolf.js. Old Wolf data is kept but not shown.
+  return wlView();
 }
 /* The Wolf: Religion. One doc a day (k:"rel", t: ticks, rk: night rakah, du: dua minutes); extras k:"relx"; settings k:"relset". */
 const SUNNAH = ["Say Bismillah before you eat, and eat with your right hand.", "Use the miswak before you pray.", "Smile at people. A smile is charity.", "Say Salam first to everyone you meet.", "Read Ayat al-Kursi after every fard prayer.",

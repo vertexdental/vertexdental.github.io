@@ -607,6 +607,17 @@ dialog .wfr{background:var(--panel);color:var(--ink)}
 .n1 .wfb.av{--s:min(232px,70vw)}.n2 .wfb.av{--s:min(150px,40vw)}
 .wfbi{position:absolute;right:2px;bottom:2px;width:30%;height:30%;max-width:46px;max-height:46px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:min(22px,6vw);background:#0b0b12;border:3px solid var(--c);box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .zkb.hasav{position:relative;overflow:hidden;isolation:isolate}.zkb .avbg{position:absolute;left:0;right:0;bottom:0;width:100%;height:100%;z-index:-2;opacity:.75;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 35%);mask-image:linear-gradient(180deg,transparent 0,#000 35%)}.zkb.hasav::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(5,8,16,.6) 0%,rgba(5,8,16,.25) 50%,rgba(5,8,16,0) 100%)}.zkb.hasav .zke,.zkb.hasav .zkk,.zkb.hasav .zka,.zkb.hasav .zkdeed{text-shadow:0 1px 3px #000,0 0 12px #000}.zkb.hasav.long .avbg{opacity:.3}
+.wl{max-width:640px;margin:0 auto}.wlh h1{margin:0;font-size:28px;letter-spacing:1px}.wlh p{margin:2px 0;color:var(--soft);font-size:14px}
+.wlsum{display:flex;gap:14px;align-items:center;margin:12px 0;padding:14px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+.wlring{flex:none;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,var(--panel) 78%,transparent 80%),conic-gradient(#22c55e var(--p),rgba(255,255,255,.12) 0)}.wlring b{font-size:18px}
+.wlsi{min-width:0}.wlsi p{margin:6px 0 0;font-size:14px}.wldots{display:flex;gap:6px}.wldots i{width:22px;height:22px;border-radius:50%;background:conic-gradient(#22c55e var(--p),rgba(255,255,255,.14) 0)}.wldots i.now{outline:2px solid #facc15;outline-offset:2px}
+.wll{display:grid;gap:8px;margin:0 0 14px}.wlsub{margin:-6px 0 8px;font-size:13px}
+.wlr{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 12px;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit;text-align:start;cursor:pointer}
+.wlr.new{border-color:#facc15;box-shadow:0 0 0 1px #facc15 inset}.wlr.ok{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.5)}.wlr.ok .wlb>b{text-decoration:line-through;opacity:.75}
+.wli{flex:none;font-size:24px;width:30px;text-align:center}.wlb{flex:1;min-width:0;display:block}.wlb>b{display:block;font-size:16px}.wlb small{display:block;color:var(--soft);font-size:12.5px;margin-top:2px}.wlb em{font-style:normal;font-size:11px;font-weight:800;color:#facc15}
+.wlc{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;background:transparent;padding:0}.wlr.ok .wlc,.wlt.ok .wlc{background:#22c55e;border-color:#22c55e}
+.wlp{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}.wlp button{border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.04);color:inherit;font:inherit;padding:6px 2px;cursor:pointer;display:grid;gap:1px;min-height:46px}.wlp b{font-size:12px}.wlp small{font-size:10.5px;color:var(--soft);margin:0}.wlp button.on{background:#16a34a;border-color:#16a34a;color:#fff}.wlp button.on small{color:#dcfce7}
+.wlt{cursor:default}.wlt .x{flex:none}.wladd{display:flex;gap:8px;margin:0 0 30px}.wladd input{flex:1;min-width:0;height:48px;border-radius:14px;padding:0 14px}.wladd .btn{width:52px;height:48px;font-size:22px}
 </style>
 </head>
 <body>
@@ -623,7 +634,7 @@ dialog .wfr{background:var(--panel);color:var(--ink)}
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 61;
+const APPV = 62;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -631,11 +642,10 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=61"></script>
-<script src="js/ku.js?v=61"></script>
-<script src="js/core.js?v=61"></script>
-<script src="js/views.js?v=61"></script>
-<script src="js/ahmad.js?v=61"></script>
-<script src="js/wolf.js?v=61"></script>
+<script src="js/ar.js?v=62"></script>
+<script src="js/ku.js?v=62"></script>
+<script src="js/core.js?v=62"></script>
+<script src="js/views.js?v=62"></script>
+<script src="js/wolf.js?v=62"></script>
 </body>
 </html>
