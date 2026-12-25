@@ -671,5 +671,10 @@ const AR = {
 "Water a day":"الماء يومياً",
 "Review stands":"ستاندات التقييم",
 "Set your alarm for suhoor.":"اضبط المنبه للسحور.",
-"Day 1. A clean start!":"اليوم الأول. بداية نظيفة!"
+"Day 1. A clean start!":"اليوم الأول. بداية نظيفة!",
+"Full day":"اليوم كاملاً",
+"see every step until sleep":"شاهد كل خطوة حتى النوم",
+"steps":"خطوات",
+"Opens at its time":"يفتح في وقته",
+"Same time as another step":"في نفس وقت خطوة أخرى"
 };

@@ -211,6 +211,7 @@ function wfView() {
   ${U.wfdl ? `<div class="wfl">${dl.length ? dl.map(t => { const s = st(t.id), on = !!g[t.id]; return `<div class="wfr${s === 1 ? "" : " no"}"><span>${s === 1 ? "✅" : "❌"}</span><span dir="auto">${t.ic} ${esc(tr(t.nm))}</span>${s === 1 ? `<button class="wfgb${on ? " on" : ""}" type="button" data-a="wfgame" data-v="${t.id}" aria-pressed="${on}" aria-label="THE GAME">🎮${on ? " ✓" : ""}</button>` : "<span></span>"}<button class="linkbtn" type="button" data-a="wfundo" data-v="${t.id}" aria-label="${tr("Undo")}">↩</button></div>`; }).join("") : `<p class="muted" style="margin:0">${tr("Nothing yet")}</p>`}</div>` : ""}
   <div class="wfbtns"><button class="btn" type="button" data-a="wfarch">🗂 ${tr("Archive")}</button><button class="btn" type="button" data-a="wfweek" data-v="0">📊 ${tr("Week")}</button><button class="btn" type="button" data-a="wfset">⚙️ ${tr("Times")}</button></div>
   <div class="wfbtns two"><button class="btn" type="button" data-a="rlset">🔁 ${tr("Qada")} <b dir="ltr">${num(qd)}</b>/<span dir="ltr">${num(qg)}</span></button><button class="btn" type="button" data-a="zkx">⭐ ${tr("My extras")}</button></div>
+  <button class="btn wide wfpb" type="button" data-a="wfplan" data-v="${k < wfStart() ? wfStart() : k}">📋 ${tr("Full day")}: ${tr("see every step until sleep")}</button>
   <h2 class="wsec">🎯 ${tr("Fast & important")}</h2>${wMatrix()}
   <p class="rlay" dir="auto">﴿ لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ ۚ إِنَّ اللَّهَ يَغْفِرُ الذُّنُوبَ جَمِيعًا ﴾<small>${tr("Do not lose hope in the mercy of Allah. Allah forgives all sins. (Az-Zumar 53)")}</small></p></div>`;
 }
@@ -287,6 +288,15 @@ function wfSetDlg() {
     <label class="f">🏁 ${tr("Day 1 of the program")}<input type="date" name="start" value="${wfStart()}" required></label>
     <label class="f">⚖️ ${tr("Start weight (kg)")}<input type="text" name="w0" inputmode="decimal" value="${wfW0()}" required></label>
   </div><footer><button class="btn pri" type="submit">${tr("Save")}</button></footer></form>`);
+}
+/* The whole day plan, for any day (also future days), to check it before you start */
+function wfPlanDlg(k) {
+  const T = wfPlan(k), d0 = fromKey(k), sh = n => dayKey(new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + n, 12)), G = wfGymDay(k);
+  openDlg(`<div class="dlg">${dhead("📋 " + tr("Full day"))}<div class="in">
+    <div class="wfwh"><button class="btn sm" type="button" data-a="wfplan" data-v="${sh(-1)}" aria-label="${tr("Before")}">‹</button><b>${esc(d0.toLocaleDateString(loc(), {weekday:"long", day:"numeric", month:"short"}))}</b><button class="btn sm" type="button" data-a="wfplan" data-v="${sh(1)}" aria-label="${tr("Next")}">›</button></div>
+    <p class="wfc1">${G.n < 0 ? "🏁 " + tr("Starts in {0} days", -G.n) : "🏋️ " + tr("Week {0}", G.wk) + " · " + tr("Day {0} of 42", G.n + 1)} · ${T.length} ${tr("steps")}</p>
+    <div class="wfl">${T.map(t => `<div class="wfp" style="--c:${WLN[t.ln][2]}"><b dir="ltr">${mm2t(t.at)}</b><span class="wfpi">${t.ic}</span><span><b dir="auto">${esc(tr(t.nm))}</b>${t.sub ? `<small dir="auto">${esc(t.sub)}</small>` : ""}${t.fx ? `<small>🕌 ${tr("Opens at its time")}</small>` : ""}${t.par ? `<small>⏸ ${tr("Same time as another step")}</small>` : ""}</span></div>`).join("")}</div>
+  </div></div>`);
 }
 /* The archive: every day, newest first */
 function wfArchDlg() {
@@ -371,6 +381,7 @@ Object.assign(A, {
   wfdl() { U.wfdl = !U.wfdl; render(); },
   wfwh() { wfWDlg(wfKey()); },
   wfarch() { wfArchDlg(); },
+  wfplan(k) { wfPlanDlg(k); },
   wfday(k) { wfDayDlg(k); },
   wfweek(o) { wfWeekDlg(o); },
   wfset() { wfSetDlg(); },

@@ -670,5 +670,10 @@ const KU = {
 "Water a day":"ئاو لە ڕۆژێکدا",
 "Review stands":"ستاندی هەڵسەنگاندن",
 "Set your alarm for suhoor.":"ئەلارم بۆ پارشێو دابنێ.",
-"Day 1. A clean start!":"ڕۆژی یەکەم. دەستپێکێکی پاک!"
+"Day 1. A clean start!":"ڕۆژی یەکەم. دەستپێکێکی پاک!",
+"Full day":"هەموو ڕۆژەکە",
+"see every step until sleep":"هەموو هەنگاوەکان تا خەوتن ببینە",
+"steps":"هەنگاو",
+"Opens at its time":"لە کاتی خۆیدا دەکرێتەوە",
+"Same time as another step":"هاوکاتە لەگەڵ هەنگاوێکی تر"
 };
