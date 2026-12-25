@@ -800,7 +800,89 @@ dialog .wfr{background:var(--panel);color:var(--ink)}
 .sk .stg button{background:var(--in);border-color:var(--ln)}
 .sk .err{border-radius:12px}
 .sk .afoot{margin:16px 0 0;text-align:center;font-size:12px;color:var(--soft)}
-@media (prefers-reduced-motion:reduce){.sk *{animation:none!important}}
+/* ---------- Login v5: full-screen sky, glass form, motion ---------- */
+.auth.sk{display:flex;flex-direction:column;min-height:100dvh;background:var(--bg)}
+.sk-art{position:fixed;inset:0;height:auto}
+.sk-mt{height:38vh;min-height:220px}
+.sk-sun.dawn,.sk-sun.dusk{bottom:calc(38vh - 70px)}
+.sk-head{height:auto;flex:0 0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 20px 0;text-align:center}
+.sk .alang{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));inset-inline-end:14px;z-index:2}
+.sk-logo{position:relative;display:block;width:min(300px,74vw);margin:34px auto 0;background:none;box-shadow:none;padding:0;border-radius:0;animation:skLogoIn 1.1s cubic-bezier(.2,.9,.25,1.1) both}
+.sk-logo img{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 22px #0008)}
+.sk-shine{position:absolute;inset:0;-webkit-mask:url(img/logo-dark.png) center/100% 100% no-repeat;mask:url(img/logo-dark.png) center/100% 100% no-repeat;background:linear-gradient(110deg,transparent 35%,#ffffffd0 50%,transparent 65%);background-size:250% 100%;animation:skShine 5s ease-in-out 1.2s infinite}
+@keyframes skShine{0%{background-position:120% 0}35%,100%{background-position:-120% 0}}
+@keyframes skLogoIn{from{opacity:0;transform:translateY(-24px) scale(.9);filter:blur(6px)}}
+.sk-chip{margin-top:16px;animation:skUp .7s .25s cubic-bezier(.2,.8,.2,1) both}
+.sk .ah{margin:10px 0 0;font-size:30px;animation:skUp .8s .35s cubic-bezier(.2,.8,.2,1) both}
+.sk .lead{margin:6px 0 0;animation:skUp .8s .45s cubic-bezier(.2,.8,.2,1) both}
+.sk.new .sk-logo{width:min(220px,58vw);margin-top:30px}.sk.new .ah{font-size:24px}.sk.new .sk-chip{display:none}
+@keyframes skUp{from{opacity:0;transform:translateY(18px)}}
+.sk-card{margin:auto 12px calc(12px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);max-width:480px;align-self:center;padding:16px 16px 12px;border-radius:26px;background:color-mix(in srgb,var(--bg) 66%,transparent);border:1px solid #ffffff1f;backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 -10px 50px #0006;animation:skCard .9s .2s cubic-bezier(.2,.9,.2,1) both}
+.sk-head+.sk-card{margin-top:auto}
+@keyframes skCard{from{opacity:0;transform:translateY(60px) scale(.97)}}
+.sk-card .stack{gap:12px}
+.sk-card .stack>*{animation:skUp .6s cubic-bezier(.2,.8,.2,1) both}
+.sk-card .stack>*:nth-child(1){animation-delay:.35s}.sk-card .stack>*:nth-child(2){animation-delay:.42s}.sk-card .stack>*:nth-child(3){animation-delay:.49s}.sk-card .stack>*:nth-child(4){animation-delay:.56s}.sk-card .stack>*:nth-child(5){animation-delay:.63s}.sk-card .stack>*:nth-child(6){animation-delay:.7s}.sk-card .stack>*:nth-child(7){animation-delay:.77s}.sk-card .stack>*:nth-child(8){animation-delay:.84s}.sk-card .stack>*:nth-child(9){animation-delay:.91s}
+.auth.sk .aw input[type]{height:48px}
+.sk .gbtn{height:48px}.auth.sk .btn.pri{height:52px}
+.sk .afoot{margin-top:10px}
+.sk .orline{margin:0}
+/* sliding tab pill */
+.sk .atabs{position:relative;margin-bottom:14px;isolation:isolate}
+.sk .atabs .atpill{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:9px;background:linear-gradient(90deg,var(--b1),var(--b2));box-shadow:0 4px 14px #0004;transition:transform .45s cubic-bezier(.3,1.3,.5,1);z-index:-1}
+[dir=rtl] .sk .atabs .atpill{left:auto;right:4px}
+.sk .atabs[data-pos=new] .atpill{transform:translateX(100%)}
+[dir=rtl] .sk .atabs[data-pos=new] .atpill{transform:translateX(-100%)}
+.sk .atabs button[aria-pressed=true]{background:none!important;color:#1b1230;transition:color .3s}
+.sk.ev-christmas .atabs button[aria-pressed=true],.sk.ev-flag .atabs button[aria-pressed=true]{color:#fff}
+/* busy button and leaving */
+.skgo{position:relative}
+.skgo span{transition:opacity .25s,transform .25s}
+.skgo .spin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:7px;opacity:0;transition:opacity .25s}
+.skgo .spin b{width:9px;height:9px;border-radius:50%;background:currentColor;animation:skDot 1s ease-in-out infinite}
+.skgo .spin b:nth-child(2){animation-delay:.15s}.skgo .spin b:nth-child(3){animation-delay:.3s}
+@keyframes skDot{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-7px);opacity:1}}
+.skgo.busy span{opacity:0;transform:scale(.8)}.skgo.busy .spin{opacity:1}
+.gbtn.busy{opacity:.75;animation:skPulse 1s ease-in-out infinite}
+@keyframes skPulse{50%{transform:scale(.98)}}
+.sk-out .sk-card{animation:skCardOut .8s cubic-bezier(.6,0,.4,1) forwards}
+.sk-out .sk-head{animation:skHeadOut .9s cubic-bezier(.6,0,.4,1) forwards}
+.sk-out .sk-art{animation:skArtOut 1s ease forwards}
+@keyframes skCardOut{to{opacity:0;transform:translateY(120px) scale(.94)}}
+@keyframes skHeadOut{40%{transform:scale(1.06)}to{opacity:0;transform:scale(1.15) translateY(-20px);filter:blur(4px)}}
+@keyframes skArtOut{to{transform:scale(1.12);opacity:0}}
+.shake{animation:skShake .5s cubic-bezier(.36,.07,.19,.97)!important}
+@keyframes skShake{20%,80%{transform:translateX(-4px)}30%,70%{transform:translateX(7px)}40%,60%{transform:translateX(-9px)}50%{transform:translateX(9px)}}
+.sk .err{animation:skUp .45s cubic-bezier(.2,.8,.2,1) both}
+/* every button in the app: press in, ripple, pop */
+button,.btn,.chip,.li[data-a]{transition:transform .18s cubic-bezier(.3,1.4,.5,1),filter .2s}
+button:active,.btn:active,.chip:active,.li[data-a]:active{transform:scale(.96);filter:brightness(1.08)}
+.rip{position:absolute;border-radius:50%;background:radial-gradient(circle,#ffffff80 0,#ffffff30 40%,transparent 70%);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none;z-index:0}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.pop{animation:pop2 .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop2{40%{transform:scale(.85)}}
+/* pages: fade out on leave, pieces come in one by one */
+main.wrap.out{opacity:0;transform:translateY(10px) scale(.99);transition:opacity .2s,transform .2s}
+main.wrap.fade>*{animation:skUp .55s cubic-bezier(.2,.8,.2,1) both}
+main.wrap.fade>*:nth-child(2){animation-delay:.06s}main.wrap.fade>*:nth-child(3){animation-delay:.12s}main.wrap.fade>*:nth-child(4){animation-delay:.18s}main.wrap.fade>*:nth-child(5){animation-delay:.24s}main.wrap.fade>*:nth-child(6){animation-delay:.3s}main.wrap.fade>*:nth-child(n+7){animation-delay:.34s}
+.sk.again .sk-logo,.sk.again .sk-chip,.sk.again .ah,.sk.again .lead,.sk.again .sk-card,.sk.again .sk-card .stack>*{animation:none}
+.sk.again .sk-card .stack>.who2,.sk.again .sk-card .stack>.af,.sk.again .sk-card .stack>div:has(.stg){animation:skUp .45s cubic-bezier(.2,.8,.2,1) both}
+.sk-mt{height:90vh;min-height:0}
+.sk-sun.dawn,.sk-sun.dusk{bottom:auto;top:calc(35vh - 30px)}
+.sk-moon,.sk-cres,.sk-sun.day{top:calc(35vh - 44px)}
+.sk.new .sk-logo{width:min(190px,50vw);margin-top:26px}.sk.new .ah{font-size:22px;margin-top:8px}
+.sk.new .sk-card{padding-top:12px}.sk.new .sk-card .stack{gap:10px}.sk.new .afoot{display:none}
+.sk.new .who2 button{padding:8px 10px;gap:2px}.sk.new .who2 button svg{width:22px;height:22px}
+.sk.new .atabs{margin-bottom:10px}
+.sk{--ch:470px}
+.sk-mt{height:170px;bottom:calc(var(--ch) - 40px);transition:bottom .5s cubic-bezier(.3,1,.4,1)}
+.sk-ground{position:absolute;left:0;right:0;bottom:0;height:calc(var(--ch) - 39px);background:var(--m3);transition:height .5s cubic-bezier(.3,1,.4,1)}
+.sk-sun.dawn,.sk-sun.dusk{width:110px;height:110px;margin-left:-55px;top:auto;bottom:calc(var(--ch) - 5px)}
+.sk-moon,.sk-cres,.sk-sun.day{top:auto;bottom:calc(var(--ch) + 92px);width:50px;height:50px;inset-inline-end:26px}
+.sk-cres{box-shadow:-11px 5px 0 0 #f6e3a1}
+.sk-fw{position:absolute;left:0;right:0;top:0;bottom:var(--ch)}
+.sk-logo{margin-top:24px}.sk-chip{margin-top:12px}
+.sk-card{animation-fill-mode:both}
 </style>
 </head>
 <body>
@@ -817,7 +899,7 @@ dialog .wfr{background:var(--panel);color:var(--ink)}
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 71;
+const APPV = 72;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -825,11 +907,12 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=71"></script>
-<script src="js/ku.js?v=71"></script>
-<script src="js/core.js?v=71"></script>
-<script src="js/views.js?v=71"></script>
-<script src="js/sky.js?v=71"></script>
-<script src="js/wolf.js?v=71"></script>
+<script src="js/ar.js?v=72"></script>
+<script src="js/ku.js?v=72"></script>
+<script src="js/core.js?v=72"></script>
+<script src="js/views.js?v=72"></script>
+<script src="js/sky.js?v=72"></script>
+<script src="js/motion.js?v=72"></script>
+<script src="js/wolf.js?v=72"></script>
 </body>
 </html>

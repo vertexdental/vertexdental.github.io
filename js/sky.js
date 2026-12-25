@@ -87,13 +87,14 @@ function skyArt(S) {
   const tree = S.ev === "christmas" ? `<g transform="translate(318 132)"><path d="M0-46 18-14H8l14 18H6l16 20h-44l16-20h-16l14-18h-10z" fill="#166534"/><rect x="-3" y="24" width="6" height="8" fill="#78350f"/><path d="M0-52l2.4 5 5.4.6-4 3.6 1.1 5.3L0-40.2-4.9-37.5l1.1-5.3-4-3.6 5.4-.6z" fill="#fde047" class="sk-star"/>${r(9, i => `<circle class="sk-bulb" style="animation-delay:-${(i * .3).toFixed(1)}s" cx="${[-6, 6, -10, 9, -2, -14, 13, 2, -8][i]}" cy="${[-30, -26, -12, -8, -16, 6, 10, 2, 18][i]}" r="2.2" fill="${["#f87171", "#fde047", "#60a5fa", "#f472b6"][i % 4]}"/>`)}</g>` : "";
   const tooth = S.ev === "dentist" ? `<g class="sk-tooth" transform="translate(312 96) scale(.5)"><path d="M60 16c-10 0-15 5-24 5S20 15 14 25c-6 11-2 24 2 34 4 11 4 33 13 40 7 5 10-9 12-19 2-9 6-15 19-15s17 6 19 15c2 10 5 24 12 19 9-7 9-29 13-40 4-10 8-23 2-34-6-10-13-4-22-4s-14-5-24-5z" fill="#fff" stroke="#0b1026" stroke-width="4"/><circle cx="44" cy="38" r="6" fill="#0b1026"/><circle cx="76" cy="38" r="6" fill="#0b1026"/><path d="M46 50q14 12 28 0" fill="none" stroke="#0b1026" stroke-width="4" stroke-linecap="round"/></g>` : "";
   const lant = S.ev === "ramadan" ? `<div class="sk-lant">${r(3, i => `<span style="left:${[14, 74, 44][i]}%;--l:${[54, 34, 74][i]}px;animation-delay:-${i * .8}s"><i></i></span>`)}</div>` : "";
-  const fw = S.ev === "eid" || S.ev === "newyear" ? `<div class="sk-fw">${r(4, k => `<div class="burst" style="left:${[18, 72, 46, 88][k]}%;top:${[50, 46, 60, 62][k]}%;animation-delay:-${k * .7}s;--c:${["#fde047", "#f472b6", "#60a5fa", "#4ade80"][k]}">${r(12, i => `<i style="transform:rotate(${i * 30}deg)"></i>`)}</div>`)}</div>` : "";
+  const fw = S.ev === "eid" || S.ev === "newyear" ? `<div class="sk-fw">${r(4, k => `<div class="burst" style="left:${[16, 78, 50, 88][k]}%;top:${[16, 12, 28, 34][k]}%;animation-delay:-${k * .7}s;--c:${["#fde047", "#f472b6", "#60a5fa", "#4ade80"][k]}">${r(12, i => `<i style="transform:rotate(${i * 30}deg)"></i>`)}</div>`)}</div>` : "";
   const mts = `<svg class="sk-mt" viewBox="0 -50 390 250" preserveAspectRatio="none" aria-hidden="true">
     <path class="m1" d="M0 120 60 60l40 30 50-70 60 80 40-40 60 50 40-30 40 40v120H0z"/>${caps}${fire}${flag}
     <path class="m2" d="M0 150l70-50 50 40 60-60 70 70 50-30 90 50v20H0z"/>
     <path class="m3" d="M0 175l90-30 80 25 90-35 130 40v25H0z"/>${flowers}${lights}${tree}${tooth}</svg>`;
+  const ground = `<div class="sk-ground"></div>`;
   const fall = S.w === "snow" ? `<div class="sk-snow"></div><div class="sk-snow b"></div>` : S.wet ? `<div class="sk-rain"></div>` : "";
-  return `<div class="sk-sky"></div>${stars}${orb}${clouds}${fw}${lant}${S.w === "fog" ? `<div class="sk-fog"></div>` : ""}${mts}${fall}${S.w === "storm" ? `<div class="sk-flash"></div>` : ""}${dim ? `<div class="sk-gloom"></div>` : ""}`;
+  return `<div class="sk-sky"></div>${stars}${orb}${clouds}${fw}${lant}${S.w === "fog" ? `<div class="sk-fog"></div>` : ""}${mts}${ground}${fall}${S.w === "storm" ? `<div class="sk-flash"></div>` : ""}${dim ? `<div class="sk-gloom"></div>` : ""}`;
 }
 const skyCls = S => `auth sk ph-${S.phase} w-${S.w} s-${S.season}${S.ev ? " ev-" + S.ev : ""}`;
 
@@ -103,5 +104,12 @@ function skyRefresh() {
   const S = skyState(), isNew = root.classList.contains("new");
   root.className = skyCls(S) + (isNew ? " new" : "");
   const a = document.getElementById("skyArt"), c = document.getElementById("skyChip");
-  if (a) a.innerHTML = skyArt(S); if (c) c.innerHTML = skyChip(S);
+  if (a) a.innerHTML = skyArt(S); if (c) c.innerHTML = skyChip(S); skyFit();
 }
+
+/* Put the mountains right on top of the form, whatever its height */
+function skyFit() {
+  const root = document.getElementById("skyRoot"), card = root && root.querySelector(".sk-card"); if (!card) return;
+  root.style.setProperty("--ch", (window.innerHeight - card.getBoundingClientRect().top) + "px");
+}
+window.addEventListener("resize", skyFit);

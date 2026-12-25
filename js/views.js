@@ -117,14 +117,26 @@ function vxBar(p) {
   const on = p === "o/ok" ? "o/ok" : p === "x/map" ? "x/map" : "o/ds", n = okCount();
   return `<div class="chips vxbar" data-keep="vx" style="margin:0 0 6px">${[["o/ds", "📊 D&S"], ["o/ok", "✅ " + tr("Approve") + (n ? ` <span class="pill p-pending">${n}</span>` : "")], ["x/map", "🗺️ " + tr("Survey")], ["shop", "🛍️ " + tr("Shop")]].map(([k, l]) => `<a class="chip" href="#${k}" aria-pressed="${on === k}">${l}</a>`).join("")}</div>`;
 }
+/* While the sign-in animation plays, wait before showing the next page */
+let AUTHHOLD = false;
+async function authDone(ok) {
+  const root = $("#skyRoot");
+  if (ok && root && !NEEDV) {
+    uiSound("ok"); root.classList.add("sk-out"); await new Promise(r => setTimeout(r, 950));
+    AUTHHOLD = false; loadCart(); location.hash = PAGES[ME.role] ? HOME(ME.role) : "#shop"; render(); toast(tr("Welcome, {0}", ME.name)); return;
+  }
+  AUTHHOLD = false; render();
+  if (U.err) { uiSound("no"); const c = $(".sk-card"); if (c) { c.classList.add("shake"); setTimeout(() => c.classList.remove("shake"), 600); } }
+}
 function render() {
+  if (AUTHHOLD) return;
   if (typeof stockSeed1 === "function") { stockSeed1(); stockSeed2(); txClean1(); }
   const r = route(), app = $("#app");
   const keep = {}; app.querySelectorAll("[data-keep]").forEach(e => { keep[e.dataset.keep] = e.scrollLeft; });
   document.body.classList.toggle("has-dock", r.k !== "auth");
   if (!READY) { document.body.classList.remove("has-dock"); app.innerHTML = `<div class="splash" role="status"><div class="glow"></div><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="slogo"><span class="ring"></span><span class="ring r2"></span><span class="ic"><img src="img/icon-512.png" alt="Vertex Dental Supply"></span></div><div class="name" dir="ltr"><span style="animation-delay:0.45s">V</span><span style="animation-delay:0.53s">E</span><span style="animation-delay:0.61s">R</span><span style="animation-delay:0.69s">T</span><span style="animation-delay:0.77s">E</span><span style="animation-delay:0.85s">X</span></div><div class="vsub" dir="ltr">DENTAL SUPPLY</div><div class="bar"><i></i></div><div class="tips"><span>${tr("Getting your shop ready…")}</span><span>${tr("Loading the latest prices…")}</span><span>${tr("Almost there…")}</span></div></div>`; lastR = ""; return; }
   if (NEEDV && ME) { document.body.classList.remove("has-dock"); app.innerHTML = vVerify(); lastR = ""; pageBg({k:"auth"}); return; }
-  if (r.k === "auth") { app.innerHTML = vAuth(); lastR = ""; wolfScene(false); pageBg(r); afterRender(); return; }
+  if (r.k === "auth") { const again = !!$("#skyRoot"); app.innerHTML = vAuth(); if (again) { const k = $("#skyRoot"); if (k) k.classList.add("again"); } skyFit(); setTimeout(skyFit, 1200); lastR = ""; wolfScene(false); pageBg(r); afterRender(); return; }
   let nav, body, bar = "";
   if (r.k === "work") {
     nav = navOf(ME.role).map(([k, l, ic, sub = []]) => ({href:"#" + k, l, ic, on:k === r.p || sub.includes(r.p), n:k.endsWith("/ok") || k === "o/ds" ? okCount() : 0}));
@@ -137,7 +149,7 @@ function render() {
     if (!PAGES[ME.role] && r.p !== "orders" && r.p !== "x/wash") bar = shopBar();
   }
   const links = nav.map(x => `<a href="${x.href}" ${x.on ? 'aria-current="page"' : ""}>${I[x.ic]}<span>${tr(x.l)}</span>${x.n ? `<b class="dot">${x.n}</b>` : ""}</a>`).join("");
-  app.innerHTML = `${topBar(r.k === "work", links)}<main class="wrap fade">${body}</main>${bar}<nav class="dock" aria-label="${tr("Menu")}">${links}</nav>`;
+  app.innerHTML = `${topBar(r.k === "work", links)}<main class="wrap${r.k + r.p !== lastR ? " fade" : ""}">${body}</main>${bar}<nav class="dock" aria-label="${tr("Menu")}">${links}</nav>`;
   app.querySelectorAll("[data-keep]").forEach(e => {
     if (keep[e.dataset.keep] !== undefined) e.scrollLeft = keep[e.dataset.keep];
     const on = e.querySelector('[aria-pressed="true"]');
@@ -195,11 +207,11 @@ function vAuth() {
   const lng = `<div class="alang" role="group" aria-label="Language">${LANGS.map(([k, l]) => `<button type="button" data-a="lang" data-v="${k}" aria-pressed="${lang === k}" lang="${k === "ku" ? "ckb" : k}">${k === "en" ? "EN" : k === "ar" ? "ع" : "کو"}</button>`).join("")}</div>`;
   const S = skyState(), T = skyText(S, isNew); skyFetch();
   return `<div class="${skyCls(S)}${isNew ? " new" : ""}" id="skyRoot"><div class="sk-art" id="skyArt" aria-hidden="true">${skyArt(S)}</div>
-    <div class="sk-head"><div class="sk-top"><div class="sk-logo"><img src="img/logo.jpg" alt="Vertex Dental Supply"></div>${lng}</div>
+    <div class="sk-head">${lng}<div class="sk-logo"><img src="img/logo-dark.png" alt="Vertex Dental Supply"><i class="sk-shine"></i></div>
     <div class="sk-chip" id="skyChip">${skyChip(S)}</div>
-    <h1 class="ah">${T.h1}</h1><p class="lead">${T.p}</p></div>
+    <h1 class="ah">${T.h1}</h1>${isNew ? "" : `<p class="lead">${T.p}</p>`}</div>
   <form class="sk-card" id="authF" novalidate>
-    <div class="atabs" role="group"><button type="button" data-a="atab" data-v="in" aria-pressed="${!isNew}">${tr("Sign in")}</button><button type="button" data-a="atab" data-v="new" aria-pressed="${isNew}">${tr("Create account")}</button></div>
+    <div class="atabs" role="group" data-pos="${U.tabFrom || (isNew ? "new" : "in")}"><i class="atpill"></i><button type="button" data-a="atab" data-v="in" aria-pressed="${!isNew}">${tr("Sign in")}</button><button type="button" data-a="atab" data-v="new" aria-pressed="${isNew}">${tr("Create account")}</button></div>
     <div class="stack">
     ${isNew ? `<div class="who2" role="group">
         <button type="button" data-a="who" data-v="doctor" aria-pressed="${U.who === "doctor"}">${I.doctor}${tr("Doctor")}</button>
@@ -213,7 +225,7 @@ function vAuth() {
       ${isNew ? "" : `<button class="linkbtn aforgot" type="button" data-a="forgot">${tr("Forgot password?")}</button>`}
       ${U.err ? `<div class="err" role="alert">${esc(U.err)}</div>` : ""}
       ${U.aok && !isNew ? `<div class="err" role="status" style="background:#0f5132;color:#d1f7e2;border-color:#1f7a4d">📧 ${esc(tr("We sent a link to {0}.", U.aok))}<br>${esc(tr("Open your email. If you don't see it, look in Spam (Junk). Open the link and make a new password."))}</div>` : ""}
-      <button class="btn pri" type="submit">${isNew ? tr("Create account") : tr("Sign in")}</button>
+      <button class="btn pri skgo" type="submit"><span>${isNew ? tr("Create account") : tr("Sign in")}</span><i class="spin"><b></b><b></b><b></b></i></button>
     </div>
     <p class="afoot">Vertex Dental Supply · ${tr("Sulaymaniyah")}</p>
   </form></div>`;
@@ -1437,9 +1449,9 @@ const A = {
   close: closeDlg,
   lang(v) { lang = LANGS.some(x => x[0] === v) ? v : "en"; try { localStorage.setItem("vd-lang", lang); } catch {} applyLang(); closeDlg(); render(); },
   pweye(v, b) { const i = b.parentNode.querySelector("input"); if (!i) return; const show = i.type === "password"; i.type = show ? "text" : "password"; b.classList.toggle("on", show); },
-  atab(v) { U.tab = v; U.err = ""; U.aok = ""; render(); },
-  async gin(v, b) { if (b) b.disabled = true; const e = await googleIn(U.tab === "new" ? U.who : "doctor", U.stage); U.err = e;
-    if (!e && ME && !NEEDV) { loadCart(); location.hash = PAGES[ME.role] ? HOME(ME.role) : "#shop"; toast(tr("Welcome, {0}", ME.name)); } render(); },
+  atab(v) { if (U.tab === v) return; U.tabFrom = U.tab === "new" ? "new" : "in"; U.tab = v; U.err = ""; U.aok = ""; render(); U.tabFrom = ""; requestAnimationFrame(() => requestAnimationFrame(() => { const t = $(".atabs"); if (t) t.dataset.pos = v === "new" ? "new" : "in"; })); },
+  async gin(v, b) { if (b) { b.disabled = true; b.classList.add("busy"); } AUTHHOLD = true; const e = await googleIn(U.tab === "new" ? U.who : "doctor", U.stage); U.err = e;
+    await authDone(!e && ME && !NEEDV); },
   who(v) { U.who = v; render(); },
   ustage(v) { U.stage = +v; render(); },
   menu: menuDlg,
@@ -1809,11 +1821,11 @@ document.addEventListener("submit", async e => {
   }
   if (f.id === "authF") {
     const g = n => f.elements[n] ? f.elements[n].value : "";
-    const btn = f.querySelector('[type=submit]'); btn.disabled = true;
+    const btn = f.querySelector('[type=submit]'); btn.disabled = true; btn.classList.add("busy"); AUTHHOLD = true; const t0 = Date.now();
     if (U.tab === "in") { U.err = await signIn(g("email"), g("pw")); }
     else { const [u, err] = await createUser({name:g("name"), email:g("email"), phone:g("phone"), pw:g("pw"), role:U.who, stage:U.stage}); U.err = err; }
-    if (!U.err) { loadCart(); location.hash = PAGES[ME.role] ? HOME(ME.role) : "#shop"; toast(tr("Welcome, {0}", ME.name)); }
-    render(); return;
+    if (Date.now() - t0 < 900) await new Promise(r => setTimeout(r, 900 - (Date.now() - t0)));
+    await authDone(!U.err && ME); return;
   }
   if (f.id === "wtkF") return A.wtsave();
   if (f.id === "wgF") return A.wgsave();
