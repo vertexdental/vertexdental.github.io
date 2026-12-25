@@ -5,7 +5,6 @@ const WLSTART = "2026-12-26";
 /* One habit a week: [id, icon, name, note] */
 const WLH = [
   ["pray", "🕌", "5 prayers on time", ""],
-  ["gym", "🏋️", "Training", ""],
   ["meals", "🍽️", "3 meals", "5 eggs + 1 bread · 300 g chicken + 100 g rice · 300 g chicken + 100 g rice"],
   ["ai", "🤖", "AI · 1 hour", "On THE GAME"],
   ["mosque", "🕌", "Prayers at the mosque", ""],
@@ -13,21 +12,25 @@ const WLH = [
   ["med", "🩺", "Medicine · 1 hour", ""],
   ["sunnah", "🌟", "Sunnah prayers", "2 before Fajr · 4 before and 2 after Dhuhr · 2 after Maghrib · 2 after Isha"],
   ["read", "📖", "Reading · 30 min", "Phone away, before sleep"],
-  ["hiit", "⚡", "HIIT cardio · 15 min", "After training"],
   ["after", "📿", "Adhkar after prayer", "Astaghfirullah ×3 · SubhanAllah ×33 · Alhamdulillah ×33 · Allahu Akbar ×33 · Ayat al-Kursi"],
   ["phy", "⚛️", "Physics · 1 hour", ""],
   ["vit", "💊", "Vitamins", "Multivitamin + Omega 3 · Vitamin C + Zinc · Magnesium"],
-  ["warm", "🔥", "Warm-up + stretch", "Before and after training"],
   ["qada", "🔁", "Qada prayers", ""],
   ["rstudy", "📚", "Religion study · 30 min", ""],
   ["mornEve", "☀️", "Morning and evening adhkar", ""],
-  ["small", "💪", "Abs / forearm", ""],
-  ["weight", "⚖️", "Weight", "Every morning"],
   ["quran", "📖", "Quran", ""],
   ["night", "🌙", "Night prayer", ""],
   ["dua", "🤲", "Duaa · 1 hour", ""],
   ["rizq", "💰", "Rizq adhkar", ""],
   ["dsun", "⭐", "Today's sunnah", ""]
+];
+/* The gym has its own track: the main thing first, then 1 more gym habit each week */
+const WLG = [
+  ["gym", "🏋️", "Training", ""],
+  ["hiit", "⚡", "HIIT cardio · 15 min", "After training"],
+  ["warm", "🔥", "Warm-up + stretch", "Before and after training"],
+  ["small", "💪", "Abs / forearm", ""],
+  ["weight", "⚖️", "Weight", "Every morning"]
 ];
 const WLGYM = {push:"Push · 8 exercises", legbi:"Legs + Biceps · 9 exercises", pull:"Pull · 7 exercises", bitri:"Biceps + Triceps + Cardio"};
 const WLCY = ["push", "legbi", "pull", "bitri"];
@@ -48,7 +51,7 @@ function wlTimes(k) {
 }
 /* Gym: counts from the week the habit starts. Friday = Biceps + Triceps at home, and the cycle waits. */
 function wlGym(k) {
-  const i0 = WLH.findIndex(h => h[0] === "gym"), st = fromKey(wlAdd(WLSTART, i0 * 7)), d = fromKey(k), n = Math.round((d - st) / 864e5);
+  const st = fromKey(WLSTART), d = fromKey(k), n = Math.round((d - st) / 864e5);
   if (n < 0) return null;
   let pos = 0, type = "push";
   for (let i = 0; i <= n; i++) { const f = new Date(st.getFullYear(), st.getMonth(), st.getDate() + i, 12).getDay() === 5; if (i === n) type = f ? "bitri" : WLCY[pos]; if (f) { if (pos === 3) pos = 0; } else pos = (pos + 1) % 4; }
@@ -57,14 +60,22 @@ function wlGym(k) {
 }
 const wlDoc = k => D.wolf.find(x => x.k === "wl" && x.day === k);
 function wlGet(k) { let d = wlDoc(k); if (!d) { d = {id:"wl-" + k, k:"wl", day:k, d:{}, todo:[], at:Date.now()}; D.wolf.push(d); } d.d = d.d || {}; d.todo = d.todo || []; return d; }
+/* Today's gym list */
+function wlGymItems(k) {
+  const w = Math.max(1, wlWeek(k)), G = wlGym(k);
+  return WLG.slice(0, Math.min(w, WLG.length)).map(([id, ic, nm, note], i) => {
+    let n = note ? tr(note) : "";
+    if (id === "gym" && G) n = tr(WLGYM[G.type]) + " · " + G.reps + (G.fri ? " · 🏠 " + tr("At home") : "");
+    if (id === "small" && G) n = tr(G.small) + (G.fri ? " · 🏠 " + tr("At home") : "");
+    return {id, ic, nm, note:n, isNew:i === w - 1 && w <= WLG.length};
+  });
+}
 /* Today's list: wake, the unlocked habits, sleep */
 function wlItems(k) {
-  const w = Math.max(1, wlWeek(k)), T = wlTimes(k), P = prayTimes(fromKey(k)), G = wlGym(k), L = [];
+  const w = Math.max(1, wlWeek(k)), T = wlTimes(k), P = prayTimes(fromKey(k)), L = [];
   L.push({id:"wake", ic:"🌅", nm:"Wake up", note:mm2t(T.wake)});
   WLH.slice(0, Math.min(w, WLH.length)).forEach(([id, ic, nm, note], i) => {
     let n = note ? tr(note) : "";
-    if (id === "gym" && G) n = tr(WLGYM[G.type]) + " · " + G.reps + (G.fri ? " · 🏠 " + tr("At home") : "");
-    if (id === "small" && G) n = tr(G.small);
     if (id === "pray" && T.wake > hm(P.fajr)) n = "⏰ " + tr("Set an alarm for Fajr {0}, pray, then sleep again.", P.fajr);
     L.push({id, ic, nm, note:n, isNew:i === w - 1, pr:["pray", "mosque", "sunnah", "after", "qada"].includes(id)});
   });
@@ -73,11 +84,11 @@ function wlItems(k) {
 }
 /* A prayer habit has 5 ticks (one per prayer); the others have 1 */
 const wlDone = (d, it) => it.pr ? WLP.every(([p]) => d.d[it.id + "_" + p]) : !!d.d[it.id];
-function wlScore(k) { const d = wlDoc(k), L = wlItems(k); return [d ? L.filter(it => wlDone(d, it)).length : 0, L.length]; }
+function wlScore(k) { const d = wlDoc(k), L = [...wlItems(k), ...wlGymItems(k)]; return [d ? L.filter(it => wlDone(d, it)).length : 0, L.length]; }
 
 function wlView() {
-  const k = wlKey(), d = wlDoc(k) || {d:{}, todo:[]}, L = wlItems(k), w = wlWeek(k), day = wlDays(k), P = prayTimes(fromKey(k));
-  const dn = L.filter(it => wlDone(d, it)).length, nw = L.find(it => it.isNew), next = day >= 0 ? WLH[w] : null, hj = hijri(fromKey(k));
+  const k = wlKey(), d = wlDoc(k) || {d:{}, todo:[]}, L0 = wlItems(k), GL = wlGymItems(k), L = [...L0, ...GL], w = wlWeek(k), day = wlDays(k), P = prayTimes(fromKey(k));
+  const dn = L.filter(it => wlDone(d, it)).length, nw = L0.find(it => it.isNew), next = day >= 0 ? WLH[w] : null, gn = GL.find(it => it.isNew), gnext = day >= 0 ? WLG[w] : null, hj = hijri(fromKey(k));
   const dots = Array.from({length:7}, (_, i) => { const kk = wlAdd(k, i - 6), [a, b] = wlScore(kk); return `<i class="${kk === k ? "now" : ""}" style="--p:${b ? Math.round(a / b * 100) : 0}%"></i>`; }).join("");
   const head = it => `<span class="wli">${it.ic}</span><span class="wlb"><b dir="auto">${esc(tr(it.nm))}</b>${it.isNew ? `<em>🆕 ${tr("New")}</em>` : ""}${it.note ? `<small dir="auto">${esc(it.note)}</small>` : ""}`;
   const row = it => {
@@ -92,9 +103,10 @@ function wlView() {
     <div class="wlh"><h1>🐺 THE WOLF</h1><p>${esc(fromKey(k).toLocaleDateString(loc(), {weekday:"long", day:"numeric", month:"short"}))}${hj && hj.m ? " · 🌙 " + hj.d + " " + WLHM[hj.m - 1] : ""}</p>
       <p>${day < 0 ? "🏁 " + tr("Starts in {0} days", -day) : tr("Week {0}", w) + " · " + tr("Day {0}", day + 1)}</p></div>
     <div class="wlsum"><div class="wlring" style="--p:${pct(dn, L.length)}%"><b dir="ltr">${dn}/${L.length}</b></div><div class="wlsi"><div class="wldots">${dots}</div>
-      ${nw ? `<p>🆕 ${tr("This week")}: <b dir="auto">${nw.ic} ${esc(tr(nw.nm))}</b></p>` : ""}${next ? `<p class="muted">🔒 ${tr("Next week")}: ${next[1]} ${esc(tr(next[2]))}</p>` : ""}</div></div>
+      ${nw ? `<p>🆕 ${tr("This week")}: <b dir="auto">${nw.ic} ${esc(tr(nw.nm))}</b></p>` : ""}${next ? `<p class="muted">🔒 ${tr("Next week")}: ${next[1]} ${esc(tr(next[2]))}${gnext ? " · " + gnext[1] + " " + esc(tr(gnext[2])) : ""}</p>` : ""}</div></div>
     <a class="wlink sm" href="${GAMEURL}" target="_blank" rel="noopener"><span class="wli">🎮</span><span class="wlt"><b>THE GAME</b><span dir="ltr">60 day challenge</span></span><span class="wla">↗</span></a>
-    <h2 class="h2">✅ ${tr("Today")}</h2><div class="wll">${L.map(row).join("")}</div>
+    <h2 class="h2">✅ ${tr("Today")}</h2><div class="wll">${L0.map(row).join("")}</div>
+    <h2 class="h2">🏋️ ${tr("Gym")}</h2><div class="wll">${GL.map(row).join("")}</div>
     <h2 class="h2">💼 ${tr("Work")}</h2><p class="muted wlsub">Vertex · Google review stands · XDust</p>
     <div class="wll">${todo || `<p class="muted" style="margin:0">${tr("Write what you will do today.")}</p>`}</div>
     <form id="wlF" class="wladd"><input name="t" placeholder="${tr("Add a task")}" autocomplete="off" required dir="auto"><button class="btn go" type="submit" aria-label="${tr("Add")}">+</button></form>
