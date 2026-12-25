@@ -753,5 +753,6 @@ const AR = {
 "Fastest: no email to open. Or use email below.":"الأسرع: بدون فتح البريد. أو استخدم البريد في الأسفل.",
 "or":"أو",
 "Use Google instead (no email)":"استخدم Google بدلاً من ذلك (بدون بريد)",
-"Google sign-in is not turned on yet.":"تسجيل الدخول بـ Google غير مفعّل بعد."
+"Google sign-in is not turned on yet.":"تسجيل الدخول بـ Google غير مفعّل بعد.",
+"Firebase does not allow this website yet. Add {0} in Authentication → Settings → Authorized domains.":"Firebase لا يسمح بهذا الموقع بعد. أضف {0} في Authentication ← Settings ← Authorized domains."
 };

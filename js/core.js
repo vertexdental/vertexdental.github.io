@@ -365,7 +365,7 @@ async function googleIn(role, stage) {
   try { cr = await FB.auth.signInWithPopup(pr); }
   catch (e) { const c = e.code || "";
     if (/popup-blocked|operation-not-supported/.test(c)) { try { localStorage.setItem(KEY + "-gp", JSON.stringify(PENDING)); } catch {} await FB.auth.signInWithRedirect(pr); return ""; }
-    console.warn("google", e); PENDING = null; if (/popup-closed|cancelled-popup/.test(c)) return ""; if (/unauthorized-domain/.test(c)) return tr("Google sign-in is not turned on yet.") + " (" + location.hostname + ")"; if (/operation-not-allowed/.test(c)) return tr("Google sign-in is not turned on yet."); return authErr(e); }
+    console.warn("google", e); PENDING = null; if (/popup-closed|cancelled-popup/.test(c)) return ""; if (/unauthorized-domain/.test(c)) return tr("Firebase does not allow this website yet. Add {0} in Authentication → Settings → Authorized domains.", location.hostname); if (/operation-not-allowed/.test(c)) return tr("Google sign-in is not turned on yet."); return authErr(e); }
   await waitMe(cr.user.uid);
   return ME ? "" : (U.err || tr("Something went wrong. Try again.") + " (g2)");
 }

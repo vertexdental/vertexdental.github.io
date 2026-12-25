@@ -752,5 +752,6 @@ const KU = {
 "Fastest: no email to open. Or use email below.":"خێراترین: پێویست ناکات ئیمەیڵ بکەیتەوە. یان ئیمەیڵی خوارەوە بەکاربهێنە.",
 "or":"یان",
 "Use Google instead (no email)":"لە جیاتی ئەوە Google بەکاربهێنە (بێ ئیمەیڵ)",
-"Google sign-in is not turned on yet.":"چوونەژوورەوە بە Google هێشتا چالاک نەکراوە."
+"Google sign-in is not turned on yet.":"چوونەژوورەوە بە Google هێشتا چالاک نەکراوە.",
+"Firebase does not allow this website yet. Add {0} in Authentication → Settings → Authorized domains.":"Firebase هێشتا ڕێگە بەم ماڵپەڕە نادات. {0} زیاد بکە لە Authentication ← Settings ← Authorized domains."
 };
