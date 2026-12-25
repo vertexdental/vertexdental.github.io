@@ -175,12 +175,12 @@ function wfCard(t, now) {
 /* One clean start: on Day 1 (Sat 26 Dec) all test days from before are removed once (days, their prayer marks, and settings). */
 const WFHM = ["Muharram", "Safar", "Rabi' I", "Rabi' II", "Jumada I", "Jumada II", "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhul-Qa'dah", "Dhul-Hijjah"];
 const wfTestClean = () => { D.wolf = D.wolf.filter(x => !((x.k === "wd" || x.k === "rel") && x.day === wfStart())); };
+/* Full reset (asked 25 Dec 2026): every day, prayer mark, setting, qada count and Fast & important item is removed once. Day 1 is Sat 26 Dec. */
 function wfReset1() {
-  if (WFT || !ON || !isOwner() || wfKey() < "2026-12-26" || D.wolf.some(x => x.k === "wreset1")) return;
-  if (!D.wolf.some(x => x.k === "wd" || x.k === "wset")) return;   // wait until the data is loaded
-  const n = D.wolf.length;
-  D.wolf = D.wolf.filter(x => !((x.k === "wd" && x.day <= "2026-12-26") || (x.k === "rel" && x.day >= "2026-12-24" && x.day <= "2026-12-26") || x.k === "wset"));
-  D.wolf.push({id:"wreset1", k:"wreset1", at:Date.now()}); WFLAST = null; save(); if (n - D.wolf.length + 1) toast("🐺 " + tr("Day 1. A clean start!"));
+  if (WFT || !ON || !isOwner() || D.wolf.some(x => x.k === "wreset2") || !D.wolf.length) return;
+  D.wolf = D.wolf.filter(x => !["wd", "rel", "wset", "mx", "wreset1"].includes(x.k));
+  const rs = D.wolf.find(x => x.k === "relset"); if (rs) rs.done0 = 0;
+  D.wolf.push({id:"wreset2", k:"wreset2", at:Date.now()}); WFLAST = null; WFR = null; save(); toast("🐺 " + tr("Day 1. A clean start!"));
 }
 function wfView() {
   wfReset1();
