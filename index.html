@@ -619,6 +619,7 @@ dialog .wfr{background:var(--panel);color:var(--ink)}
 .wlp{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}.wlp button{border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.04);color:inherit;font:inherit;padding:6px 2px;cursor:pointer;display:grid;gap:1px;min-height:46px}.wlp b{font-size:12px}.wlp small{font-size:10.5px;color:var(--soft);margin:0}.wlp button.on{background:#16a34a;border-color:#16a34a;color:#fff}.wlp button.on small{color:#dcfce7}
 .wlt{cursor:default}.wlt .x{flex:none}.wladd{display:flex;gap:8px;margin:0 0 30px}.wladd input{flex:1;min-width:0;height:48px;border-radius:14px;padding:0 14px}.wladd .btn{width:52px;height:48px;font-size:22px}
 #wlwF{cursor:default}#wlwF input{width:84px;height:42px;border-radius:12px;padding:0 10px;text-align:center;font-size:16px}#wlwF .wlc{cursor:pointer}
+.gbtn{background:#fff!important;color:#1f1f1f!important;border:1px solid #dadce0!important;gap:10px;font-weight:700}.orline{display:flex;align-items:center;gap:10px;color:#9fb0c6;font-size:13px}.orline:before,.orline:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.18)}
 </style>
 </head>
 <body>
@@ -635,7 +636,7 @@ dialog .wfr{background:var(--panel);color:var(--ink)}
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 66;
+const APPV = 67;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -643,10 +644,10 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=66"></script>
-<script src="js/ku.js?v=66"></script>
-<script src="js/core.js?v=66"></script>
-<script src="js/views.js?v=66"></script>
-<script src="js/wolf.js?v=66"></script>
+<script src="js/ar.js?v=67"></script>
+<script src="js/ku.js?v=67"></script>
+<script src="js/core.js?v=67"></script>
+<script src="js/views.js?v=67"></script>
+<script src="js/wolf.js?v=67"></script>
 </body>
 </html>

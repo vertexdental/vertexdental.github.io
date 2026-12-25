@@ -181,6 +181,7 @@ function vVerify() {
       ${U.err ? `<div class="err" role="alert">${esc(U.err)}</div>` : ""}
       <button class="btn pri" type="button" data-a="vcheck">${tr("I opened the link")}</button>
       <button class="btn" type="button" data-a="vsend">${tr("Send the email again")}</button>
+      ${/@(gmail|googlemail)\.com$/i.test(ME.email) ? `<button class="btn gbtn" type="button" data-a="gin"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>${tr("Use Google instead (no email)")}</button>` : ""}
       <button class="linkbtn" type="button" data-a="out">${tr("Sign out")}</button>
     </div>${langBtns("dark")}</div></div>`;
 }
@@ -196,7 +197,11 @@ function vAuth() {
         <button type="button" data-a="who" data-v="doctor" aria-pressed="${U.who === "doctor"}">${I.doctor}${tr("Doctor")}</button>
         <button type="button" data-a="who" data-v="student" aria-pressed="${U.who === "student"}">${I.stage}${tr("Student")}</button></div>
       ${U.who === "student" ? `<div><div class="lbl">${tr("Stage")}</div><div class="stg" role="group">${STAGES.map(s => `<button type="button" data-a="ustage" data-v="${s}" aria-pressed="${U.stage === s}">${s}</button>`).join("")}</div></div>` : ""}
-      <label class="f">${tr("Name")}<input type="text" name="name" autocomplete="name" required></label>
+` : ""}
+      <button class="btn gbtn" type="button" data-a="gin"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>${tr("Continue with Google")}</button>
+      ${isNew ? `<p class="note" style="margin:-4px 0 0;color:#9fb0c6;text-align:center">${tr("Fastest: no email to open. Or use email below.")}</p>` : ""}
+      <div class="orline"><span>${tr("or")}</span></div>
+      ${isNew ? `      <label class="f">${tr("Name")}<input type="text" name="name" autocomplete="name" required></label>
       <label class="f">${tr("Phone")}<input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="0770 123 4567" dir="ltr"></label>` : ""}
       <label class="f">${tr("Email")}<input type="email" name="email" value="${esc(U.aem || "")}" autocomplete="${isNew ? "email" : "username"}" required dir="ltr"></label>
       <label class="f">${tr("Password")}<input type="password" name="pw" autocomplete="${isNew ? "new-password" : "current-password"}" required dir="ltr"></label>
@@ -1427,6 +1432,8 @@ const A = {
   close: closeDlg,
   lang(v) { lang = LANGS.some(x => x[0] === v) ? v : "en"; try { localStorage.setItem("vd-lang", lang); } catch {} applyLang(); closeDlg(); render(); },
   atab(v) { U.tab = v; U.err = ""; U.aok = ""; render(); },
+  async gin(v, b) { if (b) b.disabled = true; const e = await googleIn(U.tab === "new" ? U.who : "doctor", U.stage); U.err = e;
+    if (!e && ME && !NEEDV) { loadCart(); location.hash = PAGES[ME.role] ? HOME(ME.role) : "#shop"; toast(tr("Welcome, {0}", ME.name)); } render(); },
   who(v) { U.who = v; render(); },
   ustage(v) { U.stage = +v; render(); },
   menu: menuDlg,

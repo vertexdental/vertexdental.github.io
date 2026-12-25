@@ -300,7 +300,10 @@ async function onAuth(fu) {
       let snap = await ref.get().catch(() => ref.get({source:"cache"}));
       let d = snap.exists ? snap.data() : null;
       if (!d) {
-        const st = STAFF_BY_EMAIL[email], p = PENDING;
+        let p = PENDING; if (!p) { try { p = JSON.parse(localStorage.getItem(KEY + "-gp") || "null"); } catch {} }
+        try { localStorage.removeItem(KEY + "-gp"); } catch {}
+        if (p && !p.name) p = {...p, name:fu.displayName || email.split("@")[0]};
+        const st = STAFF_BY_EMAIL[email];
         const u = st ? {id:fu.uid, name:st.name, email, phone:"", role:st.role, stage:0, target:0, on:true, at:Date.now()}
           : p ? {id:fu.uid, name:p.name, email, phone:p.phone, role:p.role, stage:p.stage, target:0, on:true, at:Date.now()} : null;
         if (u) { d = split("users", u)[0]; await ref.set(d); }
@@ -353,6 +356,18 @@ async function setPassword(u, pw, old) {
     if (old != null) await fu.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(fu.email, old));
     await fu.updatePassword(pw); return "";
   } catch (e) { return /invalid-credential|wrong-password/.test(e.code || "") ? tr("Old password is wrong.") : authErr(e); }
+}
+/* Sign in with Google: no email link needed (Google already checked the email). A new person becomes a doctor or a student. */
+async function googleIn(role, stage) {
+  U.err = ""; const pr = new firebase.auth.GoogleAuthProvider(); pr.setCustomParameters({prompt:"select_account"});
+  PENDING = {name:"", phone:"", role:role === "student" ? "student" : "doctor", stage:role === "student" ? (+stage || 1) : 0, google:true};
+  let cr;
+  try { cr = await FB.auth.signInWithPopup(pr); }
+  catch (e) { const c = e.code || "";
+    if (/popup-blocked|operation-not-supported/.test(c)) { try { localStorage.setItem(KEY + "-gp", JSON.stringify(PENDING)); } catch {} await FB.auth.signInWithRedirect(pr); return ""; }
+    PENDING = null; if (/popup-closed|cancelled-popup/.test(c)) return ""; if (/operation-not-allowed/.test(c)) return tr("Google sign-in is not turned on yet."); return authErr(e); }
+  await waitMe(cr.user.uid);
+  return ME ? "" : (U.err || tr("Something went wrong. Try again."));
 }
 function sendCheck(fu) { FB.auth.languageCode = lang === "en" ? "en" : "ar"; return (fu || FB.auth.currentUser).sendEmailVerification(); }
 async function checkVerified() {

@@ -747,5 +747,10 @@ const KU = {
 "Save the wash":"شوشتنەکە پاشەکەوت بکە",
 "Tick all steps first":"سەرەتا هەموو هەنگاوەکان نیشانە بکە",
 "Car wash worker":"کرێکاری شوشتنی ئۆتۆمبێل",
-"Sees only the car wash: washes, tasks, spends and how to wash.":"تەنها شوشتنی ئۆتۆمبێل دەبینێت: شوشتن، کار، خەرجی و چۆنیەتی شوشتن."
+"Sees only the car wash: washes, tasks, spends and how to wash.":"تەنها شوشتنی ئۆتۆمبێل دەبینێت: شوشتن، کار، خەرجی و چۆنیەتی شوشتن.",
+"Continue with Google":"بەردەوامبوون لەگەڵ Google",
+"Fastest: no email to open. Or use email below.":"خێراترین: پێویست ناکات ئیمەیڵ بکەیتەوە. یان ئیمەیڵی خوارەوە بەکاربهێنە.",
+"or":"یان",
+"Use Google instead (no email)":"لە جیاتی ئەوە Google بەکاربهێنە (بێ ئیمەیڵ)",
+"Google sign-in is not turned on yet.":"چوونەژوورەوە بە Google هێشتا چالاک نەکراوە."
 };

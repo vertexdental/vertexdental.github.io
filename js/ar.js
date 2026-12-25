@@ -748,5 +748,10 @@ const AR = {
 "Save the wash":"احفظ الغسلة",
 "Tick all steps first":"علّم على كل الخطوات أولاً",
 "Car wash worker":"عامل غسل السيارات",
-"Sees only the car wash: washes, tasks, spends and how to wash.":"يرى غسل السيارات فقط: الغسلات، المهام، المصاريف وطريقة الغسل."
+"Sees only the car wash: washes, tasks, spends and how to wash.":"يرى غسل السيارات فقط: الغسلات، المهام، المصاريف وطريقة الغسل.",
+"Continue with Google":"المتابعة مع Google",
+"Fastest: no email to open. Or use email below.":"الأسرع: بدون فتح البريد. أو استخدم البريد في الأسفل.",
+"or":"أو",
+"Use Google instead (no email)":"استخدم Google بدلاً من ذلك (بدون بريد)",
+"Google sign-in is not turned on yet.":"تسجيل الدخول بـ Google غير مفعّل بعد."
 };
