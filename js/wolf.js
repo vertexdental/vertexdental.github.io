@@ -165,7 +165,7 @@ function wfCard(t, now) {
   const [lic, lnm, c] = WLN[t.ln], p = Math.max(3, Math.min(100, Math.round((now - t.at) / Math.max(1, t.en - t.at) * 100))), [cd, late] = wfTimeLine(t, now);
   const hint = {deed:"Tap when done", steps:"Tap to start", w:"Tap to write it", job:"Tap to open", read:"Tap to open", game:"Tap to open"}[t.ty];
   return `<div class="wfc" style="--c:${c}"><span class="wfln">${lic} ${tr(lnm)}</span>
-    <button class="wfb${late}" type="button" data-a="wfgo" data-v="${t.id}" style="--p:${p}%" aria-label="${esc(tr(t.nm))}"><span>${t.ic}</span></button>
+    ${(() => { const av = typeof avSvg === "function" ? avSvg(t.id) : ""; return `<button class="wfb${late}${av ? " av" : ""}" type="button" data-a="wfgo" data-v="${t.id}" style="--p:${p}%" aria-label="${esc(tr(t.nm))}"><span>${av || t.ic}</span>${av ? `<i class="wfbi">${t.ic}</i>` : ""}</button>`; })()}
     <h2 dir="auto">${esc(tr(t.nm))}</h2>${t.sub ? `<p class="wfsub" dir="auto">${esc(t.sub)}</p>` : ""}
     <p class="wfcd${late}">${cd}</p><p class="wfhint">👆 ${tr(hint)}</p>
     ${t.link ? `<a class="btn sm wfgl" href="${t.link}" target="_blank" rel="noopener">🎮 ${tr("Open THE GAME")} ↗</a>` : ""}
