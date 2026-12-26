@@ -172,8 +172,9 @@ function topBar(work, links) {
   return `${REAL ? `<div class="asbar"><span>👁 <b>${esc(ME.name)}</b> · ${roleName(ME.role)}</span><button class="btn sm" type="button" data-a="asback">${I.back}${esc(REAL.name)}</button></div>` : ""}<header class="top ${work ? "room" : ""}"><div class="wrap">
     <a class="logo" href="${cust ? "#shop" : HOME(ME.role)}" aria-label="Vertex Dental Supply"><img src="img/logo.jpg" alt="Vertex Dental Supply"></a>
     <nav class="tabs" aria-label="${tr("Menu")}">${links}</nav><div style="flex:1"></div>
+    <div class="tlang" role="group" aria-label="Language">${LANGS.map(([k]) => `<button type="button" data-a="lang" data-v="${k}" aria-pressed="${lang === k}" lang="${k === "ku" ? "ckb" : k}">${k === "en" ? "EN" : k === "ar" ? "ع" : "کو"}</button>`).join("")}</div>
     ${cust ? `<button class="icon" type="button" data-a="cart" aria-label="${tr("Cart")}">${I.cart}<b ${n ? "" : "hidden"}>${n}</b></button>` : ""}
-    <button class="avatar" type="button" data-a="menu" aria-label="${tr("My account")}">${esc(initials(ME.name))}</button>
+    <button class="avatar${ME.hero ? " hav" : ""}" type="button" data-a="menu" aria-label="${tr("My account")}">${ME.hero ? heroSVG({...hdef(), ...ME.hero, role:ME.role, sex:ME.sex || "m", col:ME.col || "blue"}, {mini:true}) : esc(initials(ME.name))}</button>
   </div></header>`;
 }
 function afterRender() {

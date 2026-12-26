@@ -1019,6 +1019,10 @@ main.wrap.fade>*:nth-child(2){animation-delay:.06s}main.wrap.fade>*:nth-child(3)
 .hmenu svg{width:100%;height:100%}
 .hrow.wrap{flex-wrap:wrap;justify-content:center;overflow:visible}
 .hbox{height:min(100%,360px)}
+.tlang{display:flex;gap:2px;margin-inline-end:6px;padding:3px;border-radius:999px;background:#0f172a12;border:1px solid #0f172a1a}
+.tlang button{min-width:32px;height:28px;padding:0 6px;border:0;border-radius:999px;background:none;color:inherit;opacity:.75;font-weight:800;font-size:12.5px;cursor:pointer;font-family:Manrope,"Noto Sans Arabic",sans-serif}
+.tlang button[aria-pressed=true]{background:#2563eb;color:#fff;opacity:1}
+.avatar.hav{padding:0;overflow:hidden;background:#e8eefc}.avatar.hav svg{width:100%;height:100%;display:block}
 </style>
 </head>
 <body>
@@ -1035,7 +1039,7 @@ main.wrap.fade>*:nth-child(2){animation-delay:.06s}main.wrap.fade>*:nth-child(3)
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 76;
+const APPV = 77;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -1043,13 +1047,13 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=76"></script>
-<script src="js/ku.js?v=76"></script>
-<script src="js/core.js?v=76"></script>
-<script src="js/views.js?v=76"></script>
-<script src="js/hero.js?v=76"></script>
-<script src="js/sky.js?v=76"></script>
-<script src="js/motion.js?v=76"></script>
-<script src="js/wolf.js?v=76"></script>
+<script src="js/ar.js?v=77"></script>
+<script src="js/ku.js?v=77"></script>
+<script src="js/core.js?v=77"></script>
+<script src="js/views.js?v=77"></script>
+<script src="js/hero.js?v=77"></script>
+<script src="js/sky.js?v=77"></script>
+<script src="js/motion.js?v=77"></script>
+<script src="js/wolf.js?v=77"></script>
 </body>
 </html>
