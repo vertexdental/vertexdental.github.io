@@ -1174,6 +1174,7 @@ html.shopx .bar-act .btn.pri{background:linear-gradient(135deg,var(--acc),var(--
 .hx-cat b{font-size:15px;line-height:1.2;position:relative;z-index:1;max-height:2.4em;overflow:hidden}.hx-cat small{font-size:11.5px;color:var(--mut);font-weight:700;position:relative;z-index:1}
 .hx-cat img{position:absolute;top:10px;inset-inline-end:10px;width:56px;height:56px;object-fit:contain;background:#fff;border-radius:18px;padding:5px;box-sizing:border-box;rotate:6deg;box-shadow:0 6px 14px #0003}
 #homex>.sx-greet,#homex .hx-car{animation:sxIn .8s cubic-bezier(.22,1,.36,1) both}#homex .hx-car{animation-delay:.08s}
+#shopx .sx-hero{margin-top:8px}
 #shopx>.sx-head{animation:sxIn .8s cubic-bezier(.22,1,.36,1) both}
 .hx-back{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--card);color:var(--ink);border:1px solid var(--line);text-decoration:none;transition:transform .3s}
 .hx-back:active{transform:scale(.88)}.hx-back svg{width:22px;height:22px}[dir=rtl] .hx-back svg{transform:scaleX(-1)}
@@ -1215,7 +1216,7 @@ body.no-dock .dock{display:none!important}body.no-dock main{padding-bottom:110px
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 81;
+const APPV = 82;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -1223,14 +1224,14 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=81"></script>
-<script src="js/ku.js?v=81"></script>
-<script src="js/core.js?v=81"></script>
-<script src="js/views.js?v=81"></script>
-<script src="js/hero.js?v=81"></script>
-<script src="js/shop.js?v=81"></script>
-<script src="js/sky.js?v=81"></script>
-<script src="js/motion.js?v=81"></script>
-<script src="js/wolf.js?v=81"></script>
+<script src="js/ar.js?v=82"></script>
+<script src="js/ku.js?v=82"></script>
+<script src="js/core.js?v=82"></script>
+<script src="js/views.js?v=82"></script>
+<script src="js/hero.js?v=82"></script>
+<script src="js/shop.js?v=82"></script>
+<script src="js/sky.js?v=82"></script>
+<script src="js/motion.js?v=82"></script>
+<script src="js/wolf.js?v=82"></script>
 </body>
 </html>

@@ -29,8 +29,11 @@ const sxCatTitle = () => U.cat === "All" ? "🦷 " + tr("All products") : (SX_CA
 /* ---------- Shop ---------- */
 function vShopX() {
   const L = sxList(), cats = sxCats(); if (!cats.includes(U.cat)) U.cat = "All";
+  const bubs = L.filter(sxPic).slice(0, 40), BP = [[3, 8, 58, 11], [80, 4, 48, 13], [86, 50, 62, 9], [1, 56, 46, 12], [68, 76, 38, 14], [18, 82, 34, 10]];
   return a2hs() + `<div id="shopx" data-sig="${esc(sxSig())}">
   <div class="sx-head">${hxBack()}<label class="sx-sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="sxq" value="${esc(U.q || "")}" placeholder="${tr("Search")}" aria-label="${tr("Search")}"></label>${sxPal()}</div>
+    <div class="sx-hero" id="sxHero"><div class="sx-bubs">${BP.map(([x, y, s, t], i) => bubs[(i * 7 + 3) % (bubs.length || 1)] ? `<div class="sx-bub" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;--t:${t}s;--fx:${(i % 2 ? -1 : 1) * (10 + i * 3)}px;--fy:${(i % 3 ? -1 : 1) * (14 + i * 2)}px;animation-delay:${-i * 1.7}s"><img src="${esc(bubs[(i * 7 + 3) % bubs.length].img)}" alt=""></div>` : "").join("")}</div>
+      <div class="sx-car" id="sxCar"></div><button class="sx-hadd" type="button" data-sx="hadd" aria-label="${tr("Add")}">${sxPlus}</button><div class="sx-dots" id="sxDots"></div></div>
   <div class="sx-cats" id="sxCats" data-keep="sxcats"><span class="sx-pill" id="sxPill"></span>${cats.map(c => `<button class="sx-cat${U.cat === c ? " on" : ""}" type="button" data-sx="cat" data-v="${esc(c)}"><i>${SX_CATIC[c] || "🦷"}</i><span>${tr(c)}</span></button>`).join("")}</div>
   <div class="sx-sec"><b id="sxTitle">${sxCatTitle()}</b><span id="sxCnt"></span></div>
   <div class="sx-bento" id="sxBento">${L.map(p => `<article class="sx-card" data-c="${esc(p.cat)}" data-n="${esc((p.name + " " + tr(p.cat)).toLowerCase())}">${p.was > p.price ? `<span class="sx-off">−${sxOffPct(p)}%</span>` : ""}<button class="sx-im" type="button" data-a="pview" data-v="${p.id}" aria-label="${esc(p.name)}"><img src="${esc(p.img)}" alt="" loading="lazy"></button>
@@ -73,6 +76,34 @@ function homeInit() {
 }
 
 /* ---------- moving parts of the Shop ---------- */
+/* ---- the carousel: follows the finger, then glides calmly to the nearest product (no bounce) ---- */
+const SX = {C:[], pos:0, target:0, drag:null, last:0, idle:0, run:false, W:[200, 210, 140]};
+function sxCarFill(fade) {
+  const car = $("#sxCar"); if (!car) return;
+  const go = () => {
+    const L = sxList().filter(p => (U.cat === "All" || p.cat === U.cat) && p.stock > 0);
+    SX.C = (L.filter(sxPic).length >= 3 ? L.filter(sxPic) : L).slice(0, 8);
+    car.innerHTML = SX.C.map(p => `<div class="sx-sl" style="width:${SX.W[0]}px;margin-inline-start:${-SX.W[0] / 2}px"><div class="sx-im"><img src="${esc(p.img)}" alt=""></div><div class="sx-cap"><div class="sx-nm" dir="ltr">${esc(p.name)}</div><div class="sx-pr">${money(p.price)}</div></div></div>`).join("");
+    $("#sxDots").innerHTML = SX.C.map(() => "<i></i>").join(""); SX.pos = SX.target = 0; sxCarDraw();
+    $("#sxHero").classList.toggle("empty", !SX.C.length);
+  };
+  if (!fade) return go();
+  car.classList.add("out"); setTimeout(() => { go(); requestAnimationFrame(() => car.classList.remove("out")); }, 380);
+}
+function sxCarDraw() {
+  const car = $("#sxCar"); if (!car) return; const els = car.children, rtlF = rtl() ? -1 : 1;
+  for (let i = 0; i < els.length; i++) { const d = i - SX.pos, a = Math.abs(d), s = els[i].style;
+    s.transform = `translateX(${d * SX.W[2] * rtlF}px) translateZ(${-a * 140}px) rotateY(${Math.max(-35, Math.min(35, d * -18 * rtlF))}deg)`;
+    s.opacity = a > 2.6 ? 0 : 1 - a * .28; s.zIndex = 100 - Math.round(a * 10); s.filter = a < .05 ? "none" : `blur(${Math.min(4, a * 1.4)}px)`; s.setProperty("--to", Math.max(0, 1 - a * 1.6)); }
+  const k = Math.round(SX.pos); [...($("#sxDots") || {children:[]}).children].forEach((d, i) => d.classList.toggle("on", i === k));
+}
+function sxLoop(t) {
+  if (!$("#sxCar")) { SX.run = false; return; }
+  const dt = Math.min(32, t - (SX.last || t)) / 16.67; SX.last = t;
+  if (!SX.drag && SX.pos !== SX.target) { SX.pos += (SX.target - SX.pos) * (1 - Math.pow(.9, dt)); if (Math.abs(SX.target - SX.pos) < .001) SX.pos = SX.target; sxCarDraw(); }
+  requestAnimationFrame(sxLoop);
+}
+setInterval(() => { if (!$("#sxCar") || SX.drag || Date.now() - SX.idle < 5000 || !SX.C.length || document.hidden) return; SX.target = (SX.target + 1) % SX.C.length; }, 4000);
 function sxPillTo(b, now) {
   const pl = $("#sxPill"), i = b && b.querySelector("i"); if (!pl || !i) return;
   if (now) pl.style.transition = "none";
@@ -98,6 +129,15 @@ function shopInit() {
   if (!$("#shopx")) return;
   sxShape(); requestAnimationFrame(() => { const b = $(".sx-cat.on"); sxPillTo(b, true); if (b) b.parentNode.scrollLeft = b.offsetLeft - b.parentNode.clientWidth / 2 + b.offsetWidth / 2; });
   const q = $("#sxq"); if (q) q.addEventListener("input", () => { U.q = q.value; sxFlip(); });
+  sxCarFill(false); if (!SX.run) { SX.run = true; SX.last = 0; requestAnimationFrame(sxLoop); }
+  const H = $("#sxHero");
+  H.addEventListener("pointerdown", e => { if (e.target.closest(".sx-hadd")) return; SX.drag = {x:e.clientX, p:SX.pos, t:performance.now(), lx:e.clientX, v:0}; });
+  H.addEventListener("pointermove", e => { const d = SX.drag; if (!d) return; const now = performance.now(); d.v = (e.clientX - d.lx) / Math.max(1, now - d.t); d.lx = e.clientX; d.t = now;
+    if (Math.abs(e.clientX - d.x) > 6) { d.moved = true; try { H.setPointerCapture(e.pointerId); } catch {} }
+    let p = d.p - (e.clientX - d.x) / SX.W[2] * (rtl() ? -1 : 1); const n = SX.C.length - 1; if (p < 0) p *= .2; if (p > n) p = n + (p - n) * .2; SX.pos = p; sxCarDraw(); });
+  const end = () => { const d = SX.drag; if (!d) return; const n = Math.max(0, Math.min(SX.C.length - 1, Math.round(SX.pos - Math.max(-1, Math.min(1, d.v * 1.2)) * (rtl() ? -1 : 1))));
+    if (n !== SX.target && d.moved) { uiSound("nav"); } SX.target = n; SX.drag = null; SX.idle = Date.now(); };
+  H.addEventListener("pointerup", end); H.addEventListener("pointercancel", end);
 }
 /* add to cart: the photo flies in a soft curve into the cart */
 function sxFly(from, src) {
@@ -124,7 +164,8 @@ document.addEventListener("click", e => {
   if (k === "add") sxAddTo(v, b, (b.closest(".sx-card,.hx-sl") || b).querySelector(".sx-im"));
   else if (k === "gocat") { e.preventDefault(); U.cat = v; U.q = ""; b.animate([{transform:"scale(1)"}, {transform:"scale(.94)"}, {transform:"scale(1)"}], {duration:320, easing:"ease-out"}); setTimeout(() => { location.hash = "#shop"; scrollTo(0, 0); }, 200); }
   else if (k === "cat") { if (U.cat === v) return; U.cat = v; document.querySelectorAll(".sx-cat").forEach(x => x.classList.toggle("on", x === b)); sxPillTo(b);
-    b.scrollIntoView({behavior:"smooth", inline:"center", block:"nearest"}); sxFlip(); $("#shopx").dataset.sig = sxSig(); }
+    b.scrollIntoView({behavior:"smooth", inline:"center", block:"nearest"}); sxCarFill(true); sxFlip(); $("#shopx").dataset.sig = sxSig(); }
+  else if (k === "hadd") { const i = Math.round(SX.pos), p = SX.C[i]; if (p) { b.animate([{transform:"scale(1)"}, {transform:"scale(.85)"}, {transform:"scale(1)"}], {duration:450, easing:"ease-out"}); sxAddTo(p.id, b, $("#sxCar").children[i].querySelector(".sx-im")); } }
   else if (k === "pal") sxSheet();
   else if (k === "theme") { try { localStorage.setItem("vx-theme", v); } catch {} sxApply(true); document.querySelectorAll(".sx-th button").forEach(x => x.classList.toggle("on", x === b)); setTimeout(closeDlg, 450); }
 });
