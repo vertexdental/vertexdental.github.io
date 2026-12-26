@@ -1264,6 +1264,46 @@ html.shopx .cmt{background:var(--bg);border-radius:16px;padding:10px;border:0}
 .cdel{margin-inline-start:auto;flex:none;width:30px;height:30px;border-radius:10px;border:0;background:none;color:var(--mut);display:grid;place-items:center;cursor:pointer}.cdel svg{width:16px;height:16px}
 .pdel svg{width:15px;height:15px}.cmt>div{min-width:0;flex:1}
 .cdel[data-armed],.pdel[data-armed]{color:#ef4444!important;background:#ef444422!important;width:auto;padding:0 10px;font-size:12px;font-weight:800}
+#clinicx{padding:0 14px 30px}
+.cl-warn{font-size:12.5px;font-weight:700;padding:10px 14px;border-radius:14px;background:#f59e0b22;color:#fbbf24;margin-bottom:10px}
+.cl-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;animation:sxIn .7s cubic-bezier(.22,1,.36,1) both}
+.cl-stats div{border-radius:20px;background:var(--card);border:1px solid var(--line);padding:14px 10px;text-align:center}
+.cl-stats b{display:block;font-size:22px;font-weight:900;color:var(--acc)}.cl-stats small{font-size:11.5px;color:var(--mut);font-weight:700}
+.cl-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0 4px;padding:5px;border-radius:18px;background:var(--card)}
+.cl-tabs button{height:42px;border:0;border-radius:14px;background:none;color:var(--mut);font-weight:800;font-size:14px;cursor:pointer;transition:background .5s,color .5s}
+.cl-tabs button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#05111c}
+#clinicx .sx-sec{padding:16px 2px 8px}
+.cl-add{border:0;border-radius:12px;padding:8px 12px;font-weight:800;font-size:13px;background:var(--soft);color:var(--acc);cursor:pointer}
+.cl-add.big{flex:none;display:inline-flex;align-items:center;justify-content:center;height:48px;white-space:nowrap;padding:0 16px;border-radius:16px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#05111c}
+.cl-list{display:grid;gap:10px;margin-top:10px}
+.cl-empty{padding:22px;text-align:center;color:var(--mut);border-radius:20px;border:1px dashed var(--line);font-weight:700}
+.cl-ap{display:flex;align-items:center;gap:10px;padding:12px;border-radius:20px;background:var(--card);border:1px solid var(--line);animation:sxIn .6s cubic-bezier(.22,1,.36,1) both;transition:opacity .5s}
+.cl-ap.done{opacity:.5}.cl-ap.done .cl-who b{text-decoration:line-through}
+.cl-time{flex:none;min-width:58px;text-align:center}.cl-time b{display:block;font-size:16px;color:var(--acc)}.cl-time small{display:block;font-size:10.5px;color:var(--mut);line-height:1.2}
+.cl-who{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--ink);text-align:start;padding:0;cursor:pointer}
+.cl-who b{display:block;font-size:15px}.cl-who small{display:block;font-size:12px;color:var(--mut)}
+.cl-ic{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;border:0;background:var(--soft);color:var(--ink);font-size:18px;text-decoration:none;cursor:pointer}
+.cl-ic.ok{background:#22c55e26;color:#22c55e;font-weight:900}
+.cl-av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px;color:#fff;background:linear-gradient(135deg,#0ea5e9,#6366f1)}
+.cl-av.sf{background:linear-gradient(135deg,#ec4899,#a855f7)}
+.cl-pt{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:20px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-align:start;cursor:pointer;position:relative;animation:sxIn .6s cubic-bezier(.22,1,.36,1) both}
+.cl-pt .hx-go{position:static;width:30px;height:30px;background:var(--soft);color:var(--ink)}
+.cl-ptx{flex:1;min-width:0}.cl-ptx b{display:block;font-size:15px}.cl-ptx small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.cl-owe{font-size:12px;font-weight:800;color:#f97316;background:#f9731622;padding:4px 8px;border-radius:99px}
+.cl-card{display:flex;gap:12px;align-items:flex-start}.cl-card .cl-av{width:56px;height:56px;font-size:19px}
+.cl-facts{display:flex;flex-wrap:wrap;gap:6px}.cl-facts span{font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:var(--soft,#1e2d4d)}
+.cl-alerts{margin-top:8px;padding:8px 12px;border-radius:12px;background:#ef444422;color:#fca5a5;font-size:13px}
+.cl-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;margin:14px 0 6px}
+.cl-act{display:grid;justify-items:center;gap:4px;padding:10px 4px;border-radius:16px;border:0;background:var(--soft,#1e2d4d);color:var(--ink,#fff);font-size:22px;text-decoration:none;cursor:pointer}.cl-act span{font-size:11.5px;font-weight:800}
+.cl-h{font-size:15px;margin:16px 0 8px}
+.cl-mini{display:grid;gap:6px}.cl-mini div{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:14px;background:var(--soft,#1e2d4d);font-size:13px}
+.cl-mini div b{flex:none}.cl-mini div span{flex:1;min-width:0;color:var(--mut)}.cl-mini .done,.cl-mini .past{opacity:.55}
+.cl-mini button,.cl-tl button{border:0;background:none;color:var(--mut);font-size:15px;cursor:pointer;padding:4px 6px}
+.cl-tl{display:grid;gap:0;padding-inline-start:12px;border-inline-start:2px solid var(--soft,#1e2d4d)}
+.cl-tl>div{position:relative;display:grid;gap:2px;padding:4px 30px 12px 14px}[dir=rtl] .cl-tl>div{padding:4px 14px 12px 30px}
+.cl-tl i{position:absolute;inset-inline-start:-19px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--acc,#38bdf8);box-shadow:0 0 0 4px var(--bg,#0b1120)}
+.cl-tl b{font-size:13px}.cl-tl span{font-size:14px}.cl-tl small{font-size:12px;color:var(--mut)}.cl-tl button{position:absolute;top:0;inset-inline-end:0}
+.cl-for{display:flex;align-items:center;gap:10px;margin:0 0 6px}
 </style>
 </head>
 <body>
@@ -1280,7 +1320,7 @@ html.shopx .cmt{background:var(--bg);border-radius:16px;padding:10px;border:0}
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 87;
+const APPV = 88;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -1288,14 +1328,15 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=87"></script>
-<script src="js/ku.js?v=87"></script>
-<script src="js/core.js?v=87"></script>
-<script src="js/views.js?v=87"></script>
-<script src="js/hero.js?v=87"></script>
-<script src="js/shop.js?v=87"></script>
-<script src="js/sky.js?v=87"></script>
-<script src="js/motion.js?v=87"></script>
-<script src="js/wolf.js?v=87"></script>
+<script src="js/ar.js?v=88"></script>
+<script src="js/ku.js?v=88"></script>
+<script src="js/core.js?v=88"></script>
+<script src="js/views.js?v=88"></script>
+<script src="js/hero.js?v=88"></script>
+<script src="js/shop.js?v=88"></script>
+<script src="js/clinic.js?v=88"></script>
+<script src="js/sky.js?v=88"></script>
+<script src="js/motion.js?v=88"></script>
+<script src="js/wolf.js?v=88"></script>
 </body>
 </html>

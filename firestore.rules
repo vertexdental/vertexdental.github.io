@@ -54,6 +54,12 @@ service cloud.firestore {
     }
 
     // Community
+    // A doctor's own patients: only that doctor can read or change them (Vertex cannot see them)
+    match /clinic/{id} {
+      allow read, delete: if signed() && od().by == request.auth.uid;
+      allow create: if signed() && nd().by == request.auth.uid;
+      allow update: if signed() && od().by == request.auth.uid && nd().by == request.auth.uid;
+    }
     match /posts/{id} {
       allow read: if signed();
       allow create: if member() && nd().by == request.auth.uid && (can('posts') || nd().status == 'pending');

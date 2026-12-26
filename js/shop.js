@@ -61,7 +61,7 @@ function vHomeX() {
     ${door("shop", "wide d-shop", "shop", "Shop", tr("{0} products", L.length), `<span class="hx-stack">${pk.map(p => `<i><img src="${esc(p.img)}" alt=""></i>`).join("")}</span>`, 0)}
     ${door("courses", "d-course", "courses", "Courses", tr("Your door to the dental world"), `<img class="hx-dimg" src="img/course-jassem.jpg?v=1" alt="">`, 1)}
     ${door("community", "d-comm", "community", "Community", tr("Talk with other doctors"), `<span class="hx-demo">💬</span>`, 2)}
-    ${door("orders", "wide d-ord", "orders", "My orders", od ? tr("{0} orders", od) : tr("Your orders will show here"), `<span class="hx-demo">📦</span>`, 3)}
+    ${door("patients", "wide d-ord", "patients", "My patients", tr("Appointments and patient history"), `<span class="hx-demo">🗓️</span>`, 3)}
   </div></div>`;
 }
 /* the offers slider: the phone's own smooth swipe; it moves on by itself every 5 s, and waits while the finger is on it */
