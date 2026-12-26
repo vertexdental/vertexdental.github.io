@@ -939,5 +939,6 @@ const AR = {
 "Booking opens soon":"الحجز يفتح قريبًا",
 "Ask or share something":"اسأل أو شارك شيئًا",
 "Write something or add a photo.":"اكتب شيئًا أو أضف صورة.",
-"Up to 4 photos.":"حتى 4 صور."
+"Up to 4 photos.":"حتى 4 صور.",
+"Deleted":"تم الحذف"
 };

@@ -391,11 +391,12 @@ const postPics = p => (p.pics || []).length ? `<div class="pgal n${Math.min(p.pi
 function shrinkBig(file) {   // a post photo: up to 1000 px, light JPEG
   return new Promise((ok, no) => { const fr = new FileReader(); fr.onerror = no; fr.onload = () => { const im = new Image(); im.onerror = no; im.onload = () => { const k = Math.min(1, 1000 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); let q = .72, u = c.toDataURL("image/jpeg", q); while (u.length > 190000 && q > .4) { q -= .08; u = c.toDataURL("image/jpeg", q); } ok(u); }; im.src = fr.result; }; fr.readAsDataURL(file); });
 }
+const canDel = x => x.by === ME.id || can("posts");   // your own posts and comments; staff with the posts right: any
 function postCard(p) {
   const liked = p.likes.includes(ME.id), open = U.openCmt === p.id, cs = visCmts(p);
   return `<article class="post"><div class="phd">${pface(p)}<div class="pwho"><b><bdi>${esc(pname(p))}</bdi>${vxb(p)}</b><span class="muted">${fmtTime(p.at)}</span></div></div>${p.text ? `<p class="txt" dir="auto">${esc(p.text)}</p>` : ""}${postPics(p)}
-    <div class="row"><button class="btn sm" type="button" data-a="like" data-v="${p.id}" aria-pressed="${liked}">${liked ? "♥" : "♡"} ${p.likes.length}</button><button class="btn sm" type="button" data-a="cmt" data-v="${p.id}">${I.community} ${cs.length}</button><button class="btn sm no" type="button" data-a="report" data-v="${p.id}">${tr("Report")}</button></div>
-    ${open ? `<div class="stack" style="gap:8px">${cs.map(c => `<div class="cmt">${pface(c)}<div><b><bdi>${esc(pname(c))}</bdi></b>${vxb(c)} ${c.status === "pending" ? pill("pending") : ""}<br><span dir="auto">${esc(c.text)}</span></div></div>`).join("")}
+    <div class="row"><button class="btn sm" type="button" data-a="like" data-v="${p.id}" aria-pressed="${liked}">${liked ? "♥" : "♡"} ${p.likes.length}</button><button class="btn sm" type="button" data-a="cmt" data-v="${p.id}">${I.community} ${cs.length}</button>${canDel(p) ? `<button class="btn sm no pdel" type="button" data-a="postdel" data-v="${p.id}">${I.trash} ${tr("Delete")}</button>` : `<button class="btn sm no" type="button" data-a="report" data-v="${p.id}">${tr("Report")}</button>`}</div>
+    ${open ? `<div class="stack" style="gap:8px">${cs.map(c => `<div class="cmt">${pface(c)}<div><b><bdi>${esc(pname(c))}</bdi></b>${vxb(c)} ${c.status === "pending" ? pill("pending") : ""}<br><span dir="auto">${esc(c.text)}</span></div>${canDel(c) ? `<button class="cdel" type="button" data-a="cmtdel" data-v="${p.id}:${c.id}" aria-label="${tr("Delete")}">${I.trash}</button>` : ""}</div>`).join("")}
       <form class="pick" data-cform="${p.id}" style="margin:0"><input type="text" name="c" maxlength="400" placeholder="${tr("Comment…")}" required dir="auto" aria-label="${tr("Comment…")}"><button class="btn pri sm" type="submit">${tr("Send")}</button></form></div>` : ""}</article>`;
 }
 function orderCard(t, staff) {
@@ -1592,6 +1593,11 @@ const A = {
   },
   like(v) { const p = D.posts.find(x => x.id === v); if (!p) return; const i = p.likes.indexOf(ME.id); if (i >= 0) p.likes.splice(i, 1); else p.likes.push(ME.id); save(); render(); },
   cmt(v) { U.openCmt = U.openCmt === v ? null : v; render(); },
+  postdel(v, b) { if (!arm(b)) return; const p = D.posts.find(x => x.id === v); if (!p || !canDel(p)) return;
+    const card = b.closest(".post"); const go = () => { D.posts = D.posts.filter(x => x.id !== v); save(); render(); toast(tr("Deleted")); };
+    if (card) card.animate([{opacity:1, transform:"none"}, {opacity:0, transform:"scale(.94)"}], {duration:380, easing:"ease-in", fill:"forwards"}).onfinish = go; else go(); },
+  cmtdel(v, b) { if (!arm(b)) return; const [pid, cid] = v.split(":"), p = D.posts.find(x => x.id === pid); if (!p) return; const c = (p.comments || []).find(x => x.id === cid); if (!c || !canDel(c)) return;
+    p.comments = p.comments.filter(x => x.id !== cid); save(); render(); toast(tr("Deleted")); },
   report(v) { const p = D.posts.find(x => x.id === v); if (!p) return; p.reports = (p.reports || 0) + 1; save(); toast("✓"); },
   // work
   per(v) { U.per = v; render(); },

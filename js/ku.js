@@ -938,5 +938,6 @@ const KU = {
 "Booking opens soon":"تۆمارکردن بەم زووانە دەکرێتەوە",
 "Ask or share something":"پرسیار بکە یان شتێک بڵاو بکەرەوە",
 "Write something or add a photo.":"شتێک بنووسە یان وێنەیەک زیاد بکە.",
-"Up to 4 photos.":"تا ٤ وێنە."
+"Up to 4 photos.":"تا ٤ وێنە.",
+"Deleted":"سڕایەوە"
 };
