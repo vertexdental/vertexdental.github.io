@@ -1,6 +1,9 @@
-/* ---------- The doctor's Shop (design 4): calm 3D carousel, floating bubbles, story categories, rows and bento ----------
-   Nothing here redraws the page: a category, the search or "add to cart" only moves what is there.
-   Each person picks a colour theme (palette button); the first one follows their favourite colour. */
+/* ---------- Home and Shop for doctors ----------
+   Home: hello, the offers slider, the categories. Shop: search, story categories, products.
+   Sold-out products are not shown and stock is never mentioned. Nothing here redraws the page:
+   a category, the search or "add to cart" only moves what is there.
+   Each person picks a colour theme (palette button); the first one follows their favourite colour.
+   An offer: the owner fills "Offer: price before" on an item (Stock > Items), higher than its sell price. */
 const SX_THEMES = [["midnight", "Midnight", "linear-gradient(135deg,#0b1120,#38bdf8)"], ["ocean2", "Deep sea", "linear-gradient(135deg,#03161d,#22d3ee)"], ["forest", "Forest", "linear-gradient(135deg,#04140d,#34d399)"],
   ["royaln", "Royal night", "linear-gradient(135deg,#0a0820,#818cf8)"], ["carbon", "Carbon gold", "linear-gradient(135deg,#0b0b0c,#e3b341)"]];
 const SX_CATIC = {All:"✨", Protection:"🛡️", Disposables:"🧻", Clinical:"🦷", Endodontics:"🪡", Materials:"🧪", Sterilization:"♨️", Trays:"🗂️"};
@@ -14,66 +17,61 @@ function sxApply(on) {
   h.classList.toggle("shopx", !!on); if (on) h.classList.add("sxt-" + sxTheme());
 }
 const sxPic = p => p.img && !/logo\.jpg/.test(p.img);
-const sxList = () => D.products.filter(p => p.on).sort((a, b) => (b.stock > 0) - (a.stock > 0));
-function sxSig() { return [lang, sxTheme(), U.cat, D.products.map(p => p.id + p.on + p.stock + p.price + p.img + p.name).join()].join("|"); }
+const sxList = () => D.products.filter(p => p.on && p.stock > 0);
+const sxCats = () => ["All", ...new Set(sxList().map(p => p.cat))];
+const sxOffPct = p => Math.round((1 - p.price / p.was) * 100);
+function sxSig() { return [lang, sxTheme(), U.cat, D.products.map(p => p.id + p.on + (p.stock > 0) + p.price + (p.was || 0) + p.img + p.name).join(), D.courses.filter(c => c.on).length].join("|"); }
 const sxPlus = `<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>`, sxCheck = `<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>`;
-function sxAdd(p, big) { const st = Math.max(0, p.stock); return `<button class="sx-add${big ? " big" : ""}" type="button" data-sx="add" data-v="${p.id}" ${st ? "" : "disabled"} aria-label="${tr("Add")}">${sxPlus}</button>`; }
-const sxTag = p => { const st = Math.max(0, p.stock); return st === 0 ? `<span class="sx-low">${tr("Sold out")}</span>` : st <= 3 ? `<span class="sx-low">${tr("{0} left", st)}</span>` : ""; };
-function sxMini(p, bar) {
-  return `<div class="sx-mini"><button class="sx-im" type="button" data-a="pview" data-v="${p.id}" aria-label="${esc(p.name)}"><img src="${esc(p.img)}" alt="" loading="lazy"></button><div class="sx-nm" dir="ltr">${esc(p.name)}</div>
-    ${bar ? `<div class="sx-bar"><i style="width:${Math.max(8, p.stock / 3 * 100)}%"></i></div>` : ""}<div class="sx-ft"><span class="sx-pr">${money(p.price)}</span>${sxAdd(p)}</div></div>`;
-}
+const sxAdd = p => `<button class="sx-add" type="button" data-sx="add" data-v="${p.id}" aria-label="${tr("Add")}">${sxPlus}</button>`;
+const sxPal = () => `<button class="sx-ib" type="button" data-sx="pal" aria-label="${tr("Theme")}"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1.1.2-2.2 1.4-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/></svg></button>`;
+const sxCatTitle = () => U.cat === "All" ? "🦷 " + tr("All products") : (SX_CATIC[U.cat] || "🦷") + " " + tr(U.cat);
+
+/* ---------- Shop ---------- */
 function vShopX() {
-  const L = sxList(), cats = ["All", ...new Set(L.map(p => p.cat))], hr = new Date().getHours();
-  const hello = tr(hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening"), nm = (ME.role === "doctor" ? tr("Dr.") + " " : "") + (ME.name || "").split(" ")[0];
-  const me = {...hdef(), ...(ME.hero || {}), role:ME.role, sex:ME.sex || "m", col:ME.col || "blue"};
-  const low = L.filter(p => p.stock > 0 && p.stock <= 3 && sxPic(p)), cheap = L.filter(p => p.stock > 0 && p.price <= 5000 && sxPic(p)).sort((a, b) => a.price - b.price);
-  const bubs = L.filter(sxPic).slice(0, 40), BP = [[3, 8, 58, 11], [80, 4, 48, 13], [86, 50, 62, 9], [1, 56, 46, 12], [68, 76, 38, 14], [18, 82, 34, 10]];
+  const L = sxList(), cats = sxCats(); if (!cats.includes(U.cat)) U.cat = "All";
   return a2hs() + `<div id="shopx" data-sig="${esc(sxSig())}">
-  <div class="sx-greet"><div class="sx-av">${ME.hero ? heroSVG(me, {mini:true}) : `<b>${esc(initials(ME.name))}</b>`}</div><div class="sx-hi"><small>${hello} <span class="sx-wave">👋</span></small><b><bdi>${esc(nm)}</bdi></b></div>
-    <button class="sx-ib" type="button" data-sx="find" aria-label="${tr("Search")}">${I.search || `<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>`}</button><button class="sx-ib" type="button" data-sx="pal" aria-label="${tr("Theme")}"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1.1.2-2.2 1.4-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/></svg></button></div>
-  <div class="sx-find"><input type="search" id="sxq" value="${esc(U.q || "")}" placeholder="${tr("Search")}" aria-label="${tr("Search")}"></div>
-  <div class="sx-top">
-    <div class="sx-hero" id="sxHero"><div class="sx-bubs">${BP.map(([x, y, s, t], i) => bubs[(i * 7 + 3) % (bubs.length || 1)] ? `<div class="sx-bub" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;--t:${t}s;--fx:${(i % 2 ? -1 : 1) * (10 + i * 3)}px;--fy:${(i % 3 ? -1 : 1) * (14 + i * 2)}px;animation-delay:${-i * 1.7}s"><img src="${esc(bubs[(i * 7 + 3) % bubs.length].img)}" alt=""></div>` : "").join("")}</div>
-      <div class="sx-car" id="sxCar"></div><button class="sx-hadd" type="button" data-sx="hadd" aria-label="${tr("Add")}">${sxPlus}</button><div class="sx-dots" id="sxDots"></div></div>
-    <div class="sx-cats" id="sxCats" data-keep="sxcats"><span class="sx-pill" id="sxPill"></span>${cats.map(c => `<button class="sx-cat${U.cat === c ? " on" : ""}" type="button" data-sx="cat" data-v="${esc(c)}"><i>${SX_CATIC[c] || "🦷"}</i><span>${tr(c)}</span></button>`).join("")}</div>
-    ${cheap.length ? `<div class="sx-sec"><b>💸 ${tr("Under 5,000")}</b><span>${cheap.length}</span></div><div class="sx-row" data-keep="sxcheap">${cheap.slice(0, 14).map(p => sxMini(p)).join("")}</div>` : ""}
-    ${low.length ? `<div class="sx-sec"><b>🔥 ${tr("Almost gone")}</b><span>${low.length}</span></div><div class="sx-row" data-keep="sxlow">${low.map(p => sxMini(p, true)).join("")}</div>` : ""}
-  </div>
-  <div class="sx-sec"><b>🦷 ${tr("All products")}</b><span id="sxCnt"></span></div>
-  <div class="sx-bento" id="sxBento">${L.map(p => `<article class="sx-card" data-c="${esc(p.cat)}" data-n="${esc((p.name + " " + tr(p.cat)).toLowerCase())}">${sxTag(p)}<button class="sx-im" type="button" data-a="pview" data-v="${p.id}" aria-label="${esc(p.name)}"><img src="${esc(p.img)}" alt="" loading="lazy"></button>
-    <div class="sx-tx"><div class="sx-nm" dir="ltr">${esc(p.name)}</div><div class="sx-ft"><span class="sx-pr">${money(p.price)}</span>${sxAdd(p)}</div></div></article>`).join("")}</div>
+  <div class="sx-head"><label class="sx-sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="sxq" value="${esc(U.q || "")}" placeholder="${tr("Search")}" aria-label="${tr("Search")}"></label>${sxPal()}</div>
+  <div class="sx-cats" id="sxCats" data-keep="sxcats"><span class="sx-pill" id="sxPill"></span>${cats.map(c => `<button class="sx-cat${U.cat === c ? " on" : ""}" type="button" data-sx="cat" data-v="${esc(c)}"><i>${SX_CATIC[c] || "🦷"}</i><span>${tr(c)}</span></button>`).join("")}</div>
+  <div class="sx-sec"><b id="sxTitle">${sxCatTitle()}</b><span id="sxCnt"></span></div>
+  <div class="sx-bento" id="sxBento">${L.map(p => `<article class="sx-card" data-c="${esc(p.cat)}" data-n="${esc((p.name + " " + tr(p.cat)).toLowerCase())}">${p.was > p.price ? `<span class="sx-off">−${sxOffPct(p)}%</span>` : ""}<button class="sx-im" type="button" data-a="pview" data-v="${p.id}" aria-label="${esc(p.name)}"><img src="${esc(p.img)}" alt="" loading="lazy"></button>
+    <div class="sx-tx"><div class="sx-nm" dir="ltr">${esc(p.name)}</div><div class="sx-ft"><span class="sx-pr">${p.was > p.price ? `<s dir="ltr">${num(p.was)}</s>` : ""}${money(p.price)}</span>${sxAdd(p)}</div></div></article>`).join("")}</div>
   <div class="sx-none" id="sxNone">${empty(tr("Nothing found"))}</div></div>`;
 }
 
-/* ---- the carousel: follows the finger, then glides calmly to the nearest product (no bounce) ---- */
-const SX = {C:[], pos:0, target:0, drag:null, last:0, idle:0, run:false, W:[200, 210, 140]};
-function sxCarFill(fade) {
-  const car = $("#sxCar"); if (!car) return;
-  const go = () => {
-    const L = sxList().filter(p => (U.cat === "All" || p.cat === U.cat) && p.stock > 0);
-    SX.C = (L.filter(sxPic).length >= 3 ? L.filter(sxPic) : L).slice(0, 8);
-    car.innerHTML = SX.C.map(p => `<div class="sx-sl" style="width:${SX.W[0]}px;margin-inline-start:${-SX.W[0] / 2}px"><div class="sx-im"><img src="${esc(p.img)}" alt=""></div><div class="sx-cap"><div class="sx-nm" dir="ltr">${esc(p.name)}</div><div class="sx-pr">${money(p.price)}</div></div></div>`).join("");
-    $("#sxDots").innerHTML = SX.C.map(() => "<i></i>").join(""); SX.pos = SX.target = 0; sxCarDraw();
-    $("#sxHero").classList.toggle("empty", !SX.C.length);
-  };
-  if (!fade) return go();
-  car.classList.add("out"); setTimeout(() => { go(); requestAnimationFrame(() => car.classList.remove("out")); }, 380);
+/* ---------- Home ---------- */
+function hxSlides() {
+  const L = sxList(), S = [], off = L.filter(p => p.was > p.price).sort((a, b) => sxOffPct(b) - sxOffPct(a));
+  off.forEach(p => S.push(`<div class="hx-sl offer"><div class="hx-tx"><span class="hx-k">🔥 ${tr("Offer")}</span><b class="hx-big" dir="ltr">−${sxOffPct(p)}%</b><div class="hx-nm" dir="ltr">${esc(p.name)}</div>
+    <div class="hx-pr"><s dir="ltr">${num(p.was)}</s>${money(p.price)}</div><button class="hx-btn" type="button" data-sx="add" data-v="${p.id}">${sxPlus}<span>${tr("Add")}</span></button></div><button class="hx-ph sx-im" type="button" data-a="pview" data-v="${p.id}" aria-label="${esc(p.name)}"><img src="${esc(p.img)}" alt=""></button></div>`));
+  const pics = L.filter(sxPic); const pk = [pics[0], pics[Math.floor(pics.length / 2)], pics[pics.length - 1]].filter(Boolean);
+  S.push(`<div class="hx-sl"><div class="hx-tx"><span class="hx-k">🦷 Vertex</span><b class="hx-h">${tr("Everything for your clinic")}</b><div class="hx-sub">${tr("{0} products", L.length)}</div><a class="hx-btn" href="#shop"><span>${tr("Open shop")}</span></a></div><div class="hx-stack">${pk.map(p => `<i><img src="${esc(p.img)}" alt=""></i>`).join("")}</div></div>`);
+  if (D.courses.some(c => c.on && c.aud === "doctor")) S.push(`<div class="hx-sl"><div class="hx-tx"><span class="hx-k">🎓 ${tr("Courses")}</span><b class="hx-h">${tr("Dr Mohammed Jassem courses")}</b><a class="hx-btn" href="#courses"><span>${tr("Watch")}</span></a></div><div class="hx-face"><img src="img/dr-jassem.jpg?v=1" alt=""></div></div>`);
+  S.push(`<div class="hx-sl"><div class="hx-tx"><span class="hx-k">🚚 ${tr("Delivery")}</span><b class="hx-h">${tr("Order from your phone")}</b><div class="hx-sub">${tr("Delivery to your clinic, or pick it up from our store.")}</div></div><div class="hx-emo">📦</div></div>`);
+  return S;
 }
-function sxCarDraw() {
-  const car = $("#sxCar"); if (!car) return; const els = car.children, rtlF = rtl() ? -1 : 1;
-  for (let i = 0; i < els.length; i++) { const d = i - SX.pos, a = Math.abs(d), s = els[i].style;
-    s.transform = `translateX(${d * SX.W[2] * rtlF}px) translateZ(${-a * 140}px) rotateY(${Math.max(-35, Math.min(35, d * -18 * rtlF))}deg)`;
-    s.opacity = a > 2.6 ? 0 : 1 - a * .28; s.zIndex = 100 - Math.round(a * 10); s.filter = a < .05 ? "none" : `blur(${Math.min(4, a * 1.4)}px)`; s.setProperty("--to", Math.max(0, 1 - a * 1.6)); }
-  const k = Math.round(SX.pos); [...($("#sxDots") || {children:[]}).children].forEach((d, i) => d.classList.toggle("on", i === k));
+function vHomeX() {
+  const L = sxList(), cats = sxCats().slice(1), hr = new Date().getHours(), S = hxSlides();
+  const hello = tr(hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening"), nm = (ME.role === "doctor" ? tr("Dr.") + " " : "") + (ME.name || "").split(" ")[0];
+  const me = {...hdef(), ...(ME.hero || {}), role:ME.role, sex:ME.sex || "m", col:ME.col || "blue"};
+  return a2hs() + `<div id="homex" data-sig="${esc(sxSig())}">
+  <div class="sx-greet"><div class="sx-av">${ME.hero ? heroSVG(me, {mini:true}) : `<b>${esc(initials(ME.name))}</b>`}</div><div class="sx-hi"><small>${hello} <span class="sx-wave">👋</span></small><b><bdi>${esc(nm)}</bdi></b></div>${sxPal()}</div>
+  <div class="hx-car" id="hxCar">${S.join("")}</div><div class="hx-dots" id="hxDots">${S.map((x, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>
+  <div class="sx-sec"><b>🗂️ ${tr("Categories")}</b><a class="sx-all" href="#shop" data-sx="gocat" data-v="All">${tr("See all")}</a></div>
+  <div class="hx-cats">${cats.map((c, i) => { const n = L.filter(p => p.cat === c), ph = n.filter(sxPic)[0];
+    return `<button class="hx-cat" type="button" data-sx="gocat" data-v="${esc(c)}" style="animation-delay:${.12 + i * .05}s"><i>${SX_CATIC[c] || "🦷"}</i><b>${tr(c)}</b><small>${tr("{0} products", n.length)}</small>${ph ? `<img src="${esc(ph.img)}" alt="" loading="lazy">` : ""}</button>`; }).join("")}</div></div>`;
 }
-function sxLoop(t) {
-  if (!$("#sxCar")) { SX.run = false; return; }
-  const dt = Math.min(32, t - (SX.last || t)) / 16.67; SX.last = t;
-  if (!SX.drag && SX.pos !== SX.target) { SX.pos += (SX.target - SX.pos) * (1 - Math.pow(.9, dt)); if (Math.abs(SX.target - SX.pos) < .001) SX.pos = SX.target; sxCarDraw(); }
-  requestAnimationFrame(sxLoop);
+/* the offers slider: the phone's own smooth swipe; it moves on by itself every 5 s, and waits while the finger is on it */
+const HX = {t:0, idle:0};
+function homeInit() {
+  const c = $("#hxCar"); if (!c) return;
+  const at = () => Math.round(Math.abs(c.scrollLeft) / c.clientWidth);
+  c.addEventListener("scroll", () => { const i = at(); [...$("#hxDots").children].forEach((d, k) => d.classList.toggle("on", k === i)); }, {passive:true});
+  ["pointerdown", "touchstart", "wheel"].forEach(e => c.addEventListener(e, () => { HX.idle = Date.now(); }, {passive:true}));
+  clearInterval(HX.t); HX.t = setInterval(() => { const c2 = $("#hxCar"); if (!c2) return clearInterval(HX.t); if (Date.now() - HX.idle < 7000 || document.hidden) return;
+    const j = (Math.round(Math.abs(c2.scrollLeft) / c2.clientWidth) + 1) % c2.children.length; c2.scrollTo({left:j * c2.clientWidth * (rtl() ? -1 : 1), behavior:"smooth"}); }, 5000);
 }
-setInterval(() => { if (!$("#sxCar") || SX.drag || Date.now() - SX.idle < 5000 || !SX.C.length || document.hidden) return; SX.target = (SX.target + 1) % SX.C.length; }, 4000);
+
+/* ---------- moving parts of the Shop ---------- */
 function sxPillTo(b, now) {
   const pl = $("#sxPill"), i = b && b.querySelector("i"); if (!pl || !i) return;
   if (now) pl.style.transition = "none";
@@ -85,8 +83,8 @@ function sxShape() {
   const q = (U.q || "").trim().toLowerCase(), cards = [...document.querySelectorAll(".sx-card")]; let k = 0;
   cards.forEach(c => { const on = (U.cat === "All" || c.dataset.c === U.cat) && (!q || c.dataset.n.includes(q)); c.classList.toggle("hide", !on); c.classList.remove("big", "tall"); if (!on) return;
     const j = k++ % 9; if (j === 0) c.classList.add("big"); if (j === 5) c.classList.add("tall"); });
-  const n = $("#sxCnt"); if (n) n.textContent = k; const no = $("#sxNone"); if (no) no.style.display = k ? "none" : "block";
-  const root = $("#shopx"); if (root) root.classList.toggle("finding", !!q);
+  const n = $("#sxCnt"); if (n) n.textContent = k; const t = $("#sxTitle"); if (t) t.textContent = sxCatTitle();
+  const no = $("#sxNone"); if (no) no.style.display = k ? "none" : "block";
 }
 function sxFlip() {
   const cards = [...document.querySelectorAll(".sx-card")], first = new Map(cards.filter(c => !c.classList.contains("hide")).map(c => [c, c.getBoundingClientRect()]));
@@ -97,16 +95,7 @@ function sxFlip() {
 }
 function shopInit() {
   if (!$("#shopx")) return;
-  sxShape(); sxCarFill(false); requestAnimationFrame(() => sxPillTo($(".sx-cat.on"), true));
-  if (!SX.run) { SX.run = true; SX.last = 0; requestAnimationFrame(sxLoop); }
-  const H = $("#sxHero");
-  H.addEventListener("pointerdown", e => { if (e.target.closest(".sx-hadd")) return; SX.drag = {x:e.clientX, p:SX.pos, t:performance.now(), lx:e.clientX, v:0}; });
-  H.addEventListener("pointermove", e => { const d = SX.drag; if (!d) return; const now = performance.now(); d.v = (e.clientX - d.lx) / Math.max(1, now - d.t); d.lx = e.clientX; d.t = now;
-    if (Math.abs(e.clientX - d.x) > 6) { d.moved = true; try { H.setPointerCapture(e.pointerId); } catch {} }
-    let p = d.p - (e.clientX - d.x) / SX.W[2] * (rtl() ? -1 : 1); const n = SX.C.length - 1; if (p < 0) p *= .2; if (p > n) p = n + (p - n) * .2; SX.pos = p; sxCarDraw(); });
-  const end = () => { const d = SX.drag; if (!d) return; const n = Math.max(0, Math.min(SX.C.length - 1, Math.round(SX.pos - Math.max(-1, Math.min(1, d.v * 1.2)) * (rtl() ? -1 : 1))));
-    if (n !== SX.target && d.moved) { uiSound("nav"); } SX.target = n; SX.drag = null; SX.idle = Date.now(); };
-  H.addEventListener("pointerup", end); H.addEventListener("pointercancel", end);
+  sxShape(); requestAnimationFrame(() => { const b = $(".sx-cat.on"); sxPillTo(b, true); if (b) b.parentNode.scrollLeft = b.offsetLeft - b.parentNode.clientWidth / 2 + b.offsetWidth / 2; });
   const q = $("#sxq"); if (q) q.addEventListener("input", () => { U.q = q.value; sxFlip(); });
 }
 /* add to cart: the photo flies in a soft curve into the cart */
@@ -120,8 +109,9 @@ function sxFly(from, src) {
 }
 function sxAddTo(id, btn, from) {
   const p = D.products.find(x => x.id === id); if (!p) return; const n0 = cartCount();
-  A.cadd("item:" + id); if (cartCount() === n0) return;   // not added (sold out)
+  A.cadd("item:" + id); if (cartCount() === n0) return;   // not added
   if (btn && btn.classList.contains("sx-add")) { btn.innerHTML = sxCheck; btn.classList.add("ok"); setTimeout(() => { btn.innerHTML = sxPlus; btn.classList.remove("ok"); }, 1300); }
+  if (btn && btn.classList.contains("hx-btn")) { btn.classList.add("ok"); setTimeout(() => btn.classList.remove("ok"), 1300); }
   sxFly(from, p.img);
 }
 function sxSheet() {
@@ -130,11 +120,10 @@ function sxSheet() {
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-sx]"); if (!b) return; const k = b.dataset.sx, v = b.dataset.v;
-  if (k === "add") sxAddTo(v, b, (b.closest(".sx-card,.sx-mini") || b).querySelector(".sx-im"));
-  else if (k === "hadd") { const i = Math.round(SX.pos), p = SX.C[i]; if (p) { b.animate([{transform:"scale(1)"}, {transform:"scale(.85)"}, {transform:"scale(1)"}], {duration:450, easing:"cubic-bezier(.3,1.6,.5,1)"}); sxAddTo(p.id, b, $("#sxCar").children[i].querySelector(".sx-im")); } }
+  if (k === "add") sxAddTo(v, b, (b.closest(".sx-card,.hx-sl") || b).querySelector(".sx-im"));
+  else if (k === "gocat") { e.preventDefault(); U.cat = v; U.q = ""; b.animate([{transform:"scale(1)"}, {transform:"scale(.94)"}, {transform:"scale(1)"}], {duration:320, easing:"ease-out"}); setTimeout(() => { location.hash = "#shop"; scrollTo(0, 0); }, 200); }
   else if (k === "cat") { if (U.cat === v) return; U.cat = v; document.querySelectorAll(".sx-cat").forEach(x => x.classList.toggle("on", x === b)); sxPillTo(b);
-    b.scrollIntoView({behavior:"smooth", inline:"center", block:"nearest"}); sxCarFill(true); sxFlip(); $("#shopx").dataset.sig = sxSig(); }
-  else if (k === "find") { const r = $("#shopx"); r.classList.toggle("findon"); const q = $("#sxq"); if (r.classList.contains("findon")) setTimeout(() => q.focus(), 250); else if (q.value) { q.value = ""; U.q = ""; sxFlip(); } }
+    b.scrollIntoView({behavior:"smooth", inline:"center", block:"nearest"}); sxFlip(); $("#shopx").dataset.sig = sxSig(); }
   else if (k === "pal") sxSheet();
   else if (k === "theme") { try { localStorage.setItem("vx-theme", v); } catch {} sxApply(true); document.querySelectorAll(".sx-th button").forEach(x => x.classList.toggle("on", x === b)); setTimeout(closeDlg, 450); }
 });

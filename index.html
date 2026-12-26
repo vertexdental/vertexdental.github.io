@@ -1094,7 +1094,7 @@ html.shopx .bar-act .btn.pri{background:linear-gradient(135deg,var(--acc),var(--
 @keyframes sxPulse{50%{box-shadow:0 0 0 15px #ffffff0d,0 12px 26px #0004}}
 .sx-hadd svg,.sx-add svg{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.sx-hadd svg{width:24px;height:24px}
 .sx-dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px}.sx-dots i{width:6px;height:6px;border-radius:3px;background:#ffffff55;transition:width .6s var(--ez),background .6s}.sx-dots i.on{width:22px;background:#fff}
-.sx-cats{position:sticky;top:calc(64px + env(safe-area-inset-top,0px));z-index:15;display:flex;gap:6px;overflow-x:auto;padding:12px 14px;scrollbar-width:none;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}.sx-cats::-webkit-scrollbar{display:none}
+.sx-cats{position:sticky;top:calc(64px + env(safe-area-inset-top,0px));margin-top:4px;z-index:15;display:flex;gap:6px;overflow-x:auto;padding:12px 14px;scrollbar-width:none;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}.sx-cats::-webkit-scrollbar{display:none}
 .sx-cat{position:relative;flex:none;width:74px;display:grid;justify-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--mut);border:0;background:none;cursor:pointer;transition:color .5s}
 .sx-cat i{position:relative;z-index:3;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:27px;background:var(--card);box-shadow:inset 0 0 0 3px var(--card),0 0 0 2.5px color-mix(in srgb,var(--acc) 35%,transparent)}
 .sx-cat.on{color:var(--ink)}
@@ -1134,6 +1134,47 @@ html.shopx .bar-act .btn.pri{background:linear-gradient(135deg,var(--acc),var(--
 #shopx .sx-hero{animation-delay:.08s}#shopx .sx-cats{animation-delay:.16s}#shopx .sx-row{animation-delay:.24s}
 @keyframes sxIn{from{opacity:0;transform:translateY(24px)}}
 .sx-card{animation:sxIn .7s var(--ez) both}
+.sx-head{display:flex;gap:10px;align-items:center;padding:4px 14px 4px}
+.sx-sbox{flex:1;display:flex;align-items:center;gap:8px;height:48px;padding:0 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--mut);transition:box-shadow .4s}
+.sx-sbox:focus-within{box-shadow:0 0 0 2px var(--acc)}
+.sx-sbox svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.sx-sbox input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--ink);font-size:16px;padding:0;outline:0;box-shadow:none}
+.sx-pr s,.hx-pr s{display:block;font-size:11px;font-weight:700;color:var(--mut);opacity:.85}
+.sx-off{position:absolute;top:14px;inset-inline-start:14px;z-index:2;font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;background:linear-gradient(135deg,#f97316,#ef4444);color:#fff;box-shadow:0 3px 10px #ef444455}
+.sx-all{font-size:13px;font-weight:800;color:var(--acc);text-decoration:none}
+.hx-car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 0 0;padding:4px 0 6px;overscroll-behavior-x:contain}.hx-car::-webkit-scrollbar{display:none}
+.hx-sl{position:relative;flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;box-sizing:border-box;padding:0 12px;display:flex}
+.hx-sl:before{content:"";position:absolute;inset:0 12px;border-radius:30px;background:var(--panel);box-shadow:0 18px 36px #0004;z-index:-1}
+.hx-sl.offer:before{background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--acc) 55%,transparent),transparent 60%),var(--panel)}
+.hx-sl{height:236px;align-items:center;color:#fff;overflow:hidden;isolation:isolate}
+.hx-tx{flex:1;min-width:0;padding:20px 8px 20px 20px;display:grid;gap:6px;align-content:center}
+[dir=rtl] .hx-tx{padding:20px 20px 20px 8px}
+.hx-k{font-size:12px;font-weight:800;letter-spacing:.3px;opacity:.85}
+.hx-big{font-size:44px;line-height:1;font-weight:900;background:linear-gradient(90deg,#fff,color-mix(in srgb,var(--acc2) 60%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hx-h{font-size:22px;line-height:1.2;font-weight:900}
+.hx-nm{font-size:14px;font-weight:700;line-height:1.25;max-height:2.5em;overflow:hidden;opacity:.95}
+.hx-sub{font-size:13px;opacity:.8;line-height:1.35}
+.hx-pr{display:flex;align-items:baseline;gap:8px;font-size:19px;font-weight:800}.hx-pr s{color:#ffffffaa;font-size:12px}
+.hx-btn{justify-self:start;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:14px;border:0;background:#fff;color:#0b1120;font-weight:800;font-size:14px;text-decoration:none;cursor:pointer;margin-top:4px;transition:transform .35s cubic-bezier(.3,1.6,.5,1),background .4s,color .4s}
+.hx-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}.hx-btn:active{transform:scale(.9)}.hx-btn.ok{background:#22c55e;color:#fff}
+.hx-ph{flex:none;width:150px;height:150px;margin-inline-end:18px;border-radius:28px;display:grid;place-items:center;box-shadow:0 18px 30px #0004;animation:hxFloat 6s ease-in-out infinite}
+.hx-ph img{position:absolute;inset:0;margin:auto;width:80%;height:80%;object-fit:contain}
+@keyframes hxFloat{50%{transform:translateY(-8px) rotate(-2deg)}}
+.hx-stack{position:relative;flex:none;width:150px;height:170px;margin-inline-end:14px}
+.hx-stack i{position:absolute;width:96px;height:96px;border-radius:24px;background:#fff;box-shadow:0 12px 24px #0004;animation:hxFloat 7s ease-in-out infinite}
+.hx-stack i img{position:absolute;inset:0;margin:auto;width:78%;height:78%;object-fit:contain}
+.hx-stack i:nth-child(1){top:0;left:0;rotate:-8deg}.hx-stack i:nth-child(2){top:34px;right:0;rotate:7deg;animation-delay:-2s}.hx-stack i:nth-child(3){bottom:0;left:22px;rotate:-2deg;animation-delay:-4s}
+.hx-face{flex:none;width:132px;height:132px;margin-inline-end:20px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 4px #ffffff33,0 16px 30px #0005;animation:hxFloat 7s ease-in-out infinite}.hx-face img{width:100%;height:100%;object-fit:cover}
+.hx-emo{flex:none;width:130px;font-size:84px;text-align:center;animation:hxFloat 6s ease-in-out infinite;filter:drop-shadow(0 14px 18px #0005)}
+.hx-dots{display:flex;justify-content:center;gap:6px;padding:4px 0 2px}.hx-dots i{width:6px;height:6px;border-radius:3px;background:var(--soft);transition:width .6s var(--ez,ease),background .6s}.hx-dots i.on{width:22px;background:var(--acc)}
+.hx-cats{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px 10px}
+.hx-cat{position:relative;overflow:hidden;height:138px;border:0;border-radius:24px;background:var(--card);color:var(--ink);text-align:start;padding:14px;display:grid;align-content:end;gap:2px;cursor:pointer;box-shadow:0 6px 16px #0003;animation:sxIn .8s cubic-bezier(.22,1,.36,1) both;transition:transform .4s}
+.hx-cat:active{transform:scale(.96)}
+.hx-cat i{position:absolute;top:12px;inset-inline-start:12px;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-size:22px;background:var(--soft)}
+.hx-cat b{font-size:15px;line-height:1.2;position:relative;z-index:1;max-height:2.4em;overflow:hidden}.hx-cat small{font-size:11.5px;color:var(--mut);font-weight:700;position:relative;z-index:1}
+.hx-cat img{position:absolute;top:10px;inset-inline-end:10px;width:56px;height:56px;object-fit:contain;background:#fff;border-radius:18px;padding:5px;box-sizing:border-box;rotate:6deg;box-shadow:0 6px 14px #0003}
+#homex>.sx-greet,#homex .hx-car{animation:sxIn .8s cubic-bezier(.22,1,.36,1) both}#homex .hx-car{animation-delay:.08s}
+#shopx>.sx-head{animation:sxIn .8s cubic-bezier(.22,1,.36,1) both}
 </style>
 </head>
 <body>
@@ -1150,7 +1191,7 @@ html.shopx .bar-act .btn.pri{background:linear-gradient(135deg,var(--acc),var(--
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 79;
+const APPV = 80;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -1158,14 +1199,14 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=79"></script>
-<script src="js/ku.js?v=79"></script>
-<script src="js/core.js?v=79"></script>
-<script src="js/views.js?v=79"></script>
-<script src="js/hero.js?v=79"></script>
-<script src="js/shop.js?v=79"></script>
-<script src="js/sky.js?v=79"></script>
-<script src="js/motion.js?v=79"></script>
-<script src="js/wolf.js?v=79"></script>
+<script src="js/ar.js?v=80"></script>
+<script src="js/ku.js?v=80"></script>
+<script src="js/core.js?v=80"></script>
+<script src="js/views.js?v=80"></script>
+<script src="js/hero.js?v=80"></script>
+<script src="js/shop.js?v=80"></script>
+<script src="js/sky.js?v=80"></script>
+<script src="js/motion.js?v=80"></script>
+<script src="js/wolf.js?v=80"></script>
 </body>
 </html>

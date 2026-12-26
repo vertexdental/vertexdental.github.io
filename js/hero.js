@@ -153,7 +153,7 @@ async function heroFinish(btn) {
   await wait; uiSound("ok"); const root = $("#skyRoot"); if (root) root.classList.add("sk-out"); await new Promise(r => setTimeout(r, 900));
   const fresh = !U.hedit; try { localStorage.removeItem("vx-hero"); } catch {} H = hdef(); U.hedit = false; U.err = "";
   if (fresh) await heroWelcome();
-  location.hash = "#shop"; render(); toast(tr("Welcome, {0}", ME.name));
+  location.hash = "#" + custTabs()[0][0]; render(); toast(tr("Welcome, {0}", ME.name));
 }
 function heroGo(d) {
   const st = heroSteps(), p = $("#hPanel"), n = Math.max(0, Math.min(st.length - 1, H.step + d));

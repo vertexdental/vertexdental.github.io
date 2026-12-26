@@ -887,5 +887,15 @@ const AR = {
 "Deep sea":"أعماق البحر",
 "Forest":"الغابة",
 "Royal night":"الليل الملكي",
-"Carbon gold":"كربون ذهبي"
+"Carbon gold":"كربون ذهبي",
+"Offer":"عرض",
+"Everything for your clinic":"كل ما تحتاجه عيادتك",
+"{0} products":"{0} منتج",
+"Open shop":"افتح المتجر",
+"Order from your phone":"اطلب من هاتفك",
+"Delivery to your clinic, or pick it up from our store.":"توصيل إلى عيادتك، أو استلمه من متجرنا.",
+"Categories":"الأقسام",
+"See all":"عرض الكل",
+"Offer: price before":"عرض: السعر قبل",
+"empty = no offer":"فارغ = بلا عرض"
 };

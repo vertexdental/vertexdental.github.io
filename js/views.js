@@ -3,6 +3,7 @@
 
 const svg = (d, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const I = {
+  home:svg('<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>'),
   shop:svg('<path d="M4 9h16l-1.5 11h-13z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/>'),
   stage:svg('<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>'),
   courses:svg('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor"/>'),
@@ -94,7 +95,7 @@ const navOf = r => NAV[r].filter(([k]) => allowed(k));
 const HOME = r => "#" + PAGES[r][0];
 function custTabs() {
   const role = PAGES[ME.role] ? U.view : ME.role, xd = !PAGES[ME.role] && can("xd") ? [["x/wash","XDust","car"]] : [];
-  if (role === "doctor") return [...xd, ["shop","Shop","shop"],["courses","Courses","courses"],["community","Community","community"],["orders","My orders","orders"]];
+  if (role === "doctor") return [...xd, ["home","Home","home"], ["shop","Shop","shop"],["courses","Courses","courses"],["community","Community","community"],["orders","My orders","orders"]];
   return [...xd, ["shop","Shop","shop"],["stage","My stage","stage"],["community","Community","community"],["orders","My orders","orders"]];
 }
 function route() {
@@ -124,7 +125,7 @@ async function authDone(ok) {
   if (ok && root && !NEEDV) {
     uiSound("ok"); root.classList.add("sk-out"); await new Promise(r => setTimeout(r, 950));
     if (NEWU || heroNeeded()) { AUTHHOLD = false; render(); return; }
-    AUTHHOLD = false; loadCart(); location.hash = PAGES[ME.role] ? HOME(ME.role) : "#shop"; render(); toast(tr("Welcome, {0}", ME.name)); return;
+    AUTHHOLD = false; loadCart(); location.hash = PAGES[ME.role] ? HOME(ME.role) : "#" + custTabs()[0][0]; render(); toast(tr("Welcome, {0}", ME.name)); return;
   }
   AUTHHOLD = false; render();
   if (U.err) { uiSound("no"); const c = $(".sk-card"); if (c) { c.classList.add("shake"); setTimeout(() => c.classList.remove("shake"), 600); } }
@@ -133,7 +134,7 @@ function render() {
   if (AUTHHOLD) return;
   if (typeof stockSeed1 === "function") { stockSeed1(); stockSeed2(); txClean1(); }
   const r = route(), app = $("#app");
-  if (r.p !== "shop" && typeof sxApply === "function") sxApply(false);
+  if (r.p !== "shop" && r.p !== "home" && typeof sxApply === "function") sxApply(false);
   const keep = {}; app.querySelectorAll("[data-keep]").forEach(e => { keep[e.dataset.keep] = e.scrollLeft; });
   document.body.classList.toggle("has-dock", r.k !== "auth");
   if (!READY) { document.body.classList.remove("has-dock"); app.innerHTML = `<div class="splash" role="status"><div class="glow"></div><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="slogo"><span class="ring"></span><span class="ring r2"></span><span class="ic"><img src="img/icon-512.png" alt="Vertex Dental Supply"></span></div><div class="name" dir="ltr"><span style="animation-delay:0.45s">V</span><span style="animation-delay:0.53s">E</span><span style="animation-delay:0.61s">R</span><span style="animation-delay:0.69s">T</span><span style="animation-delay:0.77s">E</span><span style="animation-delay:0.85s">X</span></div><div class="vsub" dir="ltr">DENTAL SUPPLY</div><div class="bar"><i></i></div><div class="tips"><span>${tr("Getting your shop ready…")}</span><span>${tr("Loading the latest prices…")}</span><span>${tr("Almost there…")}</span></div></div>`; lastR = ""; return; }
@@ -146,8 +147,8 @@ function render() {
     heroFit(); lastR = ""; wolfScene(false); pageBg({k:"auth"}); return;
   }
   if (r.k === "auth") { const again = !!$("#skyRoot"); app.innerHTML = vAuth(); if (again) { const k = $("#skyRoot"); if (k) k.classList.add("again"); } skyFit(); setTimeout(skyFit, 1200); lastR = ""; wolfScene(false); pageBg(r); afterRender(); return; }
-  if (r.k === "store" && r.p === "shop" && r.k + r.p === lastR) {   // the shop stays as it is: only the cart number changes
-    const ex = $("#shopx"); if (ex && ex.dataset.sig === sxSig()) {
+  if (r.k === "store" && (r.p === "shop" || r.p === "home") && r.k + r.p === lastR) {   // the shop stays as it is: only the cart number changes
+    const ex = $("#shopx,#homex"); if (ex && ex.dataset.sig === sxSig()) {
       const b = app.querySelector('.top [data-a="cart"] b'), n = cartCount(); if (b) { b.textContent = n; b.hidden = !n; }
       const ba = app.querySelector(".bar-act"), nb = shopBar(); if (ba) ba.outerHTML = nb || ""; else if (nb) app.querySelector("main").insertAdjacentHTML("afterend", nb);
       return; } }
@@ -159,7 +160,7 @@ function render() {
     if (/sell|new|buy/.test(r.p)) bar = `<div class="bar-act" id="bar">${draftBar(r.p === "o/buy" ? "buy" : "sell")}</div>`;
   } else {
     nav = custTabs().map(([k, l, ic]) => ({href:"#" + k, l, ic, on:k === r.p, n:0}));
-    body = `${PAGES[ME.role] ? `<div class="banner info"><b>${tr("Customer view")}</b>${seg("view", U.view, [["doctor", tr("Doctor")], ["student", tr("Student")]])}<a class="btn sm pri" href="${HOME(ME.role)}">${I.back}${tr("Back")}</a></div>` : ""}${({shop:vShop, stage:vStage, courses:vCourses, community:vCommunity, orders:vOrders, "x/wash":vWash}[r.p] || vShop)()}`;
+    body = `${PAGES[ME.role] ? `<div class="banner info"><b>${tr("Customer view")}</b>${seg("view", U.view, [["doctor", tr("Doctor")], ["student", tr("Student")]])}<a class="btn sm pri" href="${HOME(ME.role)}">${I.back}${tr("Back")}</a></div>` : ""}${({home:vHomeX, shop:vShop, stage:vStage, courses:vCourses, community:vCommunity, orders:vOrders, "x/wash":vWash}[r.p] || vShop)()}`;
     if (!PAGES[ME.role] && r.p !== "orders" && r.p !== "x/wash") bar = shopBar();
   }
   const links = nav.map(x => `<a href="${x.href}" ${x.on ? 'aria-current="page"' : ""}>${I[x.ic]}<span>${tr(x.l)}</span>${x.n ? `<b class="dot">${x.n}</b>` : ""}</a>`).join("");
@@ -169,14 +170,14 @@ function render() {
     const on = e.querySelector('[aria-pressed="true"]');
     if (on) { const a = on.getBoundingClientRect(), b = e.getBoundingClientRect(); if (a.left < b.left || a.right > b.right) e.scrollLeft += (a.left < b.left ? a.left - b.left - 16 : a.right - b.right + 16); }
   });
-  wolfScene(r.k === "work" && r.p === "o/wolf"); pageBg(r); sxApply(!!$("#shopx")); shopInit();
+  wolfScene(r.k === "work" && r.p === "o/wolf"); pageBg(r); sxApply(!!$("#shopx,#homex")); shopInit(); homeInit();
   const key = r.k + r.p; if (key !== lastR) { if (lastR) window.scrollTo(0, 0); lastR = key; }
   afterRender();
 }
 function topBar(work, links) {
   const n = cartCount(), cust = !PAGES[ME.role];
   return `${REAL ? `<div class="asbar"><span>👁 <b>${esc(ME.name)}</b> · ${roleName(ME.role)}</span><button class="btn sm" type="button" data-a="asback">${I.back}${esc(REAL.name)}</button></div>` : ""}<header class="top ${work ? "room" : ""}"><div class="wrap">
-    <a class="logo" href="${cust ? "#shop" : HOME(ME.role)}" aria-label="Vertex Dental Supply"><img src="img/logo.jpg" alt="Vertex Dental Supply"></a>
+    <a class="logo" href="${cust ? "#" + custTabs()[0][0] : HOME(ME.role)}" aria-label="Vertex Dental Supply"><img src="img/logo.jpg" alt="Vertex Dental Supply"></a>
     <nav class="tabs" aria-label="${tr("Menu")}">${links}</nav><div style="flex:1"></div>
     <div class="tlang" role="group" aria-label="Language">${LANGS.map(([k]) => `<button type="button" data-a="lang" data-v="${k}" aria-pressed="${lang === k}" lang="${k === "ku" ? "ckb" : k}">${k === "en" ? "EN" : k === "ar" ? "ع" : "کو"}</button>`).join("")}</div>
     ${cust ? `<button class="icon" type="button" data-a="cart" aria-label="${tr("Cart")}">${I.cart}<b ${n ? "" : "hidden"}>${n}</b></button>` : ""}
@@ -624,6 +625,7 @@ function itemDlg(id) {
     <label class="f">${tr("Category")}<select name="cat">${cats.map(c => `<option value="${esc(c)}" ${c === p.cat ? "selected" : ""}>${tr(c)}</option>`).join("")}</select></label>
     <div class="two" style="gap:10px"><label class="f">${tr("Buy price")}<input type="number" inputmode="numeric" name="cost" value="${p.cost || ""}" min="0" step="250"></label><label class="f">${tr("Sell price")}<input type="number" inputmode="numeric" name="price" value="${p.price || ""}" min="0" step="250"></label></div>
     <label class="f">${tr("Stock")}<input type="number" inputmode="numeric" name="stock" value="${p.stock}"></label>
+    <label class="f">🏷️ ${tr("Offer: price before")} <span class="note">(${tr("empty = no offer")})</span><input type="number" inputmode="numeric" name="was" value="${p.was || ""}" min="0" step="250"></label>
     <label class="f">${tr("Photo")}<input type="file" accept="image/*" data-i="photo"></label>
     <label class="ck"><input type="checkbox" name="on" ${p.on ? "checked" : ""}> ${tr("Show in shop")}</label></div>
     <footer><button class="btn pri" type="button" data-a="isave">${tr("Save")}</button></footer></form>`);
@@ -883,7 +885,7 @@ function clDlg(id) {
     <footer>${CL.id && isOwner() ? `<button class="btn no" type="button" data-a="cldel" data-v="${CL.id}">${I.trash}</button>` : ""}<button class="btn pri" type="button" data-a="clsave">${tr("Save")}</button></footer></form>`);
 }
 /* Ghost look: one quiet photo for each part of the app, faded in smoothly */
-const BGS = {"x/wash":"city", "f/home":"stock", shop:"tools", courses:"tools", stage:"tools", community:"city", orders:"stock", "x/map":"city", "o/stock":"stock", "o/buy":"stock", "r/cat":"tools", "a/cat":"tools"};
+const BGS = {"x/wash":"city", "f/home":"stock", shop:"tools", home:"tools", courses:"tools", stage:"tools", community:"city", orders:"stock", "x/map":"city", "o/stock":"stock", "o/buy":"stock", "r/cat":"tools", "a/cat":"tools"};
 let BGNOW = "";
 function pageBg(r) {
   const key = r.k === "auth" ? "clinic" : BGS[r.p] || "clinic";
@@ -1345,7 +1347,7 @@ function courseDlg(id) {
 /* ---------- Dialogs for customers ---------- */
 function prodDlg(id) {
   const p = prod(id); if (!p) return; const st = Math.max(0, p.stock);
-  openDlg(`<div class="dlg">${dhead(`<span dir="ltr" class="en">${esc(p.name)}</span>`)}<div class="in"><img src="${esc(p.img)}" alt="" class="big-img">${p.desc ? `<p>${esc(p.desc)}</p>` : ""}<div class="tot g"><span>${tr("Price")}</span><span>${money(p.price)}</span></div><p class="note">${st ? (st <= 3 ? tr("{0} left", st) : tr("In stock")) : tr("Sold out")}</p></div>
+  openDlg(`<div class="dlg">${dhead(`<span dir="ltr" class="en">${esc(p.name)}</span>`)}<div class="in"><img src="${esc(p.img)}" alt="" class="big-img">${p.desc ? `<p>${esc(p.desc)}</p>` : ""}${p.was > p.price ? `<div class="tot"><span>${tr("Before")}</span><s dir="ltr">${moneyT(p.was)}</s></div>` : ""}<div class="tot g"><span>${tr("Price")}</span><span>${money(p.price)}</span></div></div>
   <footer><button class="btn pri" type="button" data-a="cadd" data-v="item:${p.id}" ${st ? "" : "disabled"}>${I.cart}${tr("Add")}</button></footer></div>`);
 }
 function kitDlg(id) {
@@ -1733,7 +1735,7 @@ const A = {
     if (!name) return toast(tr("Enter a name."));
     let p = f.dataset.id ? prod(f.dataset.id) : null;
     if (!p) { p = {id:newPid(), img:"img/logo.jpg", desc:""}; D.products.push(p); }
-    Object.assign(p, {name, cat:g("cat").value, price, cost:Math.round(+g("cost").value || 0), stock:Math.round(+g("stock").value || 0), on:g("on").checked});
+    Object.assign(p, {name, cat:g("cat").value, price, cost:Math.round(+g("cost").value || 0), stock:Math.round(+g("stock").value || 0), on:g("on").checked}); const was = Math.round(+g("was").value || 0); if (was > price) p.was = was; else delete p.was;
     if (PHOTO) p.img = PHOTO;
     if (save()) { closeDlg(); toast("✓"); render(); }
   },

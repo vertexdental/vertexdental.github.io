@@ -886,5 +886,15 @@ const KU = {
 "Deep sea":"قووڵایی دەریا",
 "Forest":"دارستان",
 "Royal night":"شەوی شاهانە",
-"Carbon gold":"کاربۆنی ئاڵتوونی"
+"Carbon gold":"کاربۆنی ئاڵتوونی",
+"Offer":"ئۆفەر",
+"Everything for your clinic":"هەموو پێویستییەکانی کلینیکەکەت",
+"{0} products":"{0} بەرهەم",
+"Open shop":"فرۆشگا بکەرەوە",
+"Order from your phone":"لە مۆبایلەکەتەوە داوا بکە",
+"Delivery to your clinic, or pick it up from our store.":"گەیاندن بۆ کلینیکەکەت، یان لە فرۆشگاکەمان وەریبگرە.",
+"Categories":"بەشەکان",
+"See all":"هەمووی",
+"Offer: price before":"ئۆفەر: نرخی پێشوو",
+"empty = no offer":"بەتاڵ = بێ ئۆفەر"
 };
