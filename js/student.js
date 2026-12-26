@@ -132,20 +132,19 @@ document.addEventListener("submit", e => {
 
 /* ---------- Student courses ---------- */
 function vSCourses() {
-  const st = PLX.stg || ME.stage || 1;
+  const st = ME.stage || 1;
   const cs = D.courses.filter(c => c.on && c.aud === "student" && (!c.stage || c.stage === st));
   const pk = D.packages.filter(p => p.on && p.stage === st);
   return `<div id="scoursex">
   <div class="cx-top">${hxBack()}<span>${tr("Student courses")}</span></div>
   <section class="sc-hero"><div class="sc-cap">🎓</div><span class="cx-k">${tr("For dental students")}</span><h1>${tr("Learn more than the lectures")}</h1><p>${tr("Courses and kits for your stage.")}</p></section>
-  <div class="pl-days sc-stg">${STAGES.map(s => `<button type="button" data-pl="stg" data-v="${s}" class="${st === s ? "on" : ""}${(ME.stage || 1) === s ? " td" : ""}"><small>${tr("Stage")}</small><b>${s}</b></button>`).join("")}</div>
+  <div class="sc-me"><span>🎓 ${tr("Stage {0}", st)}</span></div>
   <div class="sx-sec"><b>📚 ${tr("Courses for stage {0}", st)}</b>${cs.length ? `<span>${cs.length}</span>` : ""}</div>
   ${cs.length ? `<div class="sc-list">${cs.map((c, i) => `<article class="sc-c" style="animation-delay:${.05 + i * .06}s"><span class="sc-ic">🎬</span><div><b dir="auto">${esc(c.title)}</b>${c.desc ? `<small dir="auto">${esc(c.desc)}</small>` : ""}<div class="sc-ft"><span dir="ltr">${c.price ? money(c.price) : tr("Free")}</span>${c.url ? `<a class="cl-add" href="${okUrl(c.url) ? esc(c.url) : "#"}" target="_blank" rel="noopener">${tr("Open")}</a>` : `<button class="cl-add big" type="button" data-a="cadd" data-v="course:${c.id}">＋ ${tr("Add")}</button>`}</div></div></article>`).join("")}</div>`
     : `<div class="sc-soon"><span>🎥</span><b>${tr("New courses are coming")}</b><small>${tr("We are preparing courses for stage {0}.", st)}</small></div>`}
-  <a class="sc-feat" href="#courses"><img src="img/course-jassem.jpg?v=1" alt=""><div><span class="cx-k">⭐ ${tr("Also for you")}</span><b>${tr("Your door to the dental world")}</b><small>${tr("After university: what next?")} · Dr Mohammed Jassem</small></div><span class="hx-go">${I.back}</span></a>
+  ${st >= 4 ? `<a class="sc-feat" href="#courses"><img src="img/course-jassem.jpg?v=1" alt=""><div><span class="cx-k">⭐ ${tr("Also for you")}</span><b>${tr("Your door to the dental world")}</b><small>${tr("After university: what next?")} · Dr Mohammed Jassem</small></div><span class="hx-go">${I.back}</span></a>` : ""}
   <div class="sx-sec"><b>🎒 ${tr("Your stage kit")}</b></div>
   ${pk.length ? `<div class="sc-list">${pk.map(k => { const a = avail("pack", k.id); return `<article class="sc-c kit"><span class="sc-ic">🎒</span><div><b dir="ltr">${esc(k.name)}</b><small dir="auto">${esc(tr(k.desc || ""))}</small><div class="sc-ft"><span dir="ltr">${money(k.price)}</span><button class="cl-add" type="button" data-a="kview" data-v="${k.id}">${tr("See items")}</button>${a ? `<button class="cl-add big" type="button" data-a="cadd" data-v="pack:${k.id}">＋ ${tr("Add")}</button>` : ""}</div></div></article>`; }).join("")}</div>`
     : `<div class="cl-empty">${tr("No kit for this stage yet.")}</div>`}
   </div>`;
 }
-document.addEventListener("click", e => { const b = e.target.closest('[data-pl="stg"]'); if (!b) return; PLX.stg = +b.dataset.v; render(); });

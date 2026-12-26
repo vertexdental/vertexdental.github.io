@@ -1380,6 +1380,7 @@ html.shopx .note,html.shopx .muted{color:var(--mut)}html.shopx .ocard .note{colo
 .sc-feat .hx-go{position:static;flex:none;background:var(--soft);color:var(--ink)}
 .hx-door.d-sc .hx-demo{font-size:34px;top:12px;inset-inline-end:12px}.hx-door.d-sc>b{font-size:19px;line-height:1.15}
 .pl-tabs button{white-space:nowrap;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.sc-me{text-align:center;margin:12px 0 4px}.sc-me span{display:inline-block;padding:9px 18px;border-radius:99px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#05111c;font-weight:900;font-size:15px}
 </style>
 </head>
 <body>
@@ -1396,7 +1397,7 @@ html.shopx .note,html.shopx .muted{color:var(--mut)}html.shopx .ocard .note{colo
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 92;
+const APPV = 93;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -1404,16 +1405,16 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=92"></script>
-<script src="js/ku.js?v=92"></script>
-<script src="js/core.js?v=92"></script>
-<script src="js/views.js?v=92"></script>
-<script src="js/hero.js?v=92"></script>
-<script src="js/shop.js?v=92"></script>
-<script src="js/clinic.js?v=92"></script>
-<script src="js/student.js?v=92"></script>
-<script src="js/sky.js?v=92"></script>
-<script src="js/motion.js?v=92"></script>
-<script src="js/wolf.js?v=92"></script>
+<script src="js/ar.js?v=93"></script>
+<script src="js/ku.js?v=93"></script>
+<script src="js/core.js?v=93"></script>
+<script src="js/views.js?v=93"></script>
+<script src="js/hero.js?v=93"></script>
+<script src="js/shop.js?v=93"></script>
+<script src="js/clinic.js?v=93"></script>
+<script src="js/student.js?v=93"></script>
+<script src="js/sky.js?v=93"></script>
+<script src="js/motion.js?v=93"></script>
+<script src="js/wolf.js?v=93"></script>
 </body>
 </html>
