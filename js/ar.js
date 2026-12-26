@@ -936,5 +936,8 @@ const AR = {
 "Normal":"عادي",
 "Lux":"فاخر",
 "Join the course":"اشترك في الدورة",
-"Booking opens soon":"الحجز يفتح قريبًا"
+"Booking opens soon":"الحجز يفتح قريبًا",
+"Ask or share something":"اسأل أو شارك شيئًا",
+"Write something or add a photo.":"اكتب شيئًا أو أضف صورة.",
+"Up to 4 photos.":"حتى 4 صور."
 };

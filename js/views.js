@@ -136,7 +136,7 @@ function render() {
   if (AUTHHOLD) return;
   if (typeof stockSeed1 === "function") { stockSeed1(); stockSeed2(); txClean1(); }
   const r = route(), app = $("#app");
-  if (r.p !== "shop" && r.p !== "home" && r.p !== "courses" && typeof sxApply === "function") sxApply(false);
+  if (r.p !== "shop" && r.p !== "home" && r.p !== "courses" && r.p !== "community" && typeof sxApply === "function") sxApply(false);
   const keep = {}; app.querySelectorAll("[data-keep]").forEach(e => { keep[e.dataset.keep] = e.scrollLeft; });
   document.body.classList.toggle("has-dock", r.k !== "auth" && !(r.k === "store" && hxMode()));
   document.body.classList.toggle("no-dock", r.k === "store" && hxMode());
@@ -173,7 +173,7 @@ function render() {
     const on = e.querySelector('[aria-pressed="true"]');
     if (on) { const a = on.getBoundingClientRect(), b = e.getBoundingClientRect(); if (a.left < b.left || a.right > b.right) e.scrollLeft += (a.left < b.left ? a.left - b.left - 16 : a.right - b.right + 16); }
   });
-  wolfScene(r.k === "work" && r.p === "o/wolf"); pageBg(r); sxApply(!!$("#shopx,#homex,#coursex")); shopInit(); homeInit();
+  wolfScene(r.k === "work" && r.p === "o/wolf"); pageBg(r); sxApply(!!$("#shopx,#homex,#coursex") || (r.k === "store" && r.p === "community" && hxMode())); shopInit(); homeInit();
   const key = r.k + r.p; if (key !== lastR) { if (lastR) window.scrollTo(0, 0); lastR = key; }
   afterRender();
 }
@@ -375,17 +375,27 @@ function vCommunity() {
   const mine = D.posts.filter(p => p.room === room && p.status === "pending" && p.by === ME.id);
   const feed = D.posts.filter(p => p.room === room && p.status === "approved").sort((a, b) => b.at - a.at);
   return `${head(room === "student" ? tr("Students community") : tr("Doctors community"))}
-    <form class="panel stack" id="postF"><textarea name="text" maxlength="1200" required placeholder="${tr("Write a post…")}" dir="auto" aria-label="${tr("Write a post…")}"></textarea><button class="btn pri" type="submit" style="justify-self:start">${tr("Post")}</button></form>
+    <form class="panel stack" id="postF">${hxMode() ? `<div class="phd">${pface({by:ME.id, author:ME.name}, 1)}<b>${tr("Ask or share something")}</b></div>` : ""}<textarea name="text" maxlength="1200" placeholder="${tr("Write a post…")}" dir="auto" aria-label="${tr("Write a post…")}"></textarea><div class="ppics" id="ppics">${picsPrev()}</div>
+      <div class="pbar"><label class="btn pphoto">📷 ${tr("Photo")}<input type="file" accept="image/*" multiple data-i="ppic" hidden></label><button class="btn pri" type="submit">${tr("Post")}</button></div></form>
     <div class="stack" style="margin-top:16px">${mine.map(p => `<article class="post" style="border-style:dashed">${pill("pending")}<p class="txt" dir="auto">${esc(p.text)}</p></article>`).join("")}
     ${feed.length ? feed.map(postCard).join("") : empty(tr("No posts yet"))}</div>`;
 }
 const visCmts = p => (p.comments || []).filter(c => c.status === "approved" || !c.status || (c.status === "pending" && c.by === ME.id));
 const vxb = x => x.vx || ["owner", "admin", "rep"].includes((user(x.by) || {}).role) ? `<span class="vxb" title="Vertex Dental">✓ Vertex</span>` : "";
+const myFace = () => ME.hero ? {...ME.hero, role:ME.role, sex:ME.sex || "m", col:ME.col || "blue"} : null;
+const pface = (x, big) => { const f = x.f || (x.by === ME.id ? myFace() : null); return `<span class="pav${big ? " big" : ""}">${f ? heroSVG({...hdef(), ...f}, {mini:true}) : `<b>${esc(initials(x.author || "?"))}</b>`}</span>`; };
+const pname = x => (x.f && x.f.role === "doctor" ? tr("Dr.") + " " : "") + (x.author || "");
+let PPICS = [];   // photos waiting in the post box
+const picsPrev = () => PPICS.map((u, i) => `<span><img src="${u}" alt=""><button type="button" data-a="ppx" data-v="${i}" aria-label="${tr("Remove")}">×</button></span>`).join("");
+const postPics = p => (p.pics || []).length ? `<div class="pgal n${Math.min(p.pics.length, 4)}">${p.pics.map((u, i) => `<button type="button" data-a="pzoom" data-v="${p.id}:${i}"><img src="${u}" alt="" loading="lazy"></button>`).join("")}</div>` : "";
+function shrinkBig(file) {   // a post photo: up to 1000 px, light JPEG
+  return new Promise((ok, no) => { const fr = new FileReader(); fr.onerror = no; fr.onload = () => { const im = new Image(); im.onerror = no; im.onload = () => { const k = Math.min(1, 1000 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); let q = .72, u = c.toDataURL("image/jpeg", q); while (u.length > 190000 && q > .4) { q -= .08; u = c.toDataURL("image/jpeg", q); } ok(u); }; im.src = fr.result; }; fr.readAsDataURL(file); });
+}
 function postCard(p) {
   const liked = p.likes.includes(ME.id), open = U.openCmt === p.id, cs = visCmts(p);
-  return `<article class="post"><div><b dir="auto">${esc(p.author)}</b>${vxb(p)} <span class="muted">· ${fmtTime(p.at)}</span></div><p class="txt" dir="auto">${esc(p.text)}</p>
+  return `<article class="post"><div class="phd">${pface(p)}<div class="pwho"><b><bdi>${esc(pname(p))}</bdi>${vxb(p)}</b><span class="muted">${fmtTime(p.at)}</span></div></div>${p.text ? `<p class="txt" dir="auto">${esc(p.text)}</p>` : ""}${postPics(p)}
     <div class="row"><button class="btn sm" type="button" data-a="like" data-v="${p.id}" aria-pressed="${liked}">${liked ? "♥" : "♡"} ${p.likes.length}</button><button class="btn sm" type="button" data-a="cmt" data-v="${p.id}">${I.community} ${cs.length}</button><button class="btn sm no" type="button" data-a="report" data-v="${p.id}">${tr("Report")}</button></div>
-    ${open ? `<div class="stack" style="gap:8px">${cs.map(c => `<div class="cmt"><b dir="auto">${esc(c.author)}</b>${vxb(c)} ${c.status === "pending" ? pill("pending") : ""}<br><span dir="auto">${esc(c.text)}</span></div>`).join("")}
+    ${open ? `<div class="stack" style="gap:8px">${cs.map(c => `<div class="cmt">${pface(c)}<div><b><bdi>${esc(pname(c))}</bdi></b>${vxb(c)} ${c.status === "pending" ? pill("pending") : ""}<br><span dir="auto">${esc(c.text)}</span></div></div>`).join("")}
       <form class="pick" data-cform="${p.id}" style="margin:0"><input type="text" name="c" maxlength="400" placeholder="${tr("Comment…")}" required dir="auto" aria-label="${tr("Comment…")}"><button class="btn pri sm" type="submit">${tr("Send")}</button></form></div>` : ""}</article>`;
 }
 function orderCard(t, staff) {
@@ -1566,6 +1576,9 @@ const A = {
     saveCart(); if (!n) return toast(tr("These items are not available now.")); render(); cartDlg();
   },
   cq(v) { const [i, d] = v.split(":").map(Number), c = CART[i]; if (!c) return; if (d > 0) { const t2 = CART.map(x => ({...x})); t2[i].qty++; const s = shortage(t2); if (s) return toast(s); } c.qty += d; if (c.qty <= 0) CART.splice(i, 1); saveCart(); cartDlg(); render(); },
+  ppx(v) { PPICS.splice(+v, 1); const b = $("#ppics"); if (b) b.innerHTML = picsPrev(); },
+  pzoom(v) { const [id, i] = v.split(":"), p = D.posts.find(x => x.id === id); if (!p || !p.pics) return;
+    openDlg(`<div class="dlg pview">${dhead("")}<div class="in"><div class="pzs">${p.pics.map(u => `<img src="${u}" alt="">`).join("")}</div></div></div>`); const z = document.querySelector(".pzs"); if (z) z.scrollLeft = z.clientWidth * +i * (rtl() ? -1 : 1); },
   cmeth(v) { CF.method = v; cartDlg(); },
   send() {
     const lines = cartLines(); if (!lines.length) return;
@@ -1835,6 +1848,11 @@ const IN = {
   pdst(e) { PD.stage = +e.value; },
   pdon(e) { PD.on = e.checked; },
   mystage(e) { ME.stage = +e.value; U.sstage = 0; save(); render(); },
+  async ppic(e) {
+    const fs = [...(e.files || [])].slice(0, 4 - PPICS.length); e.value = ""; if (!fs.length) return toast(tr("Up to 4 photos."));
+    for (const f of fs) { if (f.size > 15e6) { toast(tr("Choose a smaller photo.")); continue; } try { PPICS.push(await shrinkBig(f)); } catch { toast(tr("That photo could not be read.")); } }
+    const b = $("#ppics"); if (b) b.innerHTML = picsPrev();
+  },
   async photo(e) { const f = e.files && e.files[0]; if (!f) return; if (f.size > 8e6) return toast(tr("Choose a smaller photo.")); try { PHOTO = await shrink(f); const p = $("#iprev"); p.src = PHOTO; p.hidden = false; } catch { toast(tr("That photo could not be read.")); } },
   restore(e) { const f = e.files && e.files[0]; if (!f) return; f.text().then(t => { const j = JSON.parse(t); if (!j || j.v !== 4 || !Array.isArray(j.tx)) throw 0; for (const k of ["products", "packages", "courses", "tx", "expenses", "posts", "clients"]) if (Array.isArray(j[k])) D[k] = j[k]; save(); closeDlg(); toast("✓"); render(); }).catch(() => toast(tr("That file is not a Vertex backup."))); }
 };
@@ -1889,12 +1907,12 @@ document.addEventListener("submit", async e => {
   if (/^mxF[1-4]$/.test(f.id)) { const t = f.elements.t.value.trim(), q = +f.id.slice(3); if (t) { D.wolf.push({id:uid("w"), k:"mx", q, text:t, day:dayKey(), done:false, at:Date.now()}); save(); render(); if (MXOPEN && dlg().open) mxDlg(); const i = $("#" + f.id + " input"); if (i) i.focus(); } return; }
   if (f.id === "wtF") { const t = f.elements.t.value.trim(); if (t) { D.wolf.push({id:uid("w"), k:"todo", text:t, day:dayKey(), done:false, at:Date.now()}); save(); render(); const i = $("#wtF input"); if (i) i.focus(); } return; }
   if (f.id === "postF") {
-    const text = f.elements.text.value.trim(); if (!text) return;
+    const text = f.elements.text.value.trim(); if (!text && !PPICS.length) return toast(tr("Write something or add a photo."));
     const staff = !!PAGES[ME.role], room = staff ? U.view : ME.role;
-    D.posts.unshift({id:uid("p"), room, by:ME.id, author:ME.name, text, at:Date.now(), status:staff ? "approved" : "pending", likes:[], comments:[], reports:0, vx:staff});
-    save(); toast(staff ? "✓" : tr("Sent. Shown after approval.")); render(); return;
+    D.posts.unshift({id:uid("p"), room, by:ME.id, author:ME.name, f:myFace(), text, pics:PPICS.slice(), at:Date.now(), status:staff ? "approved" : "pending", likes:[], comments:[], reports:0, vx:staff});
+    PPICS = []; save(); toast(staff ? "✓" : tr("Sent. Shown after approval.")); render(); return;
   }
-  if (f.dataset.cform) { const p = D.posts.find(x => x.id === f.dataset.cform), text = f.elements.c.value.trim(); if (p && text) { const staff = !!PAGES[ME.role]; p.comments.push({id:uid("m"), by:ME.id, author:ME.name, text, at:Date.now(), status:staff ? "approved" : "pending", vx:staff}); save(); if (!staff) toast(tr("Sent. Shown after approval.")); render(); } }
+  if (f.dataset.cform) { const p = D.posts.find(x => x.id === f.dataset.cform), text = f.elements.c.value.trim(); if (p && text) { const staff = !!PAGES[ME.role]; p.comments.push({id:uid("m"), by:ME.id, author:ME.name, f:myFace(), text, at:Date.now(), status:staff ? "approved" : "pending", vx:staff}); save(); if (!staff) toast(tr("Sent. Shown after approval.")); render(); } }
 });
 $("#dlg").addEventListener("click", e => { if (e.target === e.currentTarget) closeDlg(); });
 $("#dlg").addEventListener("close", () => { MXOPEN = false; });
