@@ -1023,6 +1023,29 @@ main.wrap.fade>*:nth-child(2){animation-delay:.06s}main.wrap.fade>*:nth-child(3)
 .tlang button{min-width:32px;height:28px;padding:0 6px;border:0;border-radius:999px;background:none;color:inherit;opacity:.75;font-weight:800;font-size:12.5px;cursor:pointer;font-family:Manrope,"Noto Sans Arabic",sans-serif}
 .tlang button[aria-pressed=true]{background:#2563eb;color:#fff;opacity:1}
 .avatar.hav{padding:0;overflow:hidden;background:#e8eefc}.avatar.hav svg{width:100%;height:100%;display:block}
+/* welcome loading screen after the character */
+.hwel{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:#fff;background:radial-gradient(120% 80% at 50% 30%,#1d3b8a 0,#0b1530 60%,#060b1a 100%);overflow:hidden}
+.hwel.out{animation:hwOut .6s ease forwards}@keyframes hwOut{to{opacity:0;transform:scale(1.08)}}
+.hw-glow{position:absolute;width:520px;height:520px;border-radius:50%;background:conic-gradient(from 0deg,#3b82f633,#22d3ee22,#a78bfa33,#3b82f633);filter:blur(40px);animation:gxSpin 8s linear infinite}
+.hw-logo{position:relative;width:min(230px,60vw);animation:skUp .8s .1s both}
+.hw-hero{position:relative;width:min(190px,48vw);aspect-ratio:200/232;animation:hIn .9s .3s cubic-bezier(.2,1.3,.4,1) both}
+.hw-hero svg{width:100%;height:100%;filter:drop-shadow(0 12px 22px #0008);animation:hJump 1.4s 1.2s cubic-bezier(.3,1.4,.5,1) infinite}
+.hw-heart{position:absolute;top:4%;inset-inline-end:-6%;font-size:34px;animation:hwHeart 1.4s 1s ease-in-out infinite both}
+@keyframes hwHeart{0%{opacity:0;transform:scale(.3)}30%{opacity:1;transform:scale(1.2)}60%{transform:scale(1)}100%{opacity:0;transform:translateY(-40px) scale(.9)}}
+.hw-t{position:relative;margin:6px 0 0;font-size:25px;font-weight:800;line-height:1.3;max-width:340px;animation:skUp .8s .9s both}
+.hw-s{position:relative;margin:0;font-size:16px;opacity:.9;animation:skUp .8s 1.2s both}
+.hw-bar{position:relative;width:min(240px,64vw);height:7px;margin-top:18px;border-radius:99px;background:#ffffff22;overflow:hidden;animation:skUp .6s 1.4s both}
+.hw-bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#60a5fa,#22d3ee);animation:hwFill 1.9s 1.4s cubic-bezier(.4,0,.2,1) forwards;box-shadow:0 0 12px #60a5fa}
+@keyframes hwFill{to{width:100%}}
+.hw-tip{position:relative;margin:0;font-size:13px;opacity:.7;animation:skUp .6s 1.5s both}
+/* birthdays */
+.tb.user.hav{padding:0;overflow:hidden;background:#e8eefc}.tb.user.hav svg{width:100%;height:100%}
+.li.bday{gap:8px}.li.bday .btn.sm{flex:none;min-width:40px;padding:0 10px}
+.li.bday.now{background:linear-gradient(90deg,#f9c74f38,#ff5c8a2a);border-color:#f9c74f99}
+.bdban{display:flex;gap:10px;align-items:center;text-decoration:none;background:linear-gradient(90deg,#fff3c4,#ffe0ec);color:#5b3a00;border:1px solid #f9c74f;margin-bottom:10px;font-size:14px}
+.uinfo{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;background:#ffffff12;border:1px solid #ffffff1f}
+.uhero{flex:none;width:86px;aspect-ratio:200/232}.uhero svg{width:100%;height:100%}
+.ugrid{display:grid;gap:4px;font-size:14px}.ucol{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -1039,7 +1062,7 @@ main.wrap.fade>*:nth-child(2){animation-delay:.06s}main.wrap.fade>*:nth-child(3)
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 77;
+const APPV = 78;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -1047,13 +1070,13 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=77"></script>
-<script src="js/ku.js?v=77"></script>
-<script src="js/core.js?v=77"></script>
-<script src="js/views.js?v=77"></script>
-<script src="js/hero.js?v=77"></script>
-<script src="js/sky.js?v=77"></script>
-<script src="js/motion.js?v=77"></script>
-<script src="js/wolf.js?v=77"></script>
+<script src="js/ar.js?v=78"></script>
+<script src="js/ku.js?v=78"></script>
+<script src="js/core.js?v=78"></script>
+<script src="js/views.js?v=78"></script>
+<script src="js/hero.js?v=78"></script>
+<script src="js/sky.js?v=78"></script>
+<script src="js/motion.js?v=78"></script>
+<script src="js/wolf.js?v=78"></script>
 </body>
 </html>

@@ -149,7 +149,7 @@ function render() {
   if (r.k === "work") {
     nav = navOf(ME.role).map(([k, l, ic, sub = []]) => ({href:"#" + k, l, ic, on:k === r.p || sub.includes(r.p), n:k.endsWith("/ok") || k === "o/ds" ? okCount() : 0}));
     body = VIEWS[r.p]();
-    if (ME.role === "owner" && VXP.has(r.p)) body = vxBar(r.p) + body;
+    if (ME.role === "owner" && VXP.has(r.p)) body = vxBar(r.p) + (r.p === "o/ok" ? "" : bdayBanner()) + body;
     if (/sell|new|buy/.test(r.p)) bar = `<div class="bar-act" id="bar">${draftBar(r.p === "o/buy" ? "buy" : "sell")}</div>`;
   } else {
     nav = custTabs().map(([k, l, ic]) => ({href:"#" + k, l, ic, on:k === r.p, n:0}));
@@ -695,14 +695,42 @@ function expDlg(id) {
     <label class="f">${tr("Note")}<input type="text" name="note" value="${esc(e.note)}" dir="auto"></label></div>
     <footer>${id ? `<button class="btn no" type="button" data-a="expdel" data-v="${id}">${I.trash}</button>` : ""}<button class="btn pri" type="button" data-a="expsave">${tr("Save")}</button></footer></form>`);
 }
+/* Birthdays: who has a birthday today and soon (owner sends a gift or invites them to the store) */
+function bdayInfo(u) {
+  if (!u.bday) return null; const [y, m, d] = u.bday.split("-").map(Number); if (!m || !d) return null;
+  const now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let nx = new Date(now.getFullYear(), m - 1, d); if (nx < t0) nx = new Date(now.getFullYear() + 1, m - 1, d);
+  return {days:Math.round((nx - t0) / 864e5), age:nx.getFullYear() - y, d, m};
+}
+const bdayList = (n = 30) => D.users.filter(u => !u.demo && u.on !== false && (u.role === "doctor" || u.role === "student")).map(u => [u, bdayInfo(u)]).filter(x => x[1] && x[1].days <= n).sort((a, b) => a[1].days - b[1].days);
+const uface = u => u.hero ? `<span class="tb user hav">${heroSVG({...hdef(), ...u.hero, role:u.role, sex:u.sex || "m", col:u.col || "blue"}, {mini:true})}</span>` : `<span class="tb user">${esc(initials(u.name))}</span>`;
+function bdayMsg(u) {
+  const nm = (u.role === "doctor" ? tr("Dr.") + " " : "") + u.name.split(" ")[0];
+  return tr("Happy birthday {0}! 🎂 Vertex Dental Supply has a gift for you. Come to our store to get it, we are waiting for you 💙", nm);
+}
+function bdayRow([u, b]) {
+  const ph = (u.phone || "").replace(/\s/g, ""), when = b.days === 0 ? `<span class="pill p-pending">🎂 ${tr("Today!")}</span>` : b.days === 1 ? `<span class="pill p-approved">${tr("Tomorrow")}</span>` : `<span class="note">${tr("In {0} days", b.days)}</span>`;
+  return `<div class="li bday${b.days === 0 ? " now" : ""}">${uface(u)}<div class="tx"><b>${esc(u.name)}</b><span class="note"><span dir="ltr">${b.d} / ${b.m}</span> · ${tr("Turns {0}", b.age)}${u.city ? " · " + tr(u.city) : ""}</span></div>${when}
+    ${ph ? `<a class="btn sm go" href="https://wa.me/${waNum(ph)}?text=${encodeURIComponent(bdayMsg(u))}" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a><a class="btn sm" href="tel:${ph}" aria-label="${tr("Call")}">📞</a>` : ""}</div>`;
+}
+function bdaySec() {
+  const L = bdayList(30);
+  return `<h2 class="h2">🎂 ${tr("Birthdays")} · ${tr("next 30 days")}</h2>${L.length ? `<div class="list" style="margin-bottom:18px">${L.map(bdayRow).join("")}</div>` : `<p class="muted" style="margin-bottom:18px">${tr("No birthdays in the next 30 days.")}</p>`}`;
+}
+function bdayBanner() {
+  const L = bdayList(1); if (!L.length) return "";
+  const t = L.filter(x => x[1].days === 0), m = L.filter(x => x[1].days === 1);
+  return `<a class="banner bdban" href="#o/ok" data-a="aptab" data-v="people">🎂 <span>${t.length ? tr("Today is the birthday of {0}.", t.map(x => esc(x[0].name)).join("، ")) : ""} ${m.length ? tr("Tomorrow: {0}.", m.map(x => esc(x[0].name)).join("، ")) : ""} <b>${tr("Send a gift")} →</b></span></a>`;
+}
 function dTeam() {
   const q = (U.pq || "").trim().toLowerCase();
   const hit = u => !q || (u.name + " " + u.email + " " + (u.phone || "")).toLowerCase().includes(q);
   const tag = u => (permsOf(u).includes("xd") && u.role !== "washer" ? "🚗 " : "") + tag0(u), tag0 = u => u.role === "washer" ? `<span class="pill p-done">🚗 ${tr("Car wash worker")}</span>` : u.role === "family" ? `<span class="pill p-approved">${tr("Family")}</span>` : u.role === "rep" ? `<span class="pill p-done">${tr("Rep")}</span>` : u.role === "admin" ? `<span class="pill p-approved">${tr("Admin")}</span>` : u.role === "owner" ? `<span class="pill p-pending">${tr("Owner")}</span>` : `<span class="note">${u.role === "student" ? tr("Student") + " " + u.stage : tr("Doctor")}</span>`;
-  const row = u => `<button class="li" type="button" data-a="uedit" data-v="${u.id}"><span class="tb user">${esc(initials(u.name))}</span><div class="tx"><b>${esc(u.name)} ${u.on ? "" : `<span class="pill p-off">${tr("Off")}</span>`}</b><span class="note" dir="ltr" style="unicode-bidi:plaintext">${esc(u.email)}</span></div>${tag(u)}</button>`;
+  const row = u => `<button class="li" type="button" data-a="uedit" data-v="${u.id}">${uface(u)}<div class="tx"><b>${esc(u.name)} ${u.on ? "" : `<span class="pill p-off">${tr("Off")}</span>`}</b><span class="note" dir="ltr" style="unicode-bidi:plaintext">${esc(u.email)}</span></div>${tag(u)}</button>`;
   const ppl = D.users.filter(u => !u.demo && hit(u));
   const team = ppl.filter(u => ["owner", "admin", "rep", "family", "washer"].includes(u.role)), cust = ppl.filter(u => u.role === "doctor" || u.role === "student").slice().reverse();
   return `<p class="note" style="margin:-4px 0 12px">${tr("Everyone who made an account. Tap a person to make them Admin or Rep.")}</p>
+  ${bdaySec()}
   <input type="search" data-i="pq" value="${esc(U.pq || "")}" placeholder="${tr("Search")}" style="margin-bottom:14px">
   <h2 class="h2">${tr("Team")} · ${team.length}</h2><div class="list" style="margin-bottom:18px">${team.map(row).join("")}</div>
   <h2 class="h2">${tr("Customers")} · ${cust.length}</h2>${cust.length ? `<div class="list">${cust.slice(0, 200).map(row).join("")}</div>` : `<p class="muted">${tr("Nothing yet")}</p>`}`;
@@ -715,6 +743,11 @@ function userDlg(id) {
   const types = [["doctor", tr("Doctor")], ["student", tr("Student")], ["admin", tr("Admin")], ["rep", tr("Rep")], ["family", tr("Family")], ["washer", "🚗 " + tr("Car wash worker")]];
   openDlg(`<form class="dlg" id="userF" data-id="${u.id}">${dhead(esc(u.name))}<div class="in">
     <p class="muted"><span dir="ltr">${esc(u.email)}</span>${u.phone ? ` · <span dir="ltr">${esc(u.phone)}</span>` : ""}</p>
+    ${u.hero || u.bday || u.city ? `<div class="uinfo">${u.hero ? `<div class="uhero">${heroSVG({...hdef(), ...u.hero, role:u.role, sex:u.sex || "m", col:u.col || "blue"})}</div>` : ""}<div class="ugrid">
+      ${u.sex ? `<span>${tr(u.sex === "f" ? "Woman" : "Man")}</span>` : ""}
+      ${u.bday ? `<span>🎂 <span dir="ltr">${u.bday.split("-").reverse().join("/")}</span> · ${tr("Turns {0}", bdayInfo(u).age)} · ${bdayInfo(u).days === 0 ? tr("Today!") : tr("In {0} days", bdayInfo(u).days)}</span>` : ""}
+      ${u.city ? `<span>📍 ${tr(u.city)}</span>` : ""}${u.uni ? `<span>🎓 ${tr(u.uni)}</span>` : ""}${u.clinic ? `<span>🏥 ${esc(u.clinic)}${u.area ? " · " + esc(u.area) : ""}</span>` : ""}
+      ${u.col ? `<span>🎨 <i class="ucol" style="background:${hcolor(u.col)}"></i></span>` : ""}</div></div>` : ""}
     ${me ? "" : `<div><div class="lbl">${tr("Type")}</div><div class="chips" role="group" style="flex-wrap:wrap">${types.map(([k, l]) => `<button class="chip" type="button" data-a="utype" data-v="${k}" aria-pressed="${u.role === k}">${l}</button>`).join("")}</div></div>`}
     ${u.role === "student" ? `<label class="f">${tr("Stage")}<select name="stage">${STAGES.map(x => `<option value="${x}" ${u.stage === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>` : ""}
     ${u.role === "admin" || u.role === "rep" ? `<div><div class="lbl">${tr("What can they do?")}</div>${PERMS.filter(x => !x[2] || x[2] === u.role).map(([k, l]) => `<label class="ck"><input type="checkbox" data-i="uperm" data-k="${k}" ${u.perms.includes(k) ? "checked" : ""}> ${tr(l)}</label>`).join("")}

@@ -151,7 +151,8 @@ async function heroFinish(btn) {
     } else { Object.assign(ME, info); if (ME.role === "student") ME.stage = H.stage; const me = D.users.find(x => x.id === ME.id); if (me && me !== ME) Object.assign(me, info, {stage:ME.stage}); save(); }
   } catch (e) { console.warn(e); await wait; btn.disabled = false; btn.classList.remove("busy"); U.err = authErr(e); heroUpd(true); uiSound("no"); return; }
   await wait; uiSound("ok"); const root = $("#skyRoot"); if (root) root.classList.add("sk-out"); await new Promise(r => setTimeout(r, 900));
-  try { localStorage.removeItem("vx-hero"); } catch {} H = hdef(); U.hedit = false; U.err = "";
+  const fresh = !U.hedit; try { localStorage.removeItem("vx-hero"); } catch {} H = hdef(); U.hedit = false; U.err = "";
+  if (fresh) await heroWelcome();
   location.hash = "#shop"; render(); toast(tr("Welcome, {0}", ME.name));
 }
 function heroGo(d) {
@@ -183,3 +184,20 @@ Object.assign(A, {
 });
 Object.assign(IN, { hin(e) { H[e.dataset.k] = e.value; hsave(); } });
 function heroFit() { const r = $("#skyRoot"), p = $("#hPanel"); if (r && p) r.style.setProperty("--ch", Math.max(120, innerHeight - p.getBoundingClientRect().top + 30) + "px"); }
+/* The loading screen after the character is made: "Vertex is always here to help you" */
+let HWEL = false;
+function heroWelcome() {
+  return new Promise(res => {
+    HWEL = true; AUTHHOLD = true; document.body.classList.remove("has-dock");
+    const c = {...hdef(), ...(ME.hero || {}), role:ME.role, sex:ME.sex || "m", col:ME.col || "blue"}, name = ME.name.split(" ")[0];
+    $("#app").innerHTML = `<div class="hwel" role="status"><div class="hw-glow"></div>
+      <img class="hw-logo" src="img/logo-dark.png" alt="Vertex Dental Supply">
+      <div class="hw-hero">${heroSVG(c)}<span class="hw-heart">💙</span></div>
+      <h1 class="hw-t">${tr("Vertex is always here to help you.")}</h1>
+      <p class="hw-s">${tr("Welcome to the family, {0}!", "<bdi>" + esc(name) + "</bdi>")}</p>
+      <div class="hw-bar"><i></i></div><p class="hw-tip">${tr("Getting your shop ready…")}</p></div>`;
+    uiSound("nav");
+    setTimeout(() => { const w = $(".hwel"); if (w) w.classList.add("out"); }, 3300);
+    setTimeout(() => { HWEL = false; AUTHHOLD = false; res(); }, 3900);
+  });
+}

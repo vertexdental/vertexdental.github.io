@@ -865,5 +865,18 @@ const AR = {
 "Cihan University":"جامعة جيهان",
 "Knowledge University":"جامعة نولج",
 "Lebanese French University":"الجامعة اللبنانية الفرنسية",
-"University of Duhok":"جامعة دهوك"
+"University of Duhok":"جامعة دهوك",
+"Vertex is always here to help you.":"Vertex دائماً هنا لمساعدتك.",
+"Welcome to the family, {0}!":"أهلاً بك في العائلة، {0}!",
+"Happy birthday {0}! 🎂 Vertex Dental Supply has a gift for you. Come to our store to get it, we are waiting for you 💙":"عيد ميلاد سعيد {0}! 🎂 لدى Vertex Dental Supply هدية لك. تعال إلى متجرنا لتأخذها، نحن بانتظارك 💙",
+"Today!":"اليوم!",
+"Tomorrow":"غداً",
+"In {0} days":"بعد {0} أيام",
+"Turns {0}":"يصبح عمره {0}",
+"Birthdays":"أعياد الميلاد",
+"next 30 days":"الـ30 يوماً القادمة",
+"No birthdays in the next 30 days.":"لا توجد أعياد ميلاد في الـ30 يوماً القادمة.",
+"Today is the birthday of {0}.":"اليوم عيد ميلاد {0}.",
+"Tomorrow: {0}.":"غداً: {0}.",
+"Send a gift":"أرسل هدية"
 };

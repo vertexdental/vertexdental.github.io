@@ -864,5 +864,18 @@ const KU = {
 "Cihan University":"زانکۆی جیهان",
 "Knowledge University":"زانکۆی نۆلێج",
 "Lebanese French University":"زانکۆی لوبنانی فەرەنسی",
-"University of Duhok":"زانکۆی دهۆک"
+"University of Duhok":"زانکۆی دهۆک",
+"Vertex is always here to help you.":"Vertex هەمیشە لێرەیە بۆ یارمەتیدانت.",
+"Welcome to the family, {0}!":"بەخێربێیت بۆ خێزانەکەمان، {0}!",
+"Happy birthday {0}! 🎂 Vertex Dental Supply has a gift for you. Come to our store to get it, we are waiting for you 💙":"ڕۆژی لەدایکبوونت پیرۆز بێت {0}! 🎂 Vertex Dental Supply دیارییەکی بۆت هەیە. وەرە بۆ فرۆشگاکەمان بۆ وەرگرتنی، چاوەڕێتین 💙",
+"Today!":"ئەمڕۆ!",
+"Tomorrow":"سبەینێ",
+"In {0} days":"دوای {0} ڕۆژ",
+"Turns {0}":"دەبێتە {0} ساڵ",
+"Birthdays":"ڕۆژانی لەدایکبوون",
+"next 30 days":"٣٠ ڕۆژی داهاتوو",
+"No birthdays in the next 30 days.":"لە ٣٠ ڕۆژی داهاتوودا ڕۆژی لەدایکبوون نییە.",
+"Today is the birthday of {0}.":"ئەمڕۆ ڕۆژی لەدایکبوونی {0}یە.",
+"Tomorrow: {0}.":"سبەینێ: {0}.",
+"Send a gift":"دیاری بنێرە"
 };
