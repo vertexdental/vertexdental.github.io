@@ -133,6 +133,7 @@ function render() {
   if (AUTHHOLD) return;
   if (typeof stockSeed1 === "function") { stockSeed1(); stockSeed2(); txClean1(); }
   const r = route(), app = $("#app");
+  if (r.p !== "shop" && typeof sxApply === "function") sxApply(false);
   const keep = {}; app.querySelectorAll("[data-keep]").forEach(e => { keep[e.dataset.keep] = e.scrollLeft; });
   document.body.classList.toggle("has-dock", r.k !== "auth");
   if (!READY) { document.body.classList.remove("has-dock"); app.innerHTML = `<div class="splash" role="status"><div class="glow"></div><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="slogo"><span class="ring"></span><span class="ring r2"></span><span class="ic"><img src="img/icon-512.png" alt="Vertex Dental Supply"></span></div><div class="name" dir="ltr"><span style="animation-delay:0.45s">V</span><span style="animation-delay:0.53s">E</span><span style="animation-delay:0.61s">R</span><span style="animation-delay:0.69s">T</span><span style="animation-delay:0.77s">E</span><span style="animation-delay:0.85s">X</span></div><div class="vsub" dir="ltr">DENTAL SUPPLY</div><div class="bar"><i></i></div><div class="tips"><span>${tr("Getting your shop ready…")}</span><span>${tr("Loading the latest prices…")}</span><span>${tr("Almost there…")}</span></div></div>`; lastR = ""; return; }
@@ -145,6 +146,11 @@ function render() {
     heroFit(); lastR = ""; wolfScene(false); pageBg({k:"auth"}); return;
   }
   if (r.k === "auth") { const again = !!$("#skyRoot"); app.innerHTML = vAuth(); if (again) { const k = $("#skyRoot"); if (k) k.classList.add("again"); } skyFit(); setTimeout(skyFit, 1200); lastR = ""; wolfScene(false); pageBg(r); afterRender(); return; }
+  if (r.k === "store" && r.p === "shop" && r.k + r.p === lastR) {   // the shop stays as it is: only the cart number changes
+    const ex = $("#shopx"); if (ex && ex.dataset.sig === sxSig()) {
+      const b = app.querySelector('.top [data-a="cart"] b'), n = cartCount(); if (b) { b.textContent = n; b.hidden = !n; }
+      const ba = app.querySelector(".bar-act"), nb = shopBar(); if (ba) ba.outerHTML = nb || ""; else if (nb) app.querySelector("main").insertAdjacentHTML("afterend", nb);
+      return; } }
   let nav, body, bar = "";
   if (r.k === "work") {
     nav = navOf(ME.role).map(([k, l, ic, sub = []]) => ({href:"#" + k, l, ic, on:k === r.p || sub.includes(r.p), n:k.endsWith("/ok") || k === "o/ds" ? okCount() : 0}));
@@ -163,7 +169,7 @@ function render() {
     const on = e.querySelector('[aria-pressed="true"]');
     if (on) { const a = on.getBoundingClientRect(), b = e.getBoundingClientRect(); if (a.left < b.left || a.right > b.right) e.scrollLeft += (a.left < b.left ? a.left - b.left - 16 : a.right - b.right + 16); }
   });
-  wolfScene(r.k === "work" && r.p === "o/wolf"); pageBg(r);
+  wolfScene(r.k === "work" && r.p === "o/wolf"); pageBg(r); sxApply(!!$("#shopx")); shopInit();
   const key = r.k + r.p; if (key !== lastR) { if (lastR) window.scrollTo(0, 0); lastR = key; }
   afterRender();
 }
@@ -239,6 +245,7 @@ function vAuth() {
 /* ---------- Store (customers) ---------- */
 const a2hs = () => /iphone|ipad/i.test(navigator.userAgent) && navigator.standalone === false && !localStorage.getItem("vx-a2hs") ? `<div class="panel row" style="gap:10px;align-items:center;margin-bottom:12px"><span style="font-size:26px">📲</span><div style="flex:1"><b>${tr("Put Vertex on your Home Screen")}</b><div class="note">${tr("Tap Share ⬆️ at the bottom, then “Add to Home Screen”.")}</div></div><button class="x" type="button" data-a="a2hs" aria-label="${tr("Close")}">×</button></div>` : "";
 function vShop() {
+  if (typeof vShopX === "function") return vShopX();
   const cats = ["All", ...new Set(D.products.filter(p => p.on).map(p => p.cat))];
   return a2hs() + `<input type="search" data-i="q" value="${esc(U.q)}" placeholder="${tr("Search")}" aria-label="${tr("Search")}">
     <div class="sub"><div class="chips" data-keep="cats" role="group">${cats.map(c => `<button class="chip" type="button" data-a="cat" data-v="${esc(c)}" aria-pressed="${U.cat === c}">${tr(c)}</button>`).join("")}</div></div>

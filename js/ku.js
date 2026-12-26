@@ -877,5 +877,14 @@ const KU = {
 "No birthdays in the next 30 days.":"لە ٣٠ ڕۆژی داهاتوودا ڕۆژی لەدایکبوون نییە.",
 "Today is the birthday of {0}.":"ئەمڕۆ ڕۆژی لەدایکبوونی {0}یە.",
 "Tomorrow: {0}.":"سبەینێ: {0}.",
-"Send a gift":"دیاری بنێرە"
+"Send a gift":"دیاری بنێرە",
+"Under 5,000":"کەمتر لە ٥,٠٠٠",
+"Almost gone":"خەریکە تەواو دەبێت",
+"All products":"هەموو بەرهەمەکان",
+"Theme":"ڕووکار",
+"Midnight":"نیوەشەو",
+"Deep sea":"قووڵایی دەریا",
+"Forest":"دارستان",
+"Royal night":"شەوی شاهانە",
+"Carbon gold":"کاربۆنی ئاڵتوونی"
 };

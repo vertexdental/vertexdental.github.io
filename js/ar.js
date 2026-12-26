@@ -878,5 +878,14 @@ const AR = {
 "No birthdays in the next 30 days.":"لا توجد أعياد ميلاد في الـ30 يوماً القادمة.",
 "Today is the birthday of {0}.":"اليوم عيد ميلاد {0}.",
 "Tomorrow: {0}.":"غداً: {0}.",
-"Send a gift":"أرسل هدية"
+"Send a gift":"أرسل هدية",
+"Under 5,000":"أقل من 5,000",
+"Almost gone":"على وشك النفاد",
+"All products":"كل المنتجات",
+"Theme":"المظهر",
+"Midnight":"منتصف الليل",
+"Deep sea":"أعماق البحر",
+"Forest":"الغابة",
+"Royal night":"الليل الملكي",
+"Carbon gold":"كربون ذهبي"
 };
