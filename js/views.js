@@ -1365,7 +1365,6 @@ function cartDlg() {
   const total = lines.reduce((s, l) => s + l.qty * l.price, 0);
   openDlg(`<div class="dlg">${dhead(tr("Cart"))}<div class="in"><div class="list">${lines.map((l, i) => `<div class="li">${thumb(l.kind, l.r)}<div class="tx"><b dir="ltr" class="en">${esc(l.name)}</b><span class="note" dir="ltr">${moneyT(l.qty * l.price)}</span></div><div class="qty" dir="ltr"><button type="button" data-a="cq" data-v="${i}:-1" aria-label="−">−</button><span>${l.qty}</span><button type="button" data-a="cq" data-v="${i}:1" aria-label="+">+</button></div></div>`).join("")}</div>
     <div class="tot g"><span>${tr("Total")}</span><span>${money(total)}</span></div>
-    ${seg("cmeth", CF.method, [["delivery", tr("Delivery")], ["pickup", tr("Pickup")]])}
     ${CF.method === "delivery" ? `<label class="f">${tr("Address")}<input type="text" data-i="cf" data-k="address" value="${esc(CF.address)}" dir="auto"></label>` : ""}
     <label class="f">${tr("Phone")}<input type="tel" data-i="cf" data-k="phone" value="${esc(CF.phone ?? ME.phone)}" inputmode="tel" dir="ltr"></label>
     <label class="f">${tr("Note")}<input type="text" data-i="cf" data-k="note" value="${esc(CF.note)}" dir="auto"></label></div>
