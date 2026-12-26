@@ -1074,5 +1074,16 @@ const AR = {
 "Also for you":"لك أيضًا",
 "Your stage kit":"عُدّة مرحلتك",
 "See items":"شاهد المواد",
-"No kit for this stage yet.":"لا توجد عُدّة لهذه المرحلة بعد."
+"No kit for this stage yet.":"لا توجد عُدّة لهذه المرحلة بعد.",
+"Stage changes":"تغيير المراحل",
+"Waiting for Vertex to approve stage {0}":"بانتظار موافقة Vertex على المرحلة {0}",
+"Ask to change your stage":"اطلب تغيير مرحلتك",
+"Change my stage":"تغيير مرحلتي",
+"Vertex will call you to check, then approve it.":"سيتصل بك Vertex للتأكد ثم يوافق.",
+"New stage":"المرحلة الجديدة",
+"Cancel request":"إلغاء الطلب",
+"Sent. Vertex will check it soon.":"تم الإرسال. سيتحقق Vertex قريبًا.",
+"Only you are left.":"لم يبقَ غيرك.",
+"{0} accounts removed.":"تم حذف {0} حساب.",
+"Remove all accounts (keep me)":"حذف كل الحسابات (عدا حسابي)"
 };

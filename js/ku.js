@@ -1073,5 +1073,16 @@ const KU = {
 "Also for you":"بۆ تۆش",
 "Your stage kit":"کیتی قۆناغەکەت",
 "See items":"کاڵاکان ببینە",
-"No kit for this stage yet.":"هێشتا کیت بۆ ئەم قۆناغە نییە."
+"No kit for this stage yet.":"هێشتا کیت بۆ ئەم قۆناغە نییە.",
+"Stage changes":"گۆڕینی قۆناغ",
+"Waiting for Vertex to approve stage {0}":"چاوەڕێی ڕەزامەندی Vertex بۆ قۆناغی {0}",
+"Ask to change your stage":"داوای گۆڕینی قۆناغەکەت بکە",
+"Change my stage":"گۆڕینی قۆناغەکەم",
+"Vertex will call you to check, then approve it.":"Vertex پەیوەندیت پێوە دەکات بۆ دڵنیابوون، پاشان ڕەزامەندی دەدات.",
+"New stage":"قۆناغی نوێ",
+"Cancel request":"هەڵوەشاندنەوەی داواکاری",
+"Sent. Vertex will check it soon.":"نێردرا. Vertex بەم زووانە دەیپشکنێت.",
+"Only you are left.":"تەنها خۆت ماویت.",
+"{0} accounts removed.":"{0} هەژمار سڕایەوە.",
+"Remove all accounts (keep me)":"سڕینەوەی هەموو هەژمارەکان (جگە لە من)"
 };

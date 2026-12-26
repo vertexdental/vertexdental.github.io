@@ -81,7 +81,8 @@ const bought = () => { const b = new Set(); for (const t of D.tx) if (t.type ===
 const lowItems = () => { const b = bought(); return D.products.filter(p => p.on && p.stock <= LOW && b.has(p.id)).sort((a, b2) => a.stock - b2.stock); };
 const waLink = (phone, text) => { const d = (normPhone(phone) || "").replace(/\D/g, ""); return d ? `https://wa.me/${d}?text=${encodeURIComponent(text)}` : ""; };
 const telLink = phone => `tel:${String(phone || "").replace(/[^\d+]/g, "")}`;
-const okCount = () => waitPosts().length + waitCmts().length + (isOwner() ? waitRc().length + D.tx.filter(t => t.channel === "online" && t.status === "pending").length : 0);
+const stReqs = () => D.users.filter(u => u.role === "student" && u.stageReq && u.stageReq.to);
+const okCount = () => waitPosts().length + waitCmts().length + (isOwner() ? waitRc().length + D.tx.filter(t => t.channel === "online" && t.status === "pending").length + stReqs().length : 0);
 
 /* ---------- Routing ---------- */
 const NAV = {
@@ -384,9 +385,10 @@ function vCommunity() {
 }
 const visCmts = p => (p.comments || []).filter(c => c.status === "approved" || !c.status || (c.status === "pending" && c.by === ME.id));
 const vxb = x => x.vx || ["owner", "admin", "rep"].includes((user(x.by) || {}).role) ? `<span class="vxb" title="Vertex Dental">✓ Vertex</span>` : "";
-const myFace = () => ME.hero ? {...ME.hero, role:ME.role, sex:ME.sex || "m", col:ME.col || "blue"} : null;
+const myFace = () => ME.hero ? {...ME.hero, role:ME.role, sex:ME.sex || "m", col:ME.col || "blue", ...(ME.role === "student" ? {stage:ME.stage || 1} : {})} : null;
 const pface = (x, big) => { const f = x.f || (x.by === ME.id ? myFace() : null); return `<span class="pav${big ? " big" : ""}">${f ? heroSVG({...hdef(), ...f}, {mini:true}) : `<b>${esc(initials(x.author || "?"))}</b>`}</span>`; };
 const pname = x => (x.f && x.f.role === "doctor" ? tr("Dr.") + " " : "") + (x.author || "");
+const pstage = x => { const s = x.f && x.f.role === "student" ? x.f.stage || (x.by === ME.id ? ME.stage : 0) : 0; return s ? ` <span class="pstg">${tr("Stage {0}", s)}</span>` : ""; };
 let PPICS = [];   // photos waiting in the post box
 const picsPrev = () => PPICS.map((u, i) => `<span><img src="${u}" alt=""><button type="button" data-a="ppx" data-v="${i}" aria-label="${tr("Remove")}">×</button></span>`).join("");
 const postPics = p => (p.pics || []).length ? `<div class="pgal n${Math.min(p.pics.length, 4)}">${p.pics.map((u, i) => `<button type="button" data-a="pzoom" data-v="${p.id}:${i}"><img src="${u}" alt="" loading="lazy"></button>`).join("")}</div>` : "";
@@ -396,9 +398,9 @@ function shrinkBig(file) {   // a post photo: up to 1000 px, light JPEG
 const canDel = x => x.by === ME.id || can("posts");   // your own posts and comments; staff with the posts right: any
 function postCard(p) {
   const liked = p.likes.includes(ME.id), open = U.openCmt === p.id, cs = visCmts(p);
-  return `<article class="post"><div class="phd">${pface(p)}<div class="pwho"><b><bdi>${esc(pname(p))}</bdi>${vxb(p)}</b><span class="muted">${fmtTime(p.at)}</span></div></div>${p.text ? `<p class="txt" dir="auto">${esc(p.text)}</p>` : ""}${postPics(p)}
+  return `<article class="post"><div class="phd">${pface(p)}<div class="pwho"><b><bdi>${esc(pname(p))}${pstage(p)}</bdi>${vxb(p)}</b><span class="muted">${fmtTime(p.at)}</span></div></div>${p.text ? `<p class="txt" dir="auto">${esc(p.text)}</p>` : ""}${postPics(p)}
     <div class="row"><button class="btn sm" type="button" data-a="like" data-v="${p.id}" aria-pressed="${liked}">${liked ? "♥" : "♡"} ${p.likes.length}</button><button class="btn sm" type="button" data-a="cmt" data-v="${p.id}">${I.community} ${cs.length}</button>${canDel(p) ? `<button class="btn sm no pdel" type="button" data-a="postdel" data-v="${p.id}">${I.trash} ${tr("Delete")}</button>` : `<button class="btn sm no" type="button" data-a="report" data-v="${p.id}">${tr("Report")}</button>`}</div>
-    ${open ? `<div class="stack" style="gap:8px">${cs.map(c => `<div class="cmt">${pface(c)}<div><b><bdi>${esc(pname(c))}</bdi></b>${vxb(c)} ${c.status === "pending" ? pill("pending") : ""}<br><span dir="auto">${esc(c.text)}</span></div>${canDel(c) ? `<button class="cdel" type="button" data-a="cmtdel" data-v="${p.id}:${c.id}" aria-label="${tr("Delete")}">${I.trash}</button>` : ""}</div>`).join("")}
+    ${open ? `<div class="stack" style="gap:8px">${cs.map(c => `<div class="cmt">${pface(c)}<div><b><bdi>${esc(pname(c))}${pstage(c)}</bdi></b>${vxb(c)} ${c.status === "pending" ? pill("pending") : ""}<br><span dir="auto">${esc(c.text)}</span></div>${canDel(c) ? `<button class="cdel" type="button" data-a="cmtdel" data-v="${p.id}:${c.id}" aria-label="${tr("Delete")}">${I.trash}</button>` : ""}</div>`).join("")}
       <form class="pick" data-cform="${p.id}" style="margin:0"><input type="text" name="c" maxlength="400" placeholder="${tr("Comment…")}" required dir="auto" aria-label="${tr("Comment…")}"><button class="btn pri sm" type="submit">${tr("Send")}</button></form></div>` : ""}</article>`;
 }
 function orderCard(t, staff) {
@@ -656,7 +658,7 @@ function vApprove() {
   const roomP = p => `<span class="pill ${p.room === "student" ? "p-approved" : "p-done"}">${p.room === "student" ? tr("Students") : tr("Doctors")}</span>`;
   const sec = (title, n, html) => n ? `<section class="sec"><h2 class="h2">${title} <span class="pill p-pending">${n}</span></h2><div class="stack">${html}</div></section>` : "";
   const live = D.posts.filter(p => p.status === "approved").sort((a, b) => b.at - a.at).slice(0, 15);
-  const all = rc.length + od.length + ps.length + cm.length;
+  const sr = owner ? stReqs() : [], all = rc.length + od.length + ps.length + cm.length + sr.length;
   const tabs = owner ? `<div class="chips" data-keep="atab" style="margin-bottom:14px"><button class="chip" type="button" data-a="aptab" data-v="ok" aria-pressed="${U.aptab !== "people"}">✅ ${tr("Approve")}${all ? ` <span class="pill p-pending">${all}</span>` : ""}</button><button class="chip" type="button" data-a="aptab" data-v="people" aria-pressed="${U.aptab === "people"}">👥 ${tr("People")}</button></div>` : "";
   if (owner && U.aptab === "people") return head(tr("Approve")) + tabs + dTeam();
   return `${head(tr("Approve"))}${tabs}
@@ -665,6 +667,9 @@ function vApprove() {
       <div class="olines">${t.lines.map(l => `<div><span dir="ltr" class="en">${l.qty} × ${esc(l.name)}</span><span dir="ltr">${num(l.qty * l.price)}</span></div>`).join("")}${t.disc ? `<div><span>${tr("Discount")}</span><span class="dn" dir="ltr">−${num(t.disc)}</span></div>` : ""}</div>
       <div class="tot g"><span>${tr("Total")}</span><span dir="ltr">${moneyT(t.total)}</span></div>
       <div class="row"><button class="btn go" type="button" data-a="rok" data-v="${t.id}">${I.ok}${tr("OK")}</button><button class="btn no" type="button" data-a="rno" data-v="${t.id}">${tr("Reject")}</button></div></article>`).join(""))}
+  ${sec("🎓 " + tr("Stage changes"), sr.length, sr.map(u => `<article class="ocard"><div class="row" style="justify-content:space-between;align-items:center"><div><b dir="auto">${esc(u.name)}</b><div class="note">${esc(u.uni ? tr(u.uni) : "")} · ${fmtTime(u.stageReq.at)}</div></div><span class="pill p-pending">${tr("Stage {0}", u.stage || 1)} → ${tr("Stage {0}", u.stageReq.to)}</span></div>
+      <div class="row" style="margin:10px 0"><span dir="ltr">📞 ${esc(u.stageReq.phone)}</span><a class="btn sm" href="tel:${esc(u.stageReq.phone.replace(/[^\d+]/g, ""))}">📞</a><a class="btn sm go" href="https://wa.me/${waNum(normPhone(u.stageReq.phone) || u.stageReq.phone)}" target="_blank" rel="noopener">💬</a></div>
+      <div class="row"><button class="btn go" type="button" data-a="stok" data-v="${u.id}">${I.ok}${tr("OK")}</button><button class="btn no" type="button" data-a="stno" data-v="${u.id}">${tr("Reject")}</button></div></article>`).join(""))}
   ${sec(tr("Online orders"), od.length, od.map(t => orderCard(t, true)).join(""))}
   ${sec(tr("Posts"), ps.length, ps.map(p => `<article class="post"><div>${roomP(p)} <b dir="auto">${esc(p.author)}</b> <span class="muted">· ${fmtTime(p.at)}${p.reports ? ` · ⚑ ${p.reports}` : ""}</span></div><p class="txt" dir="auto">${esc(p.text)}</p>
       <div class="row">${p.status === "pending" ? `<button class="btn go sm" type="button" data-a="pset" data-v="${p.id}|approved">${tr("OK")}</button>` : `<button class="btn sm" type="button" data-a="pkeep" data-v="${p.id}">${tr("Keep")}</button>`}<button class="btn no sm" type="button" data-a="pset" data-v="${p.id}|hidden">${tr("Hide")}</button></div></article>`).join(""))}
@@ -1394,13 +1399,14 @@ function menuDlg() {
     ${owner ? `<h3 class="h2" style="margin-top:6px">👁 ${tr("See as")}</h3><div class="asgrid">${D.users.filter(u => u.role !== "owner" && !u.demo && (u.role === "admin" || u.role === "rep" || u.role === "washer")).map(u => `<button class="btn" type="button" data-a="viewas" data-v="${u.id}"><b>${esc(u.name)}</b><small>${roleName(u.role)}</small></button>`).join("")}
       <button class="btn" type="button" data-a="viewdemo" data-v="doctor"><b>${tr("Doctor")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="student"><b>${tr("Student")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="washer"><b>🚗 ${tr("Car wash worker")}</b><small>${tr("Example")}</small></button></div>` : ""}
     <div class="list">
-      ${hxMode() ? `<a class="li" href="#orders" data-a="close">${I.orders}<div class="tx"><b>${tr("My orders")}</b><span>${tr("Your orders and their status")}</span></div></a>` : ""}
+      ${hxMode() && !PAGES[ME.role] ? `<a class="li" href="#orders" data-a="close">${I.orders}<div class="tx"><b>${tr("My orders")}</b><span>${tr("Your orders and their status")}</span></div></a>` : ""}
       ${staff ? `<a class="li" href="#shop" data-a="close">${I.shop}<div class="tx"><b>${tr("Customer view")}</b></div></a>` : ""}
       ${ME.role === "doctor" || ME.role === "student" ? `<button class="li" type="button" data-a="myhero"><span class="hmenu">${heroSVG({...hdef(), ...(ME.hero || {}), role:ME.role, sex:ME.sex || "m", col:ME.col || "blue"}, {mini:true})}</span><div class="tx"><b>${tr("My character")}</b><span>${tr("Change your face, hair and colour")}</span></div></button>` : ""}
-      ${ME.role === "student" ? `<div class="li">${I.stage}<div class="tx"><b>${tr("Stage")}</b></div><select data-i="mystage" style="width:90px">${STAGES.map(s => `<option value="${s}" ${ME.stage === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>` : ""}
+      ${ME.role === "student" ? `<button class="li" type="button" data-a="streq">${I.stage}<div class="tx"><b>${tr("Stage {0}", ME.stage || 1)}</b><span>${ME.stageReq && ME.stageReq.to ? "⏳ " + tr("Waiting for Vertex to approve stage {0}", ME.stageReq.to) : tr("Ask to change your stage")}</span></div></button>` : ""}${false ? `<div class="li">${I.stage}<div class="tx"><b>${tr("Stage")}</b></div><select data-i="mystage" style="width:90px">${STAGES.map(s => `<option value="${s}" ${ME.stage === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>` : ""}
       ${owner ? li("csv", "file", tr("Excel: sales"), "tx") + li("csv", "file", tr("Excel: stock"), "stock") + li("csv", "file", tr("Excel: spends"), "exp") + li("json", "pdf", tr("Backup")) + `<label class="li" style="cursor:pointer;position:relative">${I.file}<div class="tx"><b>${tr("Restore backup")}</b></div><input type="file" accept=".json,application/json" data-i="restore" class="vh"></label>` : ""}
       ${hxMode() ? `<button class="li" type="button" data-sx="pal"><i class="lem">🎨</i><div class="tx"><b>${tr("Theme")}</b><span>${tr("Choose your colours")}</span></div></button>${INSTALL ? `<button class="li" type="button" data-a="install"><i class="lem">📲</i><div class="tx"><b>${tr("Install the app")}</b><span>${tr("Open Vertex from your home screen")}</span></div></button>` : ""}` : ""}
       ${ME.role === "doctor" || ME.role === "student" ? "" : li("mypw", "key", tr("Change password"))}
+      ${owner && !REAL ? li("wipeall", "trash", tr("Remove all accounts (keep me)"), "", "red") : ""}
       ${owner ? li("fresh", "trash", tr("Delete all data"), "", "red") : ""}
       ${REAL ? li("asback", "back", tr("Back to my account")) : li("out", "out", tr("Sign out"), "", "red")}
     </div></div></div>`);
@@ -1779,6 +1785,27 @@ const A = {
   },
   expdel(v, b) { if (!arm(b)) return; D.expenses = D.expenses.filter(x => x.id !== v); save(); closeDlg(); render(); },
   uedit(v) { if (isOwner()) userDlg(v); },
+  streq() {
+    const q = ME.stageReq || {}, st = ME.stage || 1;
+    openDlg(`<form class="dlg" id="stF">${dhead("🎓 " + tr("Change my stage"))}<div class="in"><p class="note">${tr("Vertex will call you to check, then approve it.")}</p>
+      <label class="f">${tr("New stage")}<select name="to">${STAGES.filter(s => s !== st).map(s => `<option value="${s}" ${(q.to || st + 1) === s ? "selected" : ""}>${tr("Stage {0}", s)}</option>`).join("")}</select></label>
+      <label class="f">${tr("Phone")}<input type="tel" name="phone" value="${esc(q.phone || ME.phone || "")}" inputmode="tel" dir="ltr" placeholder="0770 123 4567" required></label></div>
+      <footer>${q.to ? `<button class="btn no" type="button" data-a="stcancel">${tr("Cancel request")}</button>` : ""}<button class="btn pri" type="button" data-a="stsend">${tr("Send")}</button></footer></form>`);
+  },
+  stsend() { const f = $("#stF"), ph = normPhone(f.elements.phone.value); if (!ph) return toast(tr("Enter a phone number, like 0770 123 4567."));
+    ME.stageReq = {to:+f.elements.to.value, phone:ph, at:Date.now()}; save(); closeDlg(); toast("⏳ " + tr("Sent. Vertex will check it soon.")); render(); },
+  stcancel() { delete ME.stageReq; save(); closeDlg(); render(); },
+  stok(v) { const u = user(v); if (!u || !u.stageReq) return; u.stage = u.stageReq.to; delete u.stageReq; save(); toast("✓"); render(); },
+  stno(v) { const u = user(v); if (!u) return; delete u.stageReq; save(); render(); },
+  async wipeall(v, b) {
+    if (!isOwner() || REAL) return; if (!arm(b)) return;
+    const gone = D.users.filter(u => u.role !== "owner" && u.id !== ME.id);
+    if (!gone.length) return toast(tr("Only you are left."));
+    b.disabled = true; let n = 0;
+    for (const u of gone) { try { await FB.db.collection("users").doc(u.id).delete(); n++; } catch (e) { console.warn(e); } }
+    D.users = D.users.filter(u => u.role === "owner" || u.id === ME.id); LAST.users = Object.fromEntries(Object.entries(LAST.users || {}).filter(([id]) => D.users.some(u => docId("users", u) === id)));
+    closeDlg(); toast("🗑️ " + tr("{0} accounts removed.", n)); render();
+  },
   utype(v) { const f = $("#userF"); if (f) { UD.name = f.elements.name.value; UD.phone = f.elements.phone.value; } const xd = (UD.perms || []).includes("xd"); UD.role = v; UD.perms = DEF_PERMS[v] ? [...DEF_PERMS[v]] : []; if (xd) UD.perms.push("xd"); if (v === "student" && !UD.stage) UD.stage = 1; userDlg(); },
   udel(v, b) { if (!arm(b) || !isOwner() || UD.id === (REAL || ME).id) return; D.users = D.users.filter(u => u.id !== UD.id); save(); closeDlg(); toast("✓"); render(); },
   usave() {
@@ -1860,7 +1887,7 @@ const IN = {
   pdl(e) { const r = PD.items[+e.dataset.n]; if (!r) return; r[+e.dataset.k] = e.dataset.k === "1" ? Math.max(1, Math.round(+e.value || 1)) : e.value; $("#pdsum").textContent = pdSum(); },
   pdst(e) { PD.stage = +e.value; },
   pdon(e) { PD.on = e.checked; },
-  mystage(e) { ME.stage = +e.value; U.sstage = 0; save(); render(); },
+  mystage() {},
   async ppic(e) {
     const fs = [...(e.files || [])].slice(0, 4 - PPICS.length); e.value = ""; if (!fs.length) return toast(tr("Up to 4 photos."));
     for (const f of fs) { if (f.size > 15e6) { toast(tr("Choose a smaller photo.")); continue; } try { PPICS.push(await shrinkBig(f)); } catch { toast(tr("That photo could not be read.")); } }

@@ -154,7 +154,7 @@ function blank() {
    security rules check}. The plain fields win over the JSON. Costs live in "sec" (owner only). */
 const FB_CFG = {apiKey:"AIzaSyDDDT8qftrnt8quSt5GLJfIvU869gQsB9k", authDomain:"vertex-dental-9fbf1.firebaseapp.com", projectId:"vertex-dental-9fbf1", storageBucket:"vertex-dental-9fbf1.firebasestorage.app", messagingSenderId:"674788364631", appId:"1:674788364631:web:aee226557cbae60e86ae12"};
 const COLS = ["products", "packages", "courses", "tx", "expenses", "posts", "clients", "users", "wolf", "team", "xdust", "clinic"];
-const TOP = {tx:["by", "status", "channel"], users:["role", "on", "email", "perms"], posts:["by", "status"], xdust:["by", "k"], clinic:["by"]};
+const TOP = {tx:["by", "status", "channel"], users:["role", "on", "email", "perms", "stage"], posts:["by", "status"], xdust:["by", "k"], clinic:["by"]};
 const SECRET = {products:1, courses:1, tx:1};
 let FB = null, ON = false, READY = false, NEEDV = false, UNSUB = [], LAST = {}, LASTS = {}, PUB = {}, SEC = {}, PENDING = null, SEEDED = false, TEAMREADY = false;
 const clone = o => JSON.parse(JSON.stringify(o));

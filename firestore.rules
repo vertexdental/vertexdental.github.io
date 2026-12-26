@@ -85,7 +85,8 @@ service cloud.firestore {
         || (signed() && request.auth.uid == uid && nd().on == true && nd().email == request.auth.token.email
             && nd().role in ['doctor', 'student'] && (!('perms' in nd()) || nd().perms.size() == 0));
       allow update: if owner()
-        || (signed() && request.auth.uid == uid && nd().role == od().role && nd().on == od().on && nd().email == od().email && nd().perms == od().perms);
+        || (signed() && request.auth.uid == uid && nd().role == od().role && nd().on == od().on && nd().email == od().email && nd().perms == od().perms
+            && nd().get('stage', 0) == od().get('stage', 0));   // students ask Vertex to change their stage
       allow delete: if owner();
     }
   }

@@ -1381,6 +1381,7 @@ html.shopx .note,html.shopx .muted{color:var(--mut)}html.shopx .ocard .note{colo
 .hx-door.d-sc .hx-demo{font-size:34px;top:12px;inset-inline-end:12px}.hx-door.d-sc>b{font-size:19px;line-height:1.15}
 .pl-tabs button{white-space:nowrap;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
 .sc-me{text-align:center;margin:12px 0 4px}.sc-me span{display:inline-block;padding:9px 18px;border-radius:99px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#05111c;font-weight:900;font-size:15px}
+.pstg{display:inline-block;margin-inline-start:6px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800;vertical-align:2px;background:color-mix(in srgb,var(--acc,#38bdf8) 22%,transparent);color:var(--acc,#38bdf8)}
 </style>
 </head>
 <body>
@@ -1397,7 +1398,7 @@ html.shopx .note,html.shopx .muted{color:var(--mut)}html.shopx .ocard .note{colo
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 93;
+const APPV = 94;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -1405,16 +1406,16 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=93"></script>
-<script src="js/ku.js?v=93"></script>
-<script src="js/core.js?v=93"></script>
-<script src="js/views.js?v=93"></script>
-<script src="js/hero.js?v=93"></script>
-<script src="js/shop.js?v=93"></script>
-<script src="js/clinic.js?v=93"></script>
-<script src="js/student.js?v=93"></script>
-<script src="js/sky.js?v=93"></script>
-<script src="js/motion.js?v=93"></script>
-<script src="js/wolf.js?v=93"></script>
+<script src="js/ar.js?v=94"></script>
+<script src="js/ku.js?v=94"></script>
+<script src="js/core.js?v=94"></script>
+<script src="js/views.js?v=94"></script>
+<script src="js/hero.js?v=94"></script>
+<script src="js/shop.js?v=94"></script>
+<script src="js/clinic.js?v=94"></script>
+<script src="js/student.js?v=94"></script>
+<script src="js/sky.js?v=94"></script>
+<script src="js/motion.js?v=94"></script>
+<script src="js/wolf.js?v=94"></script>
 </body>
 </html>
