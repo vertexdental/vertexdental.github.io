@@ -54,21 +54,23 @@ function hxOrder() {
   const i = FLOW.indexOf(o.status);
   return `<a class="hx-ord" href="#orders"><span class="hx-oi">📦</span><div><b>${tr("Your order")} <span dir="ltr">${esc(o.id)}</span></b><small>${tr(FLOW_L[o.status])}</small><div class="hx-ob">${FLOW.map((s, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</div></div><span class="hx-go">${I.back}</span></a>`;
 }
+const hxPlanSub = () => { if (typeof plan !== "function") return tr("Classes, exams and tasks"); const p = plan(), e = p.exams.filter(x => plDays(x.at) >= 0).sort((a, b) => a.at - b.at)[0];
+  return e ? `📝 <bdi>${esc(e.sub)}</bdi> · ${plIn(plDays(e.at))}` : tr("Classes, exams and tasks"); };
 function vHomeX() {
   const L = sxList(), hr = new Date().getHours(), S = hxSlides(), pics = L.filter(sxPic), cs = D.courses.filter(c => c.on && c.aud === "doctor").length, od = D.tx.filter(t => t.channel === "online" && t.by === ME.id).length;
   const hello = tr(hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening"), nm = (ME.role === "doctor" ? tr("Dr.") + " " : "") + (ME.name || "").split(" ")[0];
-  const me = {...hdef(), ...(ME.hero || {}), role:ME.role, sex:ME.sex || "m", col:ME.col || "blue"};
+  const me = {...hdef(), ...(ME.hero || {}), role:ME.role, sex:ME.sex || "m", col:ME.col || "blue"}, stu = ME.role === "student";
   const pk = [pics[0], pics[Math.floor(pics.length / 3)], pics[Math.floor(pics.length * 2 / 3)]].filter(Boolean);
   const door = (h, cls, ic, t, sub, art, i) => `<a class="hx-door ${cls}" href="#${h}" style="animation-delay:${.14 + i * .07}s"><span class="hx-di">${I[ic]}</span><b>${tr(t)}</b><small>${sub}</small>${art}<span class="hx-go">${I.back}</span></a>`;
-  return a2hs() + `<div id="homex" data-sig="${esc(sxSig() + "|" + od + "|" + D.tx.filter(t => t.by === ME.id).map(t => t.status).join())}">
+  return a2hs() + `<div id="homex" data-sig="${esc(sxSig() + "|" + od + "|" + D.tx.filter(t => t.by === ME.id).map(t => t.status).join() + "|" + (ME.role === "student" ? hxPlanSub() : ""))}">
   <div class="sx-greet"><div class="sx-av">${ME.hero ? heroSVG(me, {mini:true}) : `<b>${esc(initials(ME.name))}</b>`}</div><div class="sx-hi"><small>${hello} <span class="sx-wave">👋</span></small><b><bdi>${esc(nm)}</bdi></b></div>${sxPal()}</div>
   <div class="hx-car" id="hxCar">${S.join("")}</div>${S.length > 1 ? `<div class="hx-dots" id="hxDots">${S.map((x, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : `<div class="hx-dots" id="hxDots"></div>`}
   ${hxOrder()}
   <div class="hx-doors">
     ${door("shop", "wide d-shop", "shop", "Shop", tr("{0} products", L.length), `<span class="hx-stack">${pk.map(p => `<i><img src="${esc(p.img)}" alt=""></i>`).join("")}</span>`, 0)}
-    ${door("courses", "d-course", "courses", "Courses", tr("Your door to the dental world"), `<img class="hx-dimg" src="img/course-jassem.jpg?v=1" alt="">`, 1)}
-    ${door("community", "d-comm", "community", "Community", tr("Talk with other doctors"), `<span class="hx-demo">💬</span>`, 2)}
-    ${door("patients", "wide d-ord", "patients", "My patients", tr("Appointments and patient history"), `<span class="hx-demo">🗓️</span>`, 3)}
+    ${stu ? door("scourses", "d-course d-sc", "courses", "Student courses", tr("Courses and kits for your stage"), `<span class="hx-demo">🎓</span>`, 1) : door("courses", "d-course", "courses", "Courses", tr("Your door to the dental world"), `<img class="hx-dimg" src="img/course-jassem.jpg?v=1" alt="">`, 1)}
+    ${door("community", "d-comm", "community", "Community", tr(stu ? "Talk with students and doctors" : "Talk with other doctors"), `<span class="hx-demo">💬</span>`, 2)}
+    ${stu ? door("planner", "wide d-ord d-plan", "planner", "University planner", hxPlanSub(), `<span class="hx-demo">📚</span>`, 3) : door("patients", "wide d-ord", "patients", "My patients", tr("Appointments and patient history"), `<span class="hx-demo">🗓️</span>`, 3)}
   </div></div>`;
 }
 /* the offers slider: the phone's own smooth swipe; it moves on by itself every 5 s, and waits while the finger is on it */

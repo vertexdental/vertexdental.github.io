@@ -9,6 +9,7 @@ const I = {
   courses:svg('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor"/>'),
   community:svg('<path d="M4 5h16v11H9l-5 4z"/>'),
   patients:svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M17 8v6M14 11h6"/>'),
+  planner:svg('<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 14l2 2 4-4"/>'),
   orders:svg('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>'),
   sell:svg('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
   stock:svg('<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>'),
@@ -99,7 +100,7 @@ const HOME = r => "#" + PAGES[r][0];
 function custTabs() {
   const role = PAGES[ME.role] ? U.view : ME.role, xd = !PAGES[ME.role] && can("xd") ? [["x/wash","XDust","car"]] : [];
   if (role === "doctor") return [...xd, ["home","Home","home"], ["shop","Shop","shop"],["courses","Courses","courses"],["community","Community","community"],["patients","My patients","patients"],["orders","My orders","orders"]];
-  return [...xd, ["shop","Shop","shop"],["stage","My stage","stage"],["community","Community","community"],["orders","My orders","orders"]];
+  return [...xd, ["home","Home","home"], ["shop","Shop","shop"],["scourses","Student courses","courses"],["community","Community","community"],["planner","University planner","planner"],["stage","My stage","stage"],["orders","My orders","orders"]];
 }
 function route() {
   const h = location.hash.slice(1);
@@ -137,7 +138,7 @@ function render() {
   if (AUTHHOLD) return;
   if (typeof stockSeed1 === "function") { stockSeed1(); stockSeed2(); txClean1(); }
   const r = route(), app = $("#app");
-  if (r.p !== "shop" && r.p !== "home" && r.p !== "courses" && r.p !== "community" && r.p !== "patients" && r.p !== "orders" && typeof sxApply === "function") sxApply(false);
+  if (r.p !== "shop" && r.p !== "home" && r.p !== "courses" && r.p !== "community" && r.p !== "patients" && r.p !== "planner" && r.p !== "scourses" && r.p !== "stage" && r.p !== "orders" && typeof sxApply === "function") sxApply(false);
   const keep = {}; app.querySelectorAll("[data-keep]").forEach(e => { keep[e.dataset.keep] = e.scrollLeft; });
   document.body.classList.toggle("has-dock", r.k !== "auth" && !(r.k === "store" && hxMode()));
   document.body.classList.toggle("no-dock", r.k === "store" && hxMode());
@@ -164,7 +165,7 @@ function render() {
     if (/sell|new|buy/.test(r.p)) bar = `<div class="bar-act" id="bar">${draftBar(r.p === "o/buy" ? "buy" : "sell")}</div>`;
   } else {
     nav = custTabs().map(([k, l, ic]) => ({href:"#" + k, l, ic, on:k === r.p, n:0}));
-    body = `${PAGES[ME.role] ? `<div class="banner info"><b>${tr("Customer view")}</b>${seg("view", U.view, [["doctor", tr("Doctor")], ["student", tr("Student")]])}<a class="btn sm pri" href="${HOME(ME.role)}">${I.back}${tr("Back")}</a></div>` : ""}${({home:vHomeX, patients:vPatients, shop:vShop, stage:vStage, courses:vCourses, community:vCommunity, orders:vOrders, "x/wash":vWash}[r.p] || vShop)()}`;
+    body = `${PAGES[ME.role] ? `<div class="banner info"><b>${tr("Customer view")}</b>${seg("view", U.view, [["doctor", tr("Doctor")], ["student", tr("Student")]])}<a class="btn sm pri" href="${HOME(ME.role)}">${I.back}${tr("Back")}</a></div>` : ""}${({home:vHomeX, patients:vPatients, planner:vPlanner, scourses:vSCourses, shop:vShop, stage:vStage, courses:vCourses, community:vCommunity, orders:vOrders, "x/wash":vWash}[r.p] || vShop)()}`;
     if (!PAGES[ME.role] && r.p !== "orders" && r.p !== "x/wash" && (!hxMode() || r.p === "shop" || r.p === "home")) bar = shopBar();
   }
   const links = nav.map(x => `<a href="${x.href}" ${x.on ? 'aria-current="page"' : ""}>${I[x.ic]}<span>${tr(x.l)}</span>${x.n ? `<b class="dot">${x.n}</b>` : ""}</a>`).join("");
@@ -174,7 +175,7 @@ function render() {
     const on = e.querySelector('[aria-pressed="true"]');
     if (on) { const a = on.getBoundingClientRect(), b = e.getBoundingClientRect(); if (a.left < b.left || a.right > b.right) e.scrollLeft += (a.left < b.left ? a.left - b.left - 16 : a.right - b.right + 16); }
   });
-  wolfScene(r.k === "work" && r.p === "o/wolf"); pageBg(r); sxApply(!!$("#shopx,#homex,#coursex,#clinicx") || (r.k === "store" && (r.p === "community" || r.p === "orders") && hxMode())); shopInit(); homeInit();
+  wolfScene(r.k === "work" && r.p === "o/wolf"); pageBg(r); sxApply(!!$("#shopx,#homex,#coursex,#clinicx,#planx,#scoursex") || (r.k === "store" && (r.p === "community" || r.p === "orders" || r.p === "stage") && hxMode())); shopInit(); homeInit();
   const key = r.k + r.p; if (key !== lastR) { if (lastR) window.scrollTo(0, 0); lastR = key; }
   afterRender();
 }

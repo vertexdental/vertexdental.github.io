@@ -3,7 +3,7 @@
    visits: {id, at, what, tooth, price, paid, note}   appts: {id, at, what, done}
    Only the doctor can read them (rules: clinic/{id}); a copy also stays on the phone. */
 const CLX = {q:"", tab:"today"};
-const clPats = () => (D.clinic || []).filter(p => p.by === (ME && ME.id));
+const clPats = () => (D.clinic || []).filter(p => p.by === (ME && ME.id) && !p.kind);
 const clPat = id => clPats().find(p => p.id === id);
 const clDay = t => { const d = new Date(t); return d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate(); };
 const hhmm = t => new Date(t).toLocaleTimeString(loc(), {hour:"2-digit", minute:"2-digit"});
