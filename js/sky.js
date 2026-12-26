@@ -113,3 +113,12 @@ function skyFit() {
   root.style.setProperty("--ch", (window.innerHeight - card.getBoundingClientRect().top) + "px");
 }
 window.addEventListener("resize", skyFit);
+
+/* A short quote that makes people better: a new one each day, words come in one by one */
+const SKY_Q = ["Small steps every day make big smiles.", "Be the reason someone smiles today.", "Discipline today, freedom tomorrow.",
+  "Every expert was once a beginner.", "Do your work with care and with heart.", "Your best work is still ahead of you.",
+  "Learn one new thing today.", "A kind word is the best medicine.", "Patience and practice make perfect.", "Stay humble, work hard, be kind."];
+function skyQuote() {
+  const d = new Date(), n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5), q = tr(SKY_Q[n % SKY_Q.length]);
+  return `<div class="sk-quote"><span class="qm">“</span><p>${q.split(" ").map((w, i) => `<span style="animation-delay:${(0.6 + i * 0.12).toFixed(2)}s">${w}</span>`).join(" ")}</p></div>`;
+}

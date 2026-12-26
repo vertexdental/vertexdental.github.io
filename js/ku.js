@@ -787,5 +787,17 @@ const KU = {
 "One tap · no password needed":"بە یەک دەستلێدان · بێ وشەی نهێنی",
 "Safe sign-in with your Google account. New here? The same button makes your account.":"چوونەژوورەوەی پارێزراو بە هەژماری Google. نوێیت؟ هەمان دوگمە هەژمارەکەت دروست دەکات.",
 "Old account with email and password?":"هەژماری کۆن بە ئیمەیڵ و وشەی نهێنی؟",
-"Back to Google sign-in":"گەڕانەوە بۆ چوونەژوورەوە بە Google"
+"Back to Google sign-in":"گەڕانەوە بۆ چوونەژوورەوە بە Google",
+"Sign in with Google":"چوونەژوورەوە بە Google",
+"Just tap here":"تەنها لێرە دابگرە",
+"Small steps every day make big smiles.":"هەنگاوی بچووک هەموو ڕۆژێک بزەی گەورە دروست دەکات.",
+"Be the reason someone smiles today.":"ئەمڕۆ هۆکاری بزەی کەسێک بە.",
+"Discipline today, freedom tomorrow.":"ڕێکخستنی ئەمڕۆ، ئازادی سبەینێ.",
+"Every expert was once a beginner.":"هەموو شارەزایەک ڕۆژێک سەرەتایی بووە.",
+"Do your work with care and with heart.":"کارەکەت بە وردی و بە دڵ بکە.",
+"Your best work is still ahead of you.":"باشترین کارەکانت هێشتا لە پێشتن.",
+"Learn one new thing today.":"ئەمڕۆ شتێکی نوێ فێربە.",
+"A kind word is the best medicine.":"قسەی خۆش باشترین دەرمانە.",
+"Patience and practice make perfect.":"ئارامی و ڕاهێنان تەواوکاری دروست دەکەن.",
+"Stay humble, work hard, be kind.":"خاکی بە، زۆر کار بکە، میهرەبان بە."
 };

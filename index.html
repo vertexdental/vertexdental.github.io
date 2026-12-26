@@ -927,6 +927,22 @@ main.wrap.fade>*:nth-child(2){animation-delay:.06s}main.wrap.fade>*:nth-child(3)
 .gx .rip{background:radial-gradient(circle,#4285f440 0,transparent 70%)}
 .sk-safe{margin:0;text-align:center;font-size:13px;line-height:1.5;color:#e8ecff;text-shadow:0 1px 8px #000c}
 .sk-old{justify-self:center;font-size:13px;color:var(--soft)!important;text-decoration:underline!important;text-shadow:0 1px 8px #000c;margin-top:-4px}
+/* v9: quote in the middle, Google higher, tap hand */
+.sk-quote{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 34px;text-align:center;min-height:120px}
+.sk-quote .qm{font-family:"Playfair Display",Georgia,serif;font-size:64px;line-height:.6;color:var(--acc);opacity:.9;animation:skUp .8s .5s both}
+.sk-quote p{margin:6px 0 0;font-family:"Playfair Display",Georgia,"Noto Naskh Arabic",serif;font-style:italic;font-size:22px;line-height:1.45;color:#fff;text-shadow:0 2px 16px #000a}
+[lang=ar] .sk-quote p,[lang=ckb] .sk-quote p{font-style:normal;font-family:"Noto Sans Arabic",sans-serif;font-weight:600}
+.sk-quote p span{display:inline-block;animation:qIn .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes qIn{from{opacity:0;transform:translateY(10px);filter:blur(6px)}}
+.sk-card{margin-bottom:calc(12vh + env(safe-area-inset-bottom,0px))}
+.sk-head+.sk-card{margin-top:auto}
+.sk-hand{position:absolute;right:46px;bottom:-18px;font-size:34px;pointer-events:none;filter:drop-shadow(0 4px 8px #0008);animation:hand 1.8s ease-in-out 1.2s infinite both}
+[dir=rtl] .sk-hand{right:auto;left:46px}
+.sk-card .stack{position:relative}
+@keyframes hand{0%,100%{transform:translateY(14px);opacity:.95}40%{transform:translateY(0) scale(.92)}50%{transform:translateY(-2px) scale(.88)}60%{transform:translateY(4px)}}
+.gx{animation:gxTap 1.8s ease-in-out 1.2s infinite}
+@keyframes gxTap{45%{transform:scale(1)}50%{transform:scale(.975)}58%{transform:scale(1)}}
+.gx-t b{font-size:18px}.gx-t small{font-size:13px;color:#2563eb;font-weight:700}
 </style>
 </head>
 <body>
@@ -943,7 +959,7 @@ main.wrap.fade>*:nth-child(2){animation-delay:.06s}main.wrap.fade>*:nth-child(3)
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 74;
+const APPV = 75;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -951,12 +967,12 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=74"></script>
-<script src="js/ku.js?v=74"></script>
-<script src="js/core.js?v=74"></script>
-<script src="js/views.js?v=74"></script>
-<script src="js/sky.js?v=74"></script>
-<script src="js/motion.js?v=74"></script>
-<script src="js/wolf.js?v=74"></script>
+<script src="js/ar.js?v=75"></script>
+<script src="js/ku.js?v=75"></script>
+<script src="js/core.js?v=75"></script>
+<script src="js/views.js?v=75"></script>
+<script src="js/sky.js?v=75"></script>
+<script src="js/motion.js?v=75"></script>
+<script src="js/wolf.js?v=75"></script>
 </body>
 </html>

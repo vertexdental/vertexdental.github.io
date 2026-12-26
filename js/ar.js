@@ -788,5 +788,17 @@ const AR = {
 "One tap · no password needed":"بلمسة واحدة · بدون كلمة مرور",
 "Safe sign-in with your Google account. New here? The same button makes your account.":"دخول آمن بحساب Google. جديد هنا؟ نفس الزر ينشئ حسابك.",
 "Old account with email and password?":"حساب قديم بالبريد وكلمة المرور؟",
-"Back to Google sign-in":"العودة إلى الدخول بـ Google"
+"Back to Google sign-in":"العودة إلى الدخول بـ Google",
+"Sign in with Google":"الدخول بحساب Google",
+"Just tap here":"فقط اضغط هنا",
+"Small steps every day make big smiles.":"خطوات صغيرة كل يوم تصنع ابتسامات كبيرة.",
+"Be the reason someone smiles today.":"كن سبب ابتسامة أحدهم اليوم.",
+"Discipline today, freedom tomorrow.":"انضباط اليوم، حرية الغد.",
+"Every expert was once a beginner.":"كل خبير كان يوماً مبتدئاً.",
+"Do your work with care and with heart.":"أنجز عملك بعناية ومن القلب.",
+"Your best work is still ahead of you.":"أفضل أعمالك ما زالت أمامك.",
+"Learn one new thing today.":"تعلّم شيئاً جديداً اليوم.",
+"A kind word is the best medicine.":"الكلمة الطيبة خير دواء.",
+"Patience and practice make perfect.":"الصبر والممارسة يصنعان الإتقان.",
+"Stay humble, work hard, be kind.":"كن متواضعاً، اعمل بجد، وكن لطيفاً."
 };
