@@ -897,5 +897,11 @@ const AR = {
 "Categories":"الأقسام",
 "See all":"عرض الكل",
 "Offer: price before":"عرض: السعر قبل",
-"empty = no offer":"فارغ = بلا عرض"
+"empty = no offer":"فارغ = بلا عرض",
+"Our offers will show here.":"ستظهر عروضنا هنا.",
+"{0} courses":"{0} دورات",
+"Learn and grow":"تعلّم وتطوّر",
+"Talk with other doctors":"تحدث مع أطباء آخرين",
+"{0} orders":"{0} طلبات",
+"Your orders will show here":"ستظهر طلباتك هنا"
 };

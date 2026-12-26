@@ -1175,6 +1175,30 @@ html.shopx .bar-act .btn.pri{background:linear-gradient(135deg,var(--acc),var(--
 .hx-cat img{position:absolute;top:10px;inset-inline-end:10px;width:56px;height:56px;object-fit:contain;background:#fff;border-radius:18px;padding:5px;box-sizing:border-box;rotate:6deg;box-shadow:0 6px 14px #0003}
 #homex>.sx-greet,#homex .hx-car{animation:sxIn .8s cubic-bezier(.22,1,.36,1) both}#homex .hx-car{animation-delay:.08s}
 #shopx>.sx-head{animation:sxIn .8s cubic-bezier(.22,1,.36,1) both}
+.hx-back{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--card);color:var(--ink);border:1px solid var(--line);text-decoration:none;transition:transform .3s}
+.hx-back:active{transform:scale(.88)}.hx-back svg{width:22px;height:22px}[dir=rtl] .hx-back svg{transform:scaleX(-1)}
+.head .hx-back{margin-inline-end:12px}.head:has(.hx-back){display:flex;align-items:center;justify-content:flex-start}.head:has(.hx-back)>:last-child:not(h1){margin-inline-start:auto}
+.hx-logo{flex:none;width:120px;margin-inline-end:20px;animation:hxFloat 7s ease-in-out infinite}.hx-logo img{width:100%;filter:drop-shadow(0 10px 20px #0006)}
+.hx-doors{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 14px 18px}
+.hx-door{position:relative;overflow:hidden;isolation:isolate;height:170px;border-radius:28px;padding:16px;display:grid;align-content:end;gap:3px;color:#fff;text-decoration:none;box-shadow:0 12px 26px #0004;animation:sxIn .8s cubic-bezier(.22,1,.36,1) both;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.hx-door:active{transform:scale(.96)}
+.hx-door.wide{grid-column:span 2;height:150px}
+.hx-door:before{content:"";position:absolute;inset:0;z-index:-2;background:var(--panel)}
+.hx-door:after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(90% 80% at 100% 0%,color-mix(in srgb,var(--dc,var(--acc)) 60%,transparent),transparent 65%)}
+[dir=rtl] .hx-door:after{background:radial-gradient(90% 80% at 0% 0%,color-mix(in srgb,var(--dc,var(--acc)) 60%,transparent),transparent 65%)}
+.d-shop{--dc:var(--acc)}.d-course{--dc:#f59e0b}.d-comm{--dc:#a855f7}.d-ord{--dc:#22c55e}
+.hx-door b{font-size:21px;font-weight:900;position:relative}.hx-door small{font-size:12.5px;font-weight:700;opacity:.8;position:relative;line-height:1.3}
+.hx-di{position:absolute;top:14px;inset-inline-start:14px;width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:#ffffff22;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}.hx-di svg{width:23px;height:23px}
+.hx-go{position:absolute;bottom:14px;inset-inline-end:14px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#0b1120}.hx-go svg{width:17px;height:17px;transform:scaleX(-1)}[dir=rtl] .hx-go svg{transform:none}
+.hx-door .hx-stack{position:absolute;top:12px;inset-inline-end:18px;width:170px;height:110px;margin:0}
+.hx-door .hx-stack i{width:74px;height:74px;border-radius:20px}
+.hx-door .hx-stack i:nth-child(1){top:6px;left:0}.hx-door .hx-stack i:nth-child(2){top:0;left:auto;right:0}.hx-door .hx-stack i:nth-child(3){bottom:auto;top:40px;left:52px}
+.hx-dimg{position:absolute;top:12px;inset-inline-end:12px;width:64px;height:64px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #ffffff33,0 8px 18px #0005;animation:hxFloat 7s ease-in-out infinite}
+.hx-demo{position:absolute;top:10px;inset-inline-end:14px;font-size:50px;animation:hxFloat 6s ease-in-out infinite;filter:drop-shadow(0 8px 12px #0005)}
+.d-ord .hx-demo{font-size:62px;inset-inline-end:60px;top:22px}
+#homex .hx-dots:empty{display:none}
+body.no-dock .dock{display:none!important}body.no-dock main{padding-bottom:110px}
+.hx-door small{padding-inline-end:44px}
 </style>
 </head>
 <body>
@@ -1191,7 +1215,7 @@ html.shopx .bar-act .btn.pri{background:linear-gradient(135deg,var(--acc),var(--
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 80;
+const APPV = 81;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -1199,14 +1223,14 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=80"></script>
-<script src="js/ku.js?v=80"></script>
-<script src="js/core.js?v=80"></script>
-<script src="js/views.js?v=80"></script>
-<script src="js/hero.js?v=80"></script>
-<script src="js/shop.js?v=80"></script>
-<script src="js/sky.js?v=80"></script>
-<script src="js/motion.js?v=80"></script>
-<script src="js/wolf.js?v=80"></script>
+<script src="js/ar.js?v=81"></script>
+<script src="js/ku.js?v=81"></script>
+<script src="js/core.js?v=81"></script>
+<script src="js/views.js?v=81"></script>
+<script src="js/hero.js?v=81"></script>
+<script src="js/shop.js?v=81"></script>
+<script src="js/sky.js?v=81"></script>
+<script src="js/motion.js?v=81"></script>
+<script src="js/wolf.js?v=81"></script>
 </body>
 </html>

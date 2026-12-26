@@ -896,5 +896,11 @@ const KU = {
 "Categories":"بەشەکان",
 "See all":"هەمووی",
 "Offer: price before":"ئۆفەر: نرخی پێشوو",
-"empty = no offer":"بەتاڵ = بێ ئۆفەر"
+"empty = no offer":"بەتاڵ = بێ ئۆفەر",
+"Our offers will show here.":"ئۆفەرەکانمان لێرە دەردەکەون.",
+"{0} courses":"{0} خول",
+"Learn and grow":"فێربە و گەشە بکە",
+"Talk with other doctors":"لەگەڵ دکتۆرانی تر قسە بکە",
+"{0} orders":"{0} داواکاری",
+"Your orders will show here":"داواکارییەکانت لێرە دەردەکەون"
 };

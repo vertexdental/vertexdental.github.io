@@ -30,7 +30,7 @@ const sxCatTitle = () => U.cat === "All" ? "🦷 " + tr("All products") : (SX_CA
 function vShopX() {
   const L = sxList(), cats = sxCats(); if (!cats.includes(U.cat)) U.cat = "All";
   return a2hs() + `<div id="shopx" data-sig="${esc(sxSig())}">
-  <div class="sx-head"><label class="sx-sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="sxq" value="${esc(U.q || "")}" placeholder="${tr("Search")}" aria-label="${tr("Search")}"></label>${sxPal()}</div>
+  <div class="sx-head">${hxBack()}<label class="sx-sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="sxq" value="${esc(U.q || "")}" placeholder="${tr("Search")}" aria-label="${tr("Search")}"></label>${sxPal()}</div>
   <div class="sx-cats" id="sxCats" data-keep="sxcats"><span class="sx-pill" id="sxPill"></span>${cats.map(c => `<button class="sx-cat${U.cat === c ? " on" : ""}" type="button" data-sx="cat" data-v="${esc(c)}"><i>${SX_CATIC[c] || "🦷"}</i><span>${tr(c)}</span></button>`).join("")}</div>
   <div class="sx-sec"><b id="sxTitle">${sxCatTitle()}</b><span id="sxCnt"></span></div>
   <div class="sx-bento" id="sxBento">${L.map(p => `<article class="sx-card" data-c="${esc(p.cat)}" data-n="${esc((p.name + " " + tr(p.cat)).toLowerCase())}">${p.was > p.price ? `<span class="sx-off">−${sxOffPct(p)}%</span>` : ""}<button class="sx-im" type="button" data-a="pview" data-v="${p.id}" aria-label="${esc(p.name)}"><img src="${esc(p.img)}" alt="" loading="lazy"></button>
@@ -38,36 +38,37 @@ function vShopX() {
   <div class="sx-none" id="sxNone">${empty(tr("Nothing found"))}</div></div>`;
 }
 
-/* ---------- Home ---------- */
+/* ---------- Home: hello, the offers slider, and the big doors to Shop, Courses, Community and My orders ---------- */
 function hxSlides() {
-  const L = sxList(), S = [], off = L.filter(p => p.was > p.price).sort((a, b) => sxOffPct(b) - sxOffPct(a));
-  off.forEach(p => S.push(`<div class="hx-sl offer"><div class="hx-tx"><span class="hx-k">🔥 ${tr("Offer")}</span><b class="hx-big" dir="ltr">−${sxOffPct(p)}%</b><div class="hx-nm" dir="ltr">${esc(p.name)}</div>
-    <div class="hx-pr"><s dir="ltr">${num(p.was)}</s>${money(p.price)}</div><button class="hx-btn" type="button" data-sx="add" data-v="${p.id}">${sxPlus}<span>${tr("Add")}</span></button></div><button class="hx-ph sx-im" type="button" data-a="pview" data-v="${p.id}" aria-label="${esc(p.name)}"><img src="${esc(p.img)}" alt=""></button></div>`));
-  const pics = L.filter(sxPic); const pk = [pics[0], pics[Math.floor(pics.length / 2)], pics[pics.length - 1]].filter(Boolean);
-  S.push(`<div class="hx-sl"><div class="hx-tx"><span class="hx-k">🦷 Vertex</span><b class="hx-h">${tr("Everything for your clinic")}</b><div class="hx-sub">${tr("{0} products", L.length)}</div><a class="hx-btn" href="#shop"><span>${tr("Open shop")}</span></a></div><div class="hx-stack">${pk.map(p => `<i><img src="${esc(p.img)}" alt=""></i>`).join("")}</div></div>`);
-  if (D.courses.some(c => c.on && c.aud === "doctor")) S.push(`<div class="hx-sl"><div class="hx-tx"><span class="hx-k">🎓 ${tr("Courses")}</span><b class="hx-h">${tr("Dr Mohammed Jassem courses")}</b><a class="hx-btn" href="#courses"><span>${tr("Watch")}</span></a></div><div class="hx-face"><img src="img/dr-jassem.jpg?v=1" alt=""></div></div>`);
-  S.push(`<div class="hx-sl"><div class="hx-tx"><span class="hx-k">🚚 ${tr("Delivery")}</span><b class="hx-h">${tr("Order from your phone")}</b><div class="hx-sub">${tr("Delivery to your clinic, or pick it up from our store.")}</div></div><div class="hx-emo">📦</div></div>`);
-  return S;
+  const L = sxList(), off = L.filter(p => p.was > p.price).sort((a, b) => sxOffPct(b) - sxOffPct(a));
+  if (!off.length) return [`<div class="hx-sl"><div class="hx-tx"><span class="hx-k">💙 Vertex</span><b class="hx-h">${tr("Vertex is always here to help you.")}</b><div class="hx-sub">${tr("Our offers will show here.")}</div></div><div class="hx-logo"><img src="img/logo-dark.png" alt=""></div></div>`];
+  return off.map(p => `<div class="hx-sl offer"><div class="hx-tx"><span class="hx-k">🔥 ${tr("Offer")}</span><b class="hx-big" dir="ltr">−${sxOffPct(p)}%</b><div class="hx-nm" dir="ltr">${esc(p.name)}</div>
+    <div class="hx-pr"><s dir="ltr">${num(p.was)}</s>${money(p.price)}</div><button class="hx-btn" type="button" data-sx="add" data-v="${p.id}">${sxPlus}<span>${tr("Add")}</span></button></div><button class="hx-ph sx-im" type="button" data-a="pview" data-v="${p.id}" aria-label="${esc(p.name)}"><img src="${esc(p.img)}" alt=""></button></div>`);
 }
 function vHomeX() {
-  const L = sxList(), cats = sxCats().slice(1), hr = new Date().getHours(), S = hxSlides();
+  const L = sxList(), hr = new Date().getHours(), S = hxSlides(), pics = L.filter(sxPic), cs = D.courses.filter(c => c.on && c.aud === "doctor").length, od = D.tx.filter(t => t.channel === "online" && t.by === ME.id).length;
   const hello = tr(hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening"), nm = (ME.role === "doctor" ? tr("Dr.") + " " : "") + (ME.name || "").split(" ")[0];
   const me = {...hdef(), ...(ME.hero || {}), role:ME.role, sex:ME.sex || "m", col:ME.col || "blue"};
-  return a2hs() + `<div id="homex" data-sig="${esc(sxSig())}">
+  const pk = [pics[0], pics[Math.floor(pics.length / 3)], pics[Math.floor(pics.length * 2 / 3)]].filter(Boolean);
+  const door = (h, cls, ic, t, sub, art, i) => `<a class="hx-door ${cls}" href="#${h}" style="animation-delay:${.14 + i * .07}s"><span class="hx-di">${I[ic]}</span><b>${tr(t)}</b><small>${sub}</small>${art}<span class="hx-go">${I.back}</span></a>`;
+  return a2hs() + `<div id="homex" data-sig="${esc(sxSig() + "|" + od)}">
   <div class="sx-greet"><div class="sx-av">${ME.hero ? heroSVG(me, {mini:true}) : `<b>${esc(initials(ME.name))}</b>`}</div><div class="sx-hi"><small>${hello} <span class="sx-wave">👋</span></small><b><bdi>${esc(nm)}</bdi></b></div>${sxPal()}</div>
-  <div class="hx-car" id="hxCar">${S.join("")}</div><div class="hx-dots" id="hxDots">${S.map((x, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>
-  <div class="sx-sec"><b>🗂️ ${tr("Categories")}</b><a class="sx-all" href="#shop" data-sx="gocat" data-v="All">${tr("See all")}</a></div>
-  <div class="hx-cats">${cats.map((c, i) => { const n = L.filter(p => p.cat === c), ph = n.filter(sxPic)[0];
-    return `<button class="hx-cat" type="button" data-sx="gocat" data-v="${esc(c)}" style="animation-delay:${.12 + i * .05}s"><i>${SX_CATIC[c] || "🦷"}</i><b>${tr(c)}</b><small>${tr("{0} products", n.length)}</small>${ph ? `<img src="${esc(ph.img)}" alt="" loading="lazy">` : ""}</button>`; }).join("")}</div></div>`;
+  <div class="hx-car" id="hxCar">${S.join("")}</div>${S.length > 1 ? `<div class="hx-dots" id="hxDots">${S.map((x, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : `<div class="hx-dots" id="hxDots"></div>`}
+  <div class="hx-doors">
+    ${door("shop", "wide d-shop", "shop", "Shop", tr("{0} products", L.length), `<span class="hx-stack">${pk.map(p => `<i><img src="${esc(p.img)}" alt=""></i>`).join("")}</span>`, 0)}
+    ${door("courses", "d-course", "courses", "Courses", cs ? tr("{0} courses", cs) : tr("Learn and grow"), `<img class="hx-dimg" src="img/dr-jassem.jpg?v=1" alt="">`, 1)}
+    ${door("community", "d-comm", "community", "Community", tr("Talk with other doctors"), `<span class="hx-demo">💬</span>`, 2)}
+    ${door("orders", "wide d-ord", "orders", "My orders", od ? tr("{0} orders", od) : tr("Your orders will show here"), `<span class="hx-demo">📦</span>`, 3)}
+  </div></div>`;
 }
 /* the offers slider: the phone's own smooth swipe; it moves on by itself every 5 s, and waits while the finger is on it */
 const HX = {t:0, idle:0};
 function homeInit() {
   const c = $("#hxCar"); if (!c) return;
   const at = () => Math.round(Math.abs(c.scrollLeft) / c.clientWidth);
-  c.addEventListener("scroll", () => { const i = at(); [...$("#hxDots").children].forEach((d, k) => d.classList.toggle("on", k === i)); }, {passive:true});
+  c.addEventListener("scroll", () => { const i = at(); [...($("#hxDots") || {children:[]}).children].forEach((d, k) => d.classList.toggle("on", k === i)); }, {passive:true});
   ["pointerdown", "touchstart", "wheel"].forEach(e => c.addEventListener(e, () => { HX.idle = Date.now(); }, {passive:true}));
-  clearInterval(HX.t); HX.t = setInterval(() => { const c2 = $("#hxCar"); if (!c2) return clearInterval(HX.t); if (Date.now() - HX.idle < 7000 || document.hidden) return;
+  clearInterval(HX.t); HX.t = setInterval(() => { const c2 = $("#hxCar"); if (!c2) return clearInterval(HX.t); if (Date.now() - HX.idle < 7000 || document.hidden || c2.children.length < 2) return;
     const j = (Math.round(Math.abs(c2.scrollLeft) / c2.clientWidth) + 1) % c2.children.length; c2.scrollTo({left:j * c2.clientWidth * (rtl() ? -1 : 1), behavior:"smooth"}); }, 5000);
 }
 

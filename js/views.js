@@ -60,7 +60,9 @@ const thumb = (k, r) => k === "item" && r ? `<img src="${esc(r.img)}" alt="" loa
 const empty = (h, p = "") => `<div class="empty"><h3>${h}</h3>${p ? `<p>${p}</p>` : ""}</div>`;
 const fig = (label, n, cls = "") => `<div class="fig ${cls}"><span>${label}</span><b dir="ltr"><span data-count="${Math.round(n)}">${num(n)}</span> <small>IQD</small></b></div>`;
 const seg = (act, cur, list) => `<div class="seg" role="group">${list.map(([k, l]) => `<button type="button" data-a="${act}" data-v="${k}" aria-pressed="${String(cur) === String(k)}">${l}</button>`).join("")}</div>`;
-const head = (title, btn = "") => `<div class="head"><h1>${title}</h1>${btn}</div>`;
+const hxMode = () => !!ME && custTabs()[0][0] === "home";   // doctors: the Home page leads to every page, so there is no bottom bar
+const hxBack = () => `<a class="hx-back" href="#home" aria-label="${tr("Home")}">${I.back}</a>`;
+const head = (title, btn = "") => `<div class="head">${hxMode() && route().k === "store" ? hxBack() : ""}<h1>${title}</h1>${btn}</div>`;
 function ring(v, t, lg) {
   const p = t > 0 ? Math.min(1, v / t) : 0, r = 40, c = 2 * Math.PI * r;
   return `<div class="ring ${lg ? "lg" : ""}"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="${r}"/><circle class="fg" cx="50" cy="50" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${c.toFixed(1)}" data-off="${(c * (1 - p)).toFixed(1)}" style="${p >= 1 ? "stroke:var(--blue)" : ""}"/></svg><span>${t > 0 ? Math.round(v / t * 100) + "%" : "–"}</span></div>`;
@@ -136,7 +138,8 @@ function render() {
   const r = route(), app = $("#app");
   if (r.p !== "shop" && r.p !== "home" && typeof sxApply === "function") sxApply(false);
   const keep = {}; app.querySelectorAll("[data-keep]").forEach(e => { keep[e.dataset.keep] = e.scrollLeft; });
-  document.body.classList.toggle("has-dock", r.k !== "auth");
+  document.body.classList.toggle("has-dock", r.k !== "auth" && !(r.k === "store" && hxMode()));
+  document.body.classList.toggle("no-dock", r.k === "store" && hxMode());
   if (!READY) { document.body.classList.remove("has-dock"); app.innerHTML = `<div class="splash" role="status"><div class="glow"></div><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="slogo"><span class="ring"></span><span class="ring r2"></span><span class="ic"><img src="img/icon-512.png" alt="Vertex Dental Supply"></span></div><div class="name" dir="ltr"><span style="animation-delay:0.45s">V</span><span style="animation-delay:0.53s">E</span><span style="animation-delay:0.61s">R</span><span style="animation-delay:0.69s">T</span><span style="animation-delay:0.77s">E</span><span style="animation-delay:0.85s">X</span></div><div class="vsub" dir="ltr">DENTAL SUPPLY</div><div class="bar"><i></i></div><div class="tips"><span>${tr("Getting your shop ready…")}</span><span>${tr("Loading the latest prices…")}</span><span>${tr("Almost there…")}</span></div></div>`; lastR = ""; return; }
   if (NEEDV && ME) { document.body.classList.remove("has-dock"); app.innerHTML = vVerify(); lastR = ""; pageBg({k:"auth"}); return; }
   if (NEWU || U.hedit || heroNeeded()) {
