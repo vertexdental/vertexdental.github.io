@@ -59,7 +59,7 @@ function vHomeX() {
   <div class="hx-car" id="hxCar">${S.join("")}</div>${S.length > 1 ? `<div class="hx-dots" id="hxDots">${S.map((x, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : `<div class="hx-dots" id="hxDots"></div>`}
   <div class="hx-doors">
     ${door("shop", "wide d-shop", "shop", "Shop", tr("{0} products", L.length), `<span class="hx-stack">${pk.map(p => `<i><img src="${esc(p.img)}" alt=""></i>`).join("")}</span>`, 0)}
-    ${door("courses", "d-course", "courses", "Courses", cs ? tr("{0} courses", cs) : tr("Learn and grow"), `<img class="hx-dimg" src="img/dr-jassem.jpg?v=1" alt="">`, 1)}
+    ${door("courses", "d-course", "courses", "Courses", tr("Your door to the dental world"), `<img class="hx-dimg" src="img/course-jassem.jpg?v=1" alt="">`, 1)}
     ${door("community", "d-comm", "community", "Community", tr("Talk with other doctors"), `<span class="hx-demo">💬</span>`, 2)}
     ${door("orders", "wide d-ord", "orders", "My orders", od ? tr("{0} orders", od) : tr("Your orders will show here"), `<span class="hx-demo">📦</span>`, 3)}
   </div></div>`;
@@ -169,3 +169,25 @@ document.addEventListener("click", e => {
   else if (k === "pal") sxSheet();
   else if (k === "theme") { try { localStorage.setItem("vx-theme", v); } catch {} sxApply(true); document.querySelectorAll(".sx-th button").forEach(x => x.classList.toggle("on", x === b)); setTimeout(closeDlg, 450); }
 });
+
+/* ---------- Courses: Dr Mohammed Jassem's online course (the video comes later) ---------- */
+const CX_TOPICS = [
+  ["🏥", "Open your clinic the smart way", ["The items you really need on day one, and the ones that waste money.", "Smart choices for chairs, tools and materials.", "A simple starting budget."]],
+  ["🤝", "Get new patients and keep them", ["How patients find you: social media, word of mouth and good reviews.", "How you talk to patients, and how to earn their trust.", "Follow-ups and small things that bring patients back."]],
+  ["⭐", "Be an A+ class doctor", ["Do a filling with great quality, step by step.", "Why good quality brings good money, and low prices with bad work do not.", "How to set fair prices for your work."]],
+  ["🧭", "After university: what next?", ["Your own clinic, or work with another doctor first?", "The good and bad sides of each choice.", "A clear plan for your first 1–2 years."]]];
+function vCoursesX() {
+  return `<div id="coursex">
+  <div class="cx-top">${hxBack()}<span>${tr("Courses")}</span></div>
+  <section class="cx-hero"><div class="cx-ring"><img src="img/course-jassem.jpg?v=1" alt="Dr Mohammed Jassem"></div>
+    <span class="cx-k">🎓 ${tr("Online course")}</span><h1>${tr("Your door to the dental world")}</h1><p>${tr("with")} <b>Dr Mohammed Jassem</b></p>
+    <div class="cx-chips"><span>🌐 ${tr("Online")}</span><span>🗣️ ${tr("Arabic & English")}</span><span>💬 ${tr("Subtitles")}</span><span>⏱️ ${tr("1 lesson · 1 h 30 min")}</span></div></section>
+  <section class="cx-video"><div class="cx-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div><b>${tr("Video coming soon")}</b><small>${tr("We are recording it now.")}</small></section>
+  <div class="sx-sec"><b>📚 ${tr("What you will learn")}</b><span>4</span></div>
+  <div class="cx-topics">${CX_TOPICS.map(([ic, t, pts], i) => `<details class="cx-t" style="animation-delay:${.1 + i * .07}s"${i ? "" : " open"}><summary><i>${ic}</i><b><small>${i + 1}</small>${tr(t)}</b><span class="cx-ar">${I.back}</span></summary><ul>${pts.map(p => `<li>${tr(p)}</li>`).join("")}</ul></details>`).join("")}</div>
+  <section class="cx-gift"><div class="cx-book">📒</div><div><span class="cx-k">🎁 ${tr("Free gift")}</span><b>${tr("A free notebook")}</b><p>${tr("The best 3 choices for every item you need:")}</p>
+    <div class="cx-lv"><span>💚 ${tr("Cheap")}</span><span>💙 ${tr("Normal")}</span><span>💎 ${tr("Lux")}</span></div></div></section>
+  <section class="cx-buy"><div><small>${tr("Price")}</small><b dir="ltr">$70</b></div><button class="cx-join" type="button" data-sx="cjoin">${tr("Join the course")}</button></section></div>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest('[data-sx="cjoin"]'); if (!b) return; b.animate([{transform:"scale(1)"}, {transform:"scale(.93)"}, {transform:"scale(1)"}], {duration:350}); toast("🎓 " + tr("Booking opens soon")); });
+document.addEventListener("toggle", e => { const d = e.target; if (!d.classList || !d.classList.contains("cx-t") || !d.open) return; document.querySelectorAll(".cx-t[open]").forEach(x => { if (x !== d) x.open = false; }); }, true);

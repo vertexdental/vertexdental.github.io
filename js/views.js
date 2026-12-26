@@ -136,7 +136,7 @@ function render() {
   if (AUTHHOLD) return;
   if (typeof stockSeed1 === "function") { stockSeed1(); stockSeed2(); txClean1(); }
   const r = route(), app = $("#app");
-  if (r.p !== "shop" && r.p !== "home" && typeof sxApply === "function") sxApply(false);
+  if (r.p !== "shop" && r.p !== "home" && r.p !== "courses" && typeof sxApply === "function") sxApply(false);
   const keep = {}; app.querySelectorAll("[data-keep]").forEach(e => { keep[e.dataset.keep] = e.scrollLeft; });
   document.body.classList.toggle("has-dock", r.k !== "auth" && !(r.k === "store" && hxMode()));
   document.body.classList.toggle("no-dock", r.k === "store" && hxMode());
@@ -173,7 +173,7 @@ function render() {
     const on = e.querySelector('[aria-pressed="true"]');
     if (on) { const a = on.getBoundingClientRect(), b = e.getBoundingClientRect(); if (a.left < b.left || a.right > b.right) e.scrollLeft += (a.left < b.left ? a.left - b.left - 16 : a.right - b.right + 16); }
   });
-  wolfScene(r.k === "work" && r.p === "o/wolf"); pageBg(r); sxApply(!!$("#shopx,#homex")); shopInit(); homeInit();
+  wolfScene(r.k === "work" && r.p === "o/wolf"); pageBg(r); sxApply(!!$("#shopx,#homex,#coursex")); shopInit(); homeInit();
   const key = r.k + r.p; if (key !== lastR) { if (lastR) window.scrollTo(0, 0); lastR = key; }
   afterRender();
 }
@@ -274,7 +274,8 @@ function courseCards(list) {
 const isGoran = c => /jassem|jasim|jassim|جاسم|haji|hajji|حاجی|حاجي|hawkar|هاوکار|هاوكار|goran|گۆران|گوران|كوران|جوران/i.test(c.title || "");
 const goranBox = cs => { const g = cs.filter(isGoran); return `<section class="goran"><img src="img/dr-jassem.jpg?v=1" alt="Dr Mohammed Jassem"><div class="gtx"><span class="gk">${tr("Courses")}</span><h2>${tr("Dr Mohammed Jassem courses")}</h2></div></section>
   <div style="margin-bottom:22px">${g.length ? courseCards(g) : `<p class="note" style="text-align:center">${tr("Coming soon")}</p>`}</div>`; };
-function vCourses() { const cs = D.courses.filter(c => c.on && c.aud === "doctor"), o = cs.filter(c => !isGoran(c)); return head(tr("Courses")) + goranBox(cs) + (o.length ? `<h2 class="h2">${tr("More courses")}</h2>` + courseCards(o) : ""); }
+function vCourses() {
+  if (typeof vCoursesX === "function" && hxMode()) return vCoursesX(); const cs = D.courses.filter(c => c.on && c.aud === "doctor"), o = cs.filter(c => !isGoran(c)); return head(tr("Courses")) + goranBox(cs) + (o.length ? `<h2 class="h2">${tr("More courses")}</h2>` + courseCards(o) : ""); }
 function vStage() {
   const st = ME.role === "student" ? (U.sstage || ME.stage || 1) : (U.sstage || 1);
   const pk = D.packages.filter(p => p.on && p.stage === st);

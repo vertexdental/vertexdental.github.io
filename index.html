@@ -1200,6 +1200,40 @@ html.shopx .bar-act .btn.pri{background:linear-gradient(135deg,var(--acc),var(--
 #homex .hx-dots:empty{display:none}
 body.no-dock .dock{display:none!important}html.shopx .dlg .note{color:var(--mut)}body.no-dock main{padding-bottom:110px}
 .hx-door small{padding-inline-end:44px}
+#coursex{padding:0 14px 30px}
+.cx-top{display:flex;align-items:center;gap:12px;padding:4px 0 10px;font-size:20px;font-weight:900}
+.cx-hero{text-align:center;padding:8px 6px 4px;animation:sxIn .8s cubic-bezier(.22,1,.36,1) both}
+.cx-ring{position:relative;width:190px;height:190px;margin:6px auto 16px;border-radius:50%;padding:5px;background:conic-gradient(var(--acc),var(--acc2),var(--acc));box-shadow:0 18px 40px #0005;animation:hxFloat 7s ease-in-out infinite}
+.cx-ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;border:4px solid var(--bg)}
+.cx-k{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.3px;color:var(--acc)}
+.cx-hero h1{font-size:28px;line-height:1.15;margin:6px 0 6px;font-weight:900}
+.cx-hero p{margin:0;color:var(--mut);font-size:15px}.cx-hero p b{color:var(--ink)}
+.cx-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.cx-chips span{font-size:12.5px;font-weight:700;padding:8px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.cx-video{position:relative;margin:20px 0 6px;height:190px;border-radius:28px;background:var(--panel);display:grid;place-items:center;align-content:center;gap:6px;color:#fff;overflow:hidden;box-shadow:0 16px 34px #0004;animation:sxIn .8s .1s cubic-bezier(.22,1,.36,1) both}
+.cx-video:before{content:"";position:absolute;inset:0;background:url(img/course-jassem.jpg?v=1) center 30%/cover;opacity:.18;filter:blur(3px)}
+.cx-video>*{position:relative}.cx-video small{opacity:.75}
+.cx-play{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;background:#ffffff26;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 0 0 0 #ffffff44;animation:cxPulse 2.4s ease-out infinite}
+.cx-play svg{width:30px;height:30px;fill:#fff;margin-inline-start:4px}
+@keyframes cxPulse{70%{box-shadow:0 0 0 22px #ffffff00}100%{box-shadow:0 0 0 0 #ffffff00}}
+#coursex .sx-sec{padding:18px 2px 8px}
+.cx-topics{display:grid;gap:10px}
+.cx-t{border-radius:22px;background:var(--card);border:1px solid var(--line);overflow:hidden;animation:sxIn .8s cubic-bezier(.22,1,.36,1) both}
+.cx-t summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer}.cx-t summary::-webkit-details-marker{display:none}
+.cx-t summary i{flex:none;width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-style:normal;font-size:22px;background:var(--soft)}
+.cx-t summary b{flex:1;font-size:15px;line-height:1.3}.cx-t summary b small{display:block;font-size:11px;color:var(--acc);font-weight:800}
+.cx-ar svg{width:18px;height:18px;transform:rotate(-90deg);transition:transform .5s cubic-bezier(.22,1,.36,1);color:var(--mut)}.cx-t[open] .cx-ar svg{transform:rotate(90deg)}
+.cx-t ul{margin:0;padding:0 18px 16px 70px;display:grid;gap:8px;color:var(--mut);font-size:13.5px;line-height:1.45}
+[dir=rtl] .cx-t ul{padding:0 70px 16px 18px}
+.cx-t[open] ul{animation:sxIn .5s cubic-bezier(.22,1,.36,1) both}
+.cx-gift{display:flex;gap:14px;align-items:center;margin-top:18px;padding:18px;border-radius:26px;background:radial-gradient(90% 120% at 0% 0%,#f59e0b40,transparent 60%),var(--card);border:1px solid #f59e0b44}
+.cx-book{flex:none;font-size:56px;animation:hxFloat 6s ease-in-out infinite;filter:drop-shadow(0 10px 14px #0005)}
+.cx-gift .cx-k{color:#f59e0b}.cx-gift b{display:block;font-size:18px;margin:2px 0}.cx-gift p{margin:0 0 10px;color:var(--mut);font-size:13px}
+.cx-lv{display:flex;gap:6px;flex-wrap:wrap}.cx-lv span{font-size:12px;font-weight:800;padding:6px 10px;border-radius:99px;background:var(--soft)}
+.cx-buy{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:14px;margin-top:18px;padding:12px 12px 12px 20px;border-radius:24px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 14px 30px #0005}
+[dir=rtl] .cx-buy{padding:12px 20px 12px 12px}
+.cx-buy small{display:block;color:var(--mut);font-size:12px;font-weight:700}.cx-buy b{font-size:26px;font-weight:900}
+.cx-join{flex:1;height:54px;border:0;border-radius:18px;font-size:16px;font-weight:900;color:#05111c;background:linear-gradient(135deg,var(--acc),var(--acc2));cursor:pointer;box-shadow:0 8px 20px color-mix(in srgb,var(--acc) 40%,transparent)}
 </style>
 </head>
 <body>
@@ -1216,7 +1250,7 @@ body.no-dock .dock{display:none!important}html.shopx .dlg .note{color:var(--mut)
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 83;
+const APPV = 84;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -1224,14 +1258,14 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=83"></script>
-<script src="js/ku.js?v=83"></script>
-<script src="js/core.js?v=83"></script>
-<script src="js/views.js?v=83"></script>
-<script src="js/hero.js?v=83"></script>
-<script src="js/shop.js?v=83"></script>
-<script src="js/sky.js?v=83"></script>
-<script src="js/motion.js?v=83"></script>
-<script src="js/wolf.js?v=83"></script>
+<script src="js/ar.js?v=84"></script>
+<script src="js/ku.js?v=84"></script>
+<script src="js/core.js?v=84"></script>
+<script src="js/views.js?v=84"></script>
+<script src="js/hero.js?v=84"></script>
+<script src="js/shop.js?v=84"></script>
+<script src="js/sky.js?v=84"></script>
+<script src="js/motion.js?v=84"></script>
+<script src="js/wolf.js?v=84"></script>
 </body>
 </html>
