@@ -56,8 +56,10 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none;paddin
 .sl{position:absolute;left:50%;will-change:transform,opacity}
 .sl .im{border-radius:30px;background:#fff;display:grid;place-items:center;box-shadow:0 24px 44px #0000002a}
 .sl img{width:80%;height:80%;object-fit:contain;pointer-events:none}
-.sl .nm,.sl .pr{opacity:var(--to,1)}
-.sl .nm{text-align:center;font-weight:800;margin-top:14px;font-size:16px;line-height:1.3;height:2.6em;overflow:hidden;padding:0 6px}
+.sl .cap{opacity:var(--to,1)}
+.sl .cap{margin:12px auto 0;width:max-content;max-width:100%;padding:8px 16px;border-radius:16px;background:color-mix(in srgb,var(--bg) 78%,transparent);box-shadow:0 6px 18px #0003}
+.panel .sl .cap{background:#00000045;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.sl .nm{text-align:center;font-weight:800;margin-top:0;font-size:16px;line-height:1.3;max-height:2.6em;overflow:hidden}
 .sl .pr{text-align:center;font-size:20px;font-weight:800;color:var(--acc)}.panel .sl .pr{color:#fff}
 .car.fade .sl{transition:opacity .45s var(--ez)}.car.out .sl{opacity:0!important}
 .hadd{position:absolute;left:50%;margin-left:-30px;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 0 0 8px color-mix(in srgb,var(--acc) 15%,transparent),0 12px 26px color-mix(in srgb,var(--acc) 45%,transparent);animation:pulse 2.6s ease-in-out infinite;z-index:5}
@@ -85,9 +87,11 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none;paddin
 .sec{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 8px}.sec b{font-size:17px}.sec span{font-size:13px;color:var(--acc);font-weight:800}
 .row{display:flex;gap:12px;overflow-x:auto;padding:4px 16px 8px;scrollbar-width:none;scroll-snap-type:x mandatory}.row::-webkit-scrollbar{display:none}
 .mini{position:relative;flex:none;width:128px;scroll-snap-align:start}
-.mini .im{height:128px;border-radius:22px;background:var(--card);display:grid;place-items:center;box-shadow:0 5px 14px var(--line)}.mini img{width:78%;height:78%;object-fit:contain;mix-blend-mode:multiply}
+.mini .im{height:118px;border-radius:22px;background:var(--card);display:grid;place-items:center;box-shadow:0 5px 14px var(--line)}.mini img{width:78%;height:78%;object-fit:contain;mix-blend-mode:multiply}
 .t-midnight .mini .im,.t-dark .mini .im{background:#fff}
-.mini .nm{font-size:12px;font-weight:700;margin:7px 2px 0;height:2.5em;overflow:hidden;line-height:1.25}.mini .ft{display:flex;justify-content:space-between;align-items:center;margin-top:3px}.mini .pr{font-size:13.5px}
+.mini{padding:6px;border-radius:24px;background:var(--card);box-shadow:0 5px 14px var(--line)}
+.mini .im{box-shadow:none;background:#fff}
+.mini .nm{font-size:12px;font-weight:700;margin:8px 4px 0;height:2.5em;overflow:hidden;line-height:1.25}.mini .ft{display:flex;justify-content:space-between;align-items:center;margin:3px 2px 2px 4px}.mini .pr{font-size:13.5px}
 .mini .add{width:30px;height:30px;border-radius:10px}.mini .add svg{width:15px;height:15px}
 .bar{height:5px;border-radius:3px;background:var(--soft);margin:6px 2px 0;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#f97316,#ef4444);border-radius:inherit;animation:barIn 1.2s var(--ez) both}
 @keyframes barIn{from{width:0!important}}
@@ -97,14 +101,16 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none;paddin
 .qt i{font-style:normal;font-size:22px}.qt b{font-size:18px}.qt small{font-size:11.5px;color:var(--mut);font-weight:700}
 /* bento */
 .bento{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:34px;grid-auto-flow:dense;gap:10px;padding:0 14px 30px}
-.card{position:relative;border-radius:26px;background:var(--cb,var(--card));overflow:hidden;padding:12px;display:flex;flex-direction:column;will-change:transform,opacity;box-shadow:0 5px 16px var(--line)}
-.card{grid-row:span 4}.card.big{grid-column:span 2;grid-row:span 8;flex-direction:row;gap:8px}.card.tall{grid-row:span 8}.card.hide{display:none}
-.card .im{position:relative;flex:1;min-height:70px}
+.card{position:relative;border-radius:26px;background:var(--card);overflow:hidden;padding:8px;display:flex;flex-direction:column;will-change:transform,opacity;box-shadow:0 5px 16px var(--line)}
+.card{grid-row:span 5}.card.big{grid-column:span 2;grid-row:span 8;flex-direction:row;gap:8px}.card.tall{grid-row:span 8}.card.hide{display:none}
+.card .im{position:relative;flex:1;min-height:70px;background:#fff;border-radius:20px}
+.card .tx{padding:8px 6px 4px}
+.card.big .tx{padding:8px 8px 6px}
 .card img{position:absolute;inset:0;margin:auto;width:88%;height:88%;object-fit:contain;mix-blend-mode:multiply;transition:transform .9s var(--ez)}
 .t-midnight .card .im,.t-dark .card .im{background:#fff;border-radius:18px}
 .card:active img{transform:scale(.93)}
 .card.big .im{flex:1.25}.card.big .tx{flex:1;display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
-.nm{font-size:12.5px;font-weight:700;line-height:1.25;max-height:2.5em;overflow:hidden;margin-top:6px}.big .nm{font-size:18px;max-height:none}
+.nm{font-size:12.5px;font-weight:700;line-height:1.25;max-height:2.5em;overflow:hidden}.big .nm{font-size:18px;max-height:none}
 .ft{display:flex;justify-content:space-between;align-items:center;margin-top:4px;gap:4px}
 .pr{font-weight:800;font-size:14px}.pr small{font-size:.62em;opacity:.65;margin-inline-start:2px}.big .pr{font-size:21px}
 .add{flex:none;width:36px;height:36px;border-radius:13px;display:grid;place-items:center;background:var(--acc);color:#fff;transition:transform .35s cubic-bezier(.3,1.6,.5,1),background .4s}
@@ -188,24 +194,24 @@ $("#bubs").innerHTML = BP.map(([x, y, s, t], i) => `<div class="bub" style="left
 let C = [], pos = 0, vel = 0, target = 0, drag = null, last = 0, idle = 0;
 function carFill() {
   C = P.filter(p => inCat(p) && pic(p)).slice(0, 8); if (C.length < 3) C = P.filter(inCat).slice(0, 8);
-  $("#car").innerHTML = C.map(p => `<div class="sl" style="width:${CW[0]}px;margin-left:${-CW[0] / 2}px;top:${V === 2 ? 18 : 22}px"><div class="im" style="height:${CW[1]}px"><img src="../${p.i}"></div><div class="nm">${p.n}</div><div class="pr">${money(p.p)}</div></div>`).join("");
+  $("#car").innerHTML = C.map(p => `<div class="sl" style="width:${CW[0]}px;margin-left:${-CW[0] / 2}px;top:${V === 2 ? 18 : 22}px"><div class="im" style="height:${CW[1]}px"><img src="../${p.i}"></div><div class="cap"><div class="nm">${p.n}</div><div class="pr">${money(p.p)}</div></div></div>`).join("");
   $("#dots").innerHTML = C.map(() => "<i></i>").join(""); pos = target = vel = 0; carDraw();
 }
 function carDraw() {
   const els = $("#car").children;
   for (let i = 0; i < C.length; i++) { const d = i - pos, a = Math.abs(d), s = els[i].style;
-    s.transform = `translateX(${d * CW[2]}px) translateZ(${-a * 170}px) rotateY(${Math.max(-60, Math.min(60, d * -26))}deg)`;
+    s.transform = `translateX(${d * CW[2]}px) translateZ(${-a * 140}px) rotateY(${Math.max(-35, Math.min(35, d * -18))}deg)`;
     s.opacity = a > 2.6 ? 0 : 1 - a * .28; s.zIndex = 100 - Math.round(a * 10); s.filter = `blur(${Math.min(4, a * 1.4)}px)`; s.setProperty("--to", Math.max(0, 1 - a * 1.6)); }
   const k = Math.round(pos); [...$("#dots").children].forEach((d, i) => d.classList.toggle("on", i === k));
 }
 (function loop(t) { const dt = Math.min(32, t - (last || t)) / 16.67; last = t;
-  if (!drag) { const f = (target - pos) * .085; vel = (vel + f) * .8; pos += vel * dt; if (Math.abs(target - pos) < .0005 && Math.abs(vel) < .0005) pos = target; }
+  if (!drag) { const k = 1 - Math.pow(1 - .1, dt); pos += (target - pos) * k; if (Math.abs(target - pos) < .001) pos = target; }
   carDraw(); requestAnimationFrame(loop); })(0);
 const H = $("#hero");
 H.addEventListener("pointerdown", e => { if (e.target.closest(".hadd")) return; drag = {x:e.clientX, p:pos, t:performance.now(), lx:e.clientX, v:0}; H.setPointerCapture(e.pointerId); });
 H.addEventListener("pointermove", e => { if (!drag) return; const now = performance.now(); drag.v = (e.clientX - drag.lx) / Math.max(1, now - drag.t); drag.lx = e.clientX; drag.t = now;
-  let p = drag.p - (e.clientX - drag.x) / CW[2]; if (p < 0) p *= .35; if (p > C.length - 1) p = C.length - 1 + (p - C.length + 1) * .35; pos = p; });
-const end = () => { if (!drag) return; const nt = Math.max(0, Math.min(C.length - 1, Math.round(pos - drag.v * 2.2))); if (nt !== target) { snd(640, .09, .035); buzz(10); } target = nt; vel = 0; drag = null; idle = Date.now(); };
+  let p = drag.p - (e.clientX - drag.x) / CW[2]; if (p < 0) p *= .2; if (p > C.length - 1) p = C.length - 1 + (p - C.length + 1) * .2; pos = p; });
+const end = () => { if (!drag) return; const nt = Math.max(0, Math.min(C.length - 1, Math.round(pos - Math.max(-1, Math.min(1, drag.v * 1.2))))); if (nt !== target) { snd(640, .09, .035); buzz(10); } target = nt; vel = 0; drag = null; idle = Date.now(); };
 H.addEventListener("pointerup", end); H.addEventListener("pointercancel", end);
 setInterval(() => { if (drag || Date.now() - idle < 5000 || !C.length) return; target = (target + 1) % C.length; }, 3800);
 $("#hadd").addEventListener("click", e => { const k = Math.round(pos), p = C[k]; if (p) addIt(e.currentTarget, p, $("#car").children[k].querySelector(".im")); });
