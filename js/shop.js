@@ -48,15 +48,22 @@ function hxSlides() {
   return off.map(p => `<div class="hx-sl offer"><div class="hx-tx"><span class="hx-k">🔥 ${tr("Offer")}</span><b class="hx-big" dir="ltr">−${sxOffPct(p)}%</b><div class="hx-nm" dir="ltr">${esc(p.name)}</div>
     <div class="hx-pr"><s dir="ltr">${num(p.was)}</s>${money(p.price)}</div><button class="hx-btn" type="button" data-sx="add" data-v="${p.id}">${sxPlus}<span>${tr("Add")}</span></button></div><button class="hx-ph sx-im" type="button" data-a="pview" data-v="${p.id}" aria-label="${esc(p.name)}"><img src="${esc(p.img)}" alt=""></button></div>`);
 }
+/* an order on its way: shown on Home until it is delivered */
+function hxOrder() {
+  const o = D.tx.filter(t => t.channel === "online" && t.by === ME.id && FLOW.includes(t.status) && t.status !== "delivered").sort((a, b) => b.at - a.at)[0]; if (!o) return "";
+  const i = FLOW.indexOf(o.status);
+  return `<a class="hx-ord" href="#orders"><span class="hx-oi">📦</span><div><b>${tr("Your order")} <span dir="ltr">${esc(o.id)}</span></b><small>${tr(FLOW_L[o.status])}</small><div class="hx-ob">${FLOW.map((s, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</div></div><span class="hx-go">${I.back}</span></a>`;
+}
 function vHomeX() {
   const L = sxList(), hr = new Date().getHours(), S = hxSlides(), pics = L.filter(sxPic), cs = D.courses.filter(c => c.on && c.aud === "doctor").length, od = D.tx.filter(t => t.channel === "online" && t.by === ME.id).length;
   const hello = tr(hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening"), nm = (ME.role === "doctor" ? tr("Dr.") + " " : "") + (ME.name || "").split(" ")[0];
   const me = {...hdef(), ...(ME.hero || {}), role:ME.role, sex:ME.sex || "m", col:ME.col || "blue"};
   const pk = [pics[0], pics[Math.floor(pics.length / 3)], pics[Math.floor(pics.length * 2 / 3)]].filter(Boolean);
   const door = (h, cls, ic, t, sub, art, i) => `<a class="hx-door ${cls}" href="#${h}" style="animation-delay:${.14 + i * .07}s"><span class="hx-di">${I[ic]}</span><b>${tr(t)}</b><small>${sub}</small>${art}<span class="hx-go">${I.back}</span></a>`;
-  return a2hs() + `<div id="homex" data-sig="${esc(sxSig() + "|" + od)}">
+  return a2hs() + `<div id="homex" data-sig="${esc(sxSig() + "|" + od + "|" + D.tx.filter(t => t.by === ME.id).map(t => t.status).join())}">
   <div class="sx-greet"><div class="sx-av">${ME.hero ? heroSVG(me, {mini:true}) : `<b>${esc(initials(ME.name))}</b>`}</div><div class="sx-hi"><small>${hello} <span class="sx-wave">👋</span></small><b><bdi>${esc(nm)}</bdi></b></div>${sxPal()}</div>
   <div class="hx-car" id="hxCar">${S.join("")}</div>${S.length > 1 ? `<div class="hx-dots" id="hxDots">${S.map((x, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : `<div class="hx-dots" id="hxDots"></div>`}
+  ${hxOrder()}
   <div class="hx-doors">
     ${door("shop", "wide d-shop", "shop", "Shop", tr("{0} products", L.length), `<span class="hx-stack">${pk.map(p => `<i><img src="${esc(p.img)}" alt=""></i>`).join("")}</span>`, 0)}
     ${door("courses", "d-course", "courses", "Courses", tr("Your door to the dental world"), `<img class="hx-dimg" src="img/course-jassem.jpg?v=1" alt="">`, 1)}

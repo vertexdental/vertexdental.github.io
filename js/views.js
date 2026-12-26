@@ -137,7 +137,7 @@ function render() {
   if (AUTHHOLD) return;
   if (typeof stockSeed1 === "function") { stockSeed1(); stockSeed2(); txClean1(); }
   const r = route(), app = $("#app");
-  if (r.p !== "shop" && r.p !== "home" && r.p !== "courses" && r.p !== "community" && r.p !== "patients" && typeof sxApply === "function") sxApply(false);
+  if (r.p !== "shop" && r.p !== "home" && r.p !== "courses" && r.p !== "community" && r.p !== "patients" && r.p !== "orders" && typeof sxApply === "function") sxApply(false);
   const keep = {}; app.querySelectorAll("[data-keep]").forEach(e => { keep[e.dataset.keep] = e.scrollLeft; });
   document.body.classList.toggle("has-dock", r.k !== "auth" && !(r.k === "store" && hxMode()));
   document.body.classList.toggle("no-dock", r.k === "store" && hxMode());
@@ -165,7 +165,7 @@ function render() {
   } else {
     nav = custTabs().map(([k, l, ic]) => ({href:"#" + k, l, ic, on:k === r.p, n:0}));
     body = `${PAGES[ME.role] ? `<div class="banner info"><b>${tr("Customer view")}</b>${seg("view", U.view, [["doctor", tr("Doctor")], ["student", tr("Student")]])}<a class="btn sm pri" href="${HOME(ME.role)}">${I.back}${tr("Back")}</a></div>` : ""}${({home:vHomeX, patients:vPatients, shop:vShop, stage:vStage, courses:vCourses, community:vCommunity, orders:vOrders, "x/wash":vWash}[r.p] || vShop)()}`;
-    if (!PAGES[ME.role] && r.p !== "orders" && r.p !== "x/wash") bar = shopBar();
+    if (!PAGES[ME.role] && r.p !== "orders" && r.p !== "x/wash" && (!hxMode() || r.p === "shop" || r.p === "home")) bar = shopBar();
   }
   const links = nav.map(x => `<a href="${x.href}" ${x.on ? 'aria-current="page"' : ""}>${I[x.ic]}<span>${tr(x.l)}</span>${x.n ? `<b class="dot">${x.n}</b>` : ""}</a>`).join("");
   app.innerHTML = `${topBar(r.k === "work", links)}<main class="wrap${r.k + r.p !== lastR ? " fade" : ""}">${body}</main>${bar}<nav class="dock" aria-label="${tr("Menu")}">${links}</nav>`;
@@ -174,14 +174,14 @@ function render() {
     const on = e.querySelector('[aria-pressed="true"]');
     if (on) { const a = on.getBoundingClientRect(), b = e.getBoundingClientRect(); if (a.left < b.left || a.right > b.right) e.scrollLeft += (a.left < b.left ? a.left - b.left - 16 : a.right - b.right + 16); }
   });
-  wolfScene(r.k === "work" && r.p === "o/wolf"); pageBg(r); sxApply(!!$("#shopx,#homex,#coursex,#clinicx") || (r.k === "store" && r.p === "community" && hxMode())); shopInit(); homeInit();
+  wolfScene(r.k === "work" && r.p === "o/wolf"); pageBg(r); sxApply(!!$("#shopx,#homex,#coursex,#clinicx") || (r.k === "store" && (r.p === "community" || r.p === "orders") && hxMode())); shopInit(); homeInit();
   const key = r.k + r.p; if (key !== lastR) { if (lastR) window.scrollTo(0, 0); lastR = key; }
   afterRender();
 }
 function topBar(work, links) {
   const n = cartCount(), cust = !PAGES[ME.role];
   return `${REAL ? `<div class="asbar"><span>👁 <b>${esc(ME.name)}</b> · ${roleName(ME.role)}</span><button class="btn sm" type="button" data-a="asback">${I.back}${esc(REAL.name)}</button></div>` : ""}<header class="top ${work ? "room" : ""}"><div class="wrap">
-    <a class="logo" href="${cust ? "#" + custTabs()[0][0] : HOME(ME.role)}" aria-label="Vertex Dental Supply"><img src="img/logo.jpg" alt="Vertex Dental Supply"></a>
+    <a class="logo${hxMode() && !work ? " ldark" : ""}" href="${cust ? "#" + custTabs()[0][0] : HOME(ME.role)}" aria-label="Vertex Dental Supply"><img src="${hxMode() && !work ? "img/logo-dark.png" : "img/logo.jpg"}" alt="Vertex Dental Supply"></a>
     <nav class="tabs" aria-label="${tr("Menu")}">${links}</nav><div style="flex:1"></div>
     <div class="tlang" role="group" aria-label="Language">${LANGS.map(([k]) => `<button type="button" data-a="lang" data-v="${k}" aria-pressed="${lang === k}" lang="${k === "ku" ? "ckb" : k}">${k === "en" ? "EN" : k === "ar" ? "ع" : "کو"}</button>`).join("")}</div>
     ${cust ? `<button class="icon" type="button" data-a="cart" aria-label="${tr("Cart")}">${I.cart}<b ${n ? "" : "hidden"}>${n}</b></button>` : ""}
@@ -413,7 +413,8 @@ function orderCard(t, staff) {
 }
 function vOrders() {
   const mine = D.tx.filter(t => t.channel === "online" && t.by === ME.id);
-  return head(tr("My orders")) + `<div class="stack">${mine.length ? mine.map(t => `<div>${orderCard(t, false)}<button class="btn" type="button" data-a="again" data-v="${t.id}" style="margin-top:8px">↻ ${tr("Order again")}</button></div>`).join("") : empty(tr("No orders yet"))}</div>`;
+  if (hxMode() && !mine.length) return head(tr("My orders")) + `<div class="cl-empty" style="margin:0 14px">📦 ${tr("No orders yet")}<br><a class="cl-add big" href="#shop" style="margin-top:14px">🛍 ${tr("Open shop")}</a></div>`;
+  return head(tr("My orders")) + `<div class="stack${hxMode() ? " ordx" : ""}">${mine.length ? mine.map(t => `<div>${orderCard(t, false)}<button class="btn" type="button" data-a="again" data-v="${t.id}" style="margin-top:8px">↻ ${tr("Order again")}</button></div>`).join("") : empty(tr("No orders yet"))}</div>`;
 }
 function shopBar() {
   const n = cartCount(); if (!n) return "";
@@ -1383,20 +1384,22 @@ function cartDlg() {
     <label class="f">${tr("Note")}<input type="text" data-i="cf" data-k="note" value="${esc(CF.note)}" dir="auto"></label></div>
     <footer><button class="btn pri" type="button" data-a="send">${tr("Send order")}</button></footer></div>`);
 }
+let INSTALL = null; window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); INSTALL = e; });
 function menuDlg() {
   const staff = !!PAGES[ME.role] && ME.role !== "rep" && ME.role !== "washer", owner = isOwner();
   const li = (a, ic, label, v = "", cls = "") => `<button class="li ${cls}" type="button" data-a="${a}" data-v="${v}">${I[ic]}<div class="tx"><b>${label}</b></div></button>`;
   openDlg(`<div class="dlg menu">${dhead(esc(ME.name))}<div class="in"><p class="muted">${roleName(ME.role)}${ME.role === "student" ? " · " + tr("Stage {0}", ME.stage) : ""} · <span dir="ltr">${esc(ME.email)}</span></p>
-    ${langBtns()}
+    ${hxMode() ? "" : langBtns()}
     ${owner ? `<h3 class="h2" style="margin-top:6px">👁 ${tr("See as")}</h3><div class="asgrid">${D.users.filter(u => u.role !== "owner" && !u.demo && (u.role === "admin" || u.role === "rep" || u.role === "washer")).map(u => `<button class="btn" type="button" data-a="viewas" data-v="${u.id}"><b>${esc(u.name)}</b><small>${roleName(u.role)}</small></button>`).join("")}
       <button class="btn" type="button" data-a="viewdemo" data-v="doctor"><b>${tr("Doctor")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="student"><b>${tr("Student")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="washer"><b>🚗 ${tr("Car wash worker")}</b><small>${tr("Example")}</small></button></div>` : ""}
     <div class="list">
-      ${hxMode() ? `<a class="li" href="#orders" data-a="close">${I.orders}<div class="tx"><b>${tr("My orders")}</b></div></a>` : ""}
+      ${hxMode() ? `<a class="li" href="#orders" data-a="close">${I.orders}<div class="tx"><b>${tr("My orders")}</b><span>${tr("Your orders and their status")}</span></div></a>` : ""}
       ${staff ? `<a class="li" href="#shop" data-a="close">${I.shop}<div class="tx"><b>${tr("Customer view")}</b></div></a>` : ""}
       ${ME.role === "doctor" || ME.role === "student" ? `<button class="li" type="button" data-a="myhero"><span class="hmenu">${heroSVG({...hdef(), ...(ME.hero || {}), role:ME.role, sex:ME.sex || "m", col:ME.col || "blue"}, {mini:true})}</span><div class="tx"><b>${tr("My character")}</b><span>${tr("Change your face, hair and colour")}</span></div></button>` : ""}
       ${ME.role === "student" ? `<div class="li">${I.stage}<div class="tx"><b>${tr("Stage")}</b></div><select data-i="mystage" style="width:90px">${STAGES.map(s => `<option value="${s}" ${ME.stage === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>` : ""}
       ${owner ? li("csv", "file", tr("Excel: sales"), "tx") + li("csv", "file", tr("Excel: stock"), "stock") + li("csv", "file", tr("Excel: spends"), "exp") + li("json", "pdf", tr("Backup")) + `<label class="li" style="cursor:pointer;position:relative">${I.file}<div class="tx"><b>${tr("Restore backup")}</b></div><input type="file" accept=".json,application/json" data-i="restore" class="vh"></label>` : ""}
-      ${li("mypw", "key", tr("Change password"))}
+      ${hxMode() ? `<button class="li" type="button" data-sx="pal"><i class="lem">🎨</i><div class="tx"><b>${tr("Theme")}</b><span>${tr("Choose your colours")}</span></div></button>${INSTALL ? `<button class="li" type="button" data-a="install"><i class="lem">📲</i><div class="tx"><b>${tr("Install the app")}</b><span>${tr("Open Vertex from your home screen")}</span></div></button>` : ""}` : ""}
+      ${ME.role === "doctor" || ME.role === "student" ? "" : li("mypw", "key", tr("Change password"))}
       ${owner ? li("fresh", "trash", tr("Delete all data"), "", "red") : ""}
       ${REAL ? li("asback", "back", tr("Back to my account")) : li("out", "out", tr("Sign out"), "", "red")}
     </div></div></div>`);
@@ -1570,6 +1573,7 @@ const A = {
     [st[i - 1], st[i]] = [st[i], st[i - 1]]; st.forEach((x, j) => { x.n = j + 1; }); save(); render(); },
   xwsave() { const sv = D.xdust.find(x => x.id === WF.svc), n = D.xdust.filter(x => x.k === "step").length;
     D.xdust.push({by:ME.id, byName:ME.name, at:Date.now(), id:uid("w"), k:"wash", svc:sv ? sv.name : "", car:WF.car, price:+WF.price, steps:n}); WF.svc = ""; WF.car = ""; WF.price = ""; WF.ok = {}; closeDlg(); save(); render(); toast("🚗 ✓"); },
+  async install() { if (!INSTALL) return; closeDlg(); INSTALL.prompt(); try { await INSTALL.userChoice; } catch {} INSTALL = null; },
   a2hs() { localStorage.setItem("vx-a2hs", "1"); render(); },
   again(v) {   // put the same items in the cart again (skips what is gone or sold out)
     const t = D.tx.find(x => x.id === v); if (!t) return; let n = 0;
@@ -1590,7 +1594,7 @@ const A = {
     const s = shortage(lines); if (s) return toast(s);
     const t = finalize({id:next("O"), type:"sale", channel:"online", by:ME.id, at:Date.now(), lines:lines.map(mkLine), party:ME.name, phone, address:CF.method === "delivery" ? CF.address.trim() : "Pickup", note:CF.note.trim(), fee:0, paid:false, status:"pending"});
     D.tx.unshift(t); if (!ME.phone) ME.phone = phone; save(); CART = []; saveCart(); CF.note = "";
-    openDlg(`<div class="dlg">${dhead(tr("Order sent"))}<div class="in" style="text-align:center;padding:28px 18px"><div class="allok" style="border:0">${I.ok}<b dir="ltr">${t.id}</b></div></div><footer><a class="btn pri" href="#orders" data-a="close">${tr("My orders")}</a></footer></div>`);
+    openDlg(`<div class="dlg osent">${dhead("")}<div class="in"><div class="os-ok"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div><h2>${tr("Thank you!")}</h2><p>${tr("We got your order.")}</p><b class="os-id" dir="ltr">${t.id}</b><p class="note">${tr("You can follow it in My orders.")}</p></div><footer><a class="btn pri" href="#orders" data-a="close">${tr("My orders")}</a></footer></div>`);
     render();
   },
   like(v) { const p = D.posts.find(x => x.id === v); if (!p) return; const i = p.likes.indexOf(ME.id); if (i >= 0) p.likes.splice(i, 1); else p.likes.push(ME.id); save(); render(); },

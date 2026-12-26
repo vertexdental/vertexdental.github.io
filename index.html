@@ -1304,6 +1304,27 @@ html.shopx .cmt{background:var(--bg);border-radius:16px;padding:10px;border:0}
 .cl-tl i{position:absolute;inset-inline-start:-19px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--acc,#38bdf8);box-shadow:0 0 0 4px var(--bg,#0b1120)}
 .cl-tl b{font-size:13px}.cl-tl span{font-size:14px}.cl-tl small{font-size:12px;color:var(--mut)}.cl-tl button{position:absolute;top:0;inset-inline-end:0}
 .cl-for{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+html.shopx .top .logo.ldark img{height:34px;width:auto;background:none;border-radius:0;padding:0;box-shadow:none}html.shopx .top .logo.ldark{background:none;border:0;box-shadow:none;width:auto;padding:0}
+html.shopx .dlg{background:color-mix(in srgb,var(--bg) 94%,#fff 6%);color:var(--ink)}
+html.shopx .dlg .li{color:var(--ink)}html.shopx .dlg .li svg{color:var(--acc);opacity:1}html.shopx .dlg .li .tx span{color:var(--mut)}
+.lem{font-style:normal;font-size:22px;width:28px;text-align:center;flex:none}
+html.shopx .dlg .muted,html.shopx .dlg p.muted{color:var(--mut)}
+html.shopx .dlg .btn.pri,html.shopx .bar-act .btn.pri{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#05111c;border:0;font-weight:800}
+html.shopx .dlg .btn:not(.pri):not(.no){background:var(--soft);border-color:transparent;color:var(--ink)}
+html.shopx .dlg input,html.shopx .dlg textarea,html.shopx .dlg select{background:var(--card);border-color:var(--line);color:var(--ink)}
+a.cl-add{text-decoration:none}
+.ordx{padding:0 14px}html.shopx .ocard{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 8px 20px #0003;animation:sxIn .7s cubic-bezier(.22,1,.36,1) both}
+html.shopx .ocard .steps i.on{background:var(--acc)}html.shopx .ordx .btn{background:var(--soft);border-color:transparent;color:var(--ink);border-radius:14px}
+.hx-ord{display:flex;align-items:center;gap:12px;margin:14px 14px 0;padding:14px;border-radius:22px;background:var(--card);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);color:var(--ink);text-decoration:none;animation:sxIn .8s .1s cubic-bezier(.22,1,.36,1) both}
+.hx-ord>div{flex:1;min-width:0}.hx-ord b{display:block;font-size:15px}.hx-ord small{display:block;color:var(--acc);font-weight:800;font-size:12.5px}
+.hx-oi{font-size:30px;animation:hxFloat 5s ease-in-out infinite}.hx-ord .hx-go{position:static;flex:none;background:var(--soft);color:var(--ink)}
+.hx-ob{display:flex;gap:4px;margin-top:8px}.hx-ob i{flex:1;height:5px;border-radius:3px;background:var(--soft)}.hx-ob i.on{background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.osent .in{text-align:center;padding:10px 18px 24px}.osent h2{margin:10px 0 4px;font-size:24px}.osent p{margin:0}
+.os-ok{width:96px;height:96px;margin:0 auto}.os-ok svg{width:100%;height:100%;fill:none;stroke:#22c55e;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.os-ok circle{stroke-dasharray:151;stroke-dashoffset:151;animation:osDraw .8s .1s cubic-bezier(.65,0,.35,1) forwards}.os-ok path{stroke-dasharray:40;stroke-dashoffset:40;animation:osDraw .5s .8s cubic-bezier(.65,0,.35,1) forwards}
+@keyframes osDraw{to{stroke-dashoffset:0}}
+.os-id{display:inline-block;margin:12px 0 8px;padding:6px 14px;border-radius:99px;background:var(--soft,#1e2d4d);font-size:16px}
+html.shopx .note,html.shopx .muted{color:var(--mut)}html.shopx .ocard .note{color:var(--mut)}
 </style>
 </head>
 <body>
@@ -1320,7 +1341,7 @@ html.shopx .cmt{background:var(--bg);border-radius:16px;padding:10px;border:0}
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 88;
+const APPV = 90;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -1328,15 +1349,15 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=88"></script>
-<script src="js/ku.js?v=88"></script>
-<script src="js/core.js?v=88"></script>
-<script src="js/views.js?v=88"></script>
-<script src="js/hero.js?v=88"></script>
-<script src="js/shop.js?v=88"></script>
-<script src="js/clinic.js?v=88"></script>
-<script src="js/sky.js?v=88"></script>
-<script src="js/motion.js?v=88"></script>
-<script src="js/wolf.js?v=88"></script>
+<script src="js/ar.js?v=90"></script>
+<script src="js/ku.js?v=90"></script>
+<script src="js/core.js?v=90"></script>
+<script src="js/views.js?v=90"></script>
+<script src="js/hero.js?v=90"></script>
+<script src="js/shop.js?v=90"></script>
+<script src="js/clinic.js?v=90"></script>
+<script src="js/sky.js?v=90"></script>
+<script src="js/motion.js?v=90"></script>
+<script src="js/wolf.js?v=90"></script>
 </body>
 </html>

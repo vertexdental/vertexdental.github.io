@@ -987,5 +987,13 @@ const KU = {
 "Whitening":"سپیکردنەوە",
 "Braces":"ڕێکخستن",
 "Denture":"ددانی دەستکرد",
-"X-ray":"تیشک"
+"X-ray":"تیشک",
+"Choose your colours":"ڕەنگەکانت هەڵبژێرە",
+"Install the app":"ئەپەکە دابمەزرێنە",
+"Open Vertex from your home screen":"Vertex لە شاشەی سەرەکییەوە بکەرەوە",
+"Your orders and their status":"داواکارییەکانت و دۆخیان",
+"Your order":"داواکارییەکەت",
+"Thank you!":"سوپاس!",
+"We got your order.":"داواکارییەکەتمان پێگەیشت.",
+"You can follow it in My orders.":"دەتوانیت لە داواکارییەکانم بەدوایدا بچیت."
 };

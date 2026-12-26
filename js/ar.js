@@ -988,5 +988,13 @@ const AR = {
 "Whitening":"تبييض",
 "Braces":"تقويم",
 "Denture":"طقم أسنان",
-"X-ray":"أشعة"
+"X-ray":"أشعة",
+"Choose your colours":"اختر ألوانك",
+"Install the app":"ثبّت التطبيق",
+"Open Vertex from your home screen":"افتح Vertex من شاشتك الرئيسية",
+"Your orders and their status":"طلباتك وحالتها",
+"Your order":"طلبك",
+"Thank you!":"شكرًا لك!",
+"We got your order.":"وصلنا طلبك.",
+"You can follow it in My orders.":"يمكنك متابعته في طلباتي."
 };
