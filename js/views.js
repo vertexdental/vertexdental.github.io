@@ -123,6 +123,7 @@ async function authDone(ok) {
   const root = $("#skyRoot");
   if (ok && root && !NEEDV) {
     uiSound("ok"); root.classList.add("sk-out"); await new Promise(r => setTimeout(r, 950));
+    if (NEWU || heroNeeded()) { AUTHHOLD = false; render(); return; }
     AUTHHOLD = false; loadCart(); location.hash = PAGES[ME.role] ? HOME(ME.role) : "#shop"; render(); toast(tr("Welcome, {0}", ME.name)); return;
   }
   AUTHHOLD = false; render();
@@ -136,6 +137,13 @@ function render() {
   document.body.classList.toggle("has-dock", r.k !== "auth");
   if (!READY) { document.body.classList.remove("has-dock"); app.innerHTML = `<div class="splash" role="status"><div class="glow"></div><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="slogo"><span class="ring"></span><span class="ring r2"></span><span class="ic"><img src="img/icon-512.png" alt="Vertex Dental Supply"></span></div><div class="name" dir="ltr"><span style="animation-delay:0.45s">V</span><span style="animation-delay:0.53s">E</span><span style="animation-delay:0.61s">R</span><span style="animation-delay:0.69s">T</span><span style="animation-delay:0.77s">E</span><span style="animation-delay:0.85s">X</span></div><div class="vsub" dir="ltr">DENTAL SUPPLY</div><div class="bar"><i></i></div><div class="tips"><span>${tr("Getting your shop ready…")}</span><span>${tr("Loading the latest prices…")}</span><span>${tr("Almost there…")}</span></div></div>`; lastR = ""; return; }
   if (NEEDV && ME) { document.body.classList.remove("has-dock"); app.innerHTML = vVerify(); lastR = ""; pageBg({k:"auth"}); return; }
+  if (NEWU || U.hedit || heroNeeded()) {
+    if (!NEWU && !U.hedit) heroOpen(true);
+    const root = $("#skyRoot"), again = root && root.classList.contains("hero-pg"), dir = U.hdir || "";
+    document.body.classList.remove("has-dock"); app.innerHTML = vHero(); const k = $("#skyRoot");
+    if (again) k.classList.add("again"); if (dir) k.classList.add("from-" + dir); U.hdir = "";
+    heroFit(); lastR = ""; wolfScene(false); pageBg({k:"auth"}); return;
+  }
   if (r.k === "auth") { const again = !!$("#skyRoot"); app.innerHTML = vAuth(); if (again) { const k = $("#skyRoot"); if (k) k.classList.add("again"); } skyFit(); setTimeout(skyFit, 1200); lastR = ""; wolfScene(false); pageBg(r); afterRender(); return; }
   let nav, body, bar = "";
   if (r.k === "work") {
@@ -1326,6 +1334,7 @@ function menuDlg() {
       <button class="btn" type="button" data-a="viewdemo" data-v="doctor"><b>${tr("Doctor")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="student"><b>${tr("Student")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="washer"><b>🚗 ${tr("Car wash worker")}</b><small>${tr("Example")}</small></button></div>` : ""}
     <div class="list">
       ${staff ? `<a class="li" href="#shop" data-a="close">${I.shop}<div class="tx"><b>${tr("Customer view")}</b></div></a>` : ""}
+      ${ME.role === "doctor" || ME.role === "student" ? `<button class="li" type="button" data-a="myhero"><span class="hmenu">${heroSVG({...hdef(), ...(ME.hero || {}), role:ME.role, sex:ME.sex || "m", col:ME.col || "blue"}, {mini:true})}</span><div class="tx"><b>${tr("My character")}</b><span>${tr("Change your face, hair and colour")}</span></div></button>` : ""}
       ${ME.role === "student" ? `<div class="li">${I.stage}<div class="tx"><b>${tr("Stage")}</b></div><select data-i="mystage" style="width:90px">${STAGES.map(s => `<option value="${s}" ${ME.stage === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>` : ""}
       ${owner ? li("csv", "file", tr("Excel: sales"), "tx") + li("csv", "file", tr("Excel: stock"), "stock") + li("csv", "file", tr("Excel: spends"), "exp") + li("json", "pdf", tr("Backup")) + `<label class="li" style="cursor:pointer;position:relative">${I.file}<div class="tx"><b>${tr("Restore backup")}</b></div><input type="file" accept=".json,application/json" data-i="restore" class="vh"></label>` : ""}
       ${li("mypw", "key", tr("Change password"))}
@@ -1447,7 +1456,7 @@ const A = {
   pweye(v, b) { const i = b.parentNode.querySelector("input"); if (!i) return; const show = i.type === "password"; i.type = show ? "text" : "password"; b.classList.toggle("on", show); },
   atab(v) { if (U.tab === v) return; U.tab = v; U.err = ""; U.aok = ""; render(); },
   async gin(v, b) { if (b) { b.disabled = true; b.classList.add("busy"); } if (navigator.vibrate) try { navigator.vibrate([15, 40, 25]); } catch {} AUTHHOLD = true; const e = await googleIn("doctor", 1); U.err = e;
-    await authDone(!e && ME && !NEEDV); },
+    await authDone(!e && (ME || NEWU) && !NEEDV); },
   who(v) { U.who = v; render(); },
   ustage(v) { U.stage = +v; render(); },
   menu: menuDlg,
@@ -1783,7 +1792,7 @@ const IN = {
   async photo(e) { const f = e.files && e.files[0]; if (!f) return; if (f.size > 8e6) return toast(tr("Choose a smaller photo.")); try { PHOTO = await shrink(f); const p = $("#iprev"); p.src = PHOTO; p.hidden = false; } catch { toast(tr("That photo could not be read.")); } },
   restore(e) { const f = e.files && e.files[0]; if (!f) return; f.text().then(t => { const j = JSON.parse(t); if (!j || j.v !== 4 || !Array.isArray(j.tx)) throw 0; for (const k of ["products", "packages", "courses", "tx", "expenses", "posts", "clients"]) if (Array.isArray(j[k])) D[k] = j[k]; save(); closeDlg(); toast("✓"); render(); }).catch(() => toast(tr("That file is not a Vertex backup."))); }
 };
-const TYPING = new Set(["clq","pq","q","cq","stq","cf","dq","dset","dline","pd","pdl","omsg","ofee","td","gd","pg","cl","zq"]);
+const TYPING = new Set(["hin","clq","pq","q","cq","stq","cf","dq","dset","dline","pd","pdl","omsg","ofee","td","gd","pg","cl","zq"]);
 
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-a]"); if (!b || b.disabled) return;

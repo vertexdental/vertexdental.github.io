@@ -2,7 +2,7 @@
 <html lang="en" class="ghost">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Vertex Dental Supply</title>
 <meta name="description" content="Vertex Dental Supply: dental supplies, student packages, courses and community. Control room for sales, stock, expenses and representatives.">
 <meta name="theme-color" content="#0b1b33">
@@ -943,6 +943,82 @@ main.wrap.fade>*:nth-child(2){animation-delay:.06s}main.wrap.fade>*:nth-child(3)
 .gx{animation:gxTap 1.8s ease-in-out 1.2s infinite}
 @keyframes gxTap{45%{transform:scale(1)}50%{transform:scale(.975)}58%{transform:scale(1)}}
 .gx-t b{font-size:18px}.gx-t small{font-size:13px;color:#2563eb;font-weight:700}
+/* ---------- Character maker ---------- */
+.hero-pg{--dx:1;height:100dvh;min-height:0!important;overflow:hidden;display:flex;flex-direction:column}
+[dir=rtl] .hero-pg{--dx:-1}
+.hero-pg .sk-art{position:fixed;inset:0}
+.htop{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 0;max-width:520px;width:100%;margin:0 auto;box-sizing:border-box}
+.hback{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid #ffffff30;background:#00000030;color:#fff;display:grid;place-items:center}
+[dir=rtl] .hback svg{transform:scaleX(-1)}
+.hbar{flex:1;height:10px;border-radius:99px;background:#ffffff22;overflow:hidden}
+.hbar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--b1),var(--b2));transition:width .6s cubic-bezier(.3,1.3,.5,1);box-shadow:0 0 12px var(--b1)}
+.hn{color:#fff;font-weight:800;font-size:14px;text-shadow:0 1px 6px #000a}
+.hstage{position:relative;z-index:1;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-top:46px}
+.hbox{height:min(100%,300px);aspect-ratio:200/232;min-height:0;filter:drop-shadow(0 14px 24px #0007);animation:hFloat 3.4s ease-in-out infinite,hIn .8s cubic-bezier(.2,1.3,.4,1) both}
+.hero-pg.again .hbox{animation:hFloat 3.4s ease-in-out infinite}
+.hbox svg{display:block;width:100%;height:100%}
+.hbox.hop{animation:hHop .5s cubic-bezier(.3,1.6,.5,1),hFloat 3.4s ease-in-out .5s infinite}
+@keyframes hFloat{50%{transform:translateY(-6px)}}
+@keyframes hIn{from{opacity:0;transform:scale(.6) translateY(40px)}}
+@keyframes hHop{0%{transform:scale(1)}35%{transform:scale(1.08,.94) translateY(4px)}65%{transform:scale(.97,1.05) translateY(-10px)}100%{transform:none}}
+.hfloor{flex:none;width:min(230px,60vw);height:22px;margin-top:-14px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--b1) 70%,transparent),transparent);animation:hGlow 3.4s ease-in-out infinite}
+@keyframes hGlow{50%{transform:scaleX(.85);opacity:.7}}
+.hsvg .eye{transform-box:fill-box;transform-origin:center;animation:hBlink 4.6s infinite}
+@keyframes hBlink{0%,92%,100%{transform:none}95%{transform:scaleY(.1)}}
+.hsvg .hhead{transform-origin:100px 140px;animation:hTilt 7s ease-in-out infinite}
+@keyframes hTilt{25%{transform:rotate(-2.5deg)}75%{transform:rotate(2.5deg)}}
+.hsay{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap;padding:9px 16px;border-radius:18px;background:#fff;color:#1f2937;font-weight:800;font-size:15px;box-shadow:0 8px 22px #0005;animation:hSay .6s .5s cubic-bezier(.3,1.6,.5,1) both}
+.hsay:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
+.hsay.hop{animation:hSay .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hSay{from{opacity:0;transform:translateX(-50%) scale(.4)}}
+.hpanel{position:relative;z-index:2;flex:none;width:100%;max-width:520px;margin:0 auto;box-sizing:border-box;padding:6px 18px calc(16px + env(safe-area-inset-bottom,0px));color:#fff;animation:hPanIn .55s cubic-bezier(.2,.9,.2,1) both}
+.hero-pg.again .hpanel{animation:none}
+.hero-pg.from-next .hpanel{animation:hPanNext .5s cubic-bezier(.2,.9,.2,1) both}
+.hero-pg.from-prev .hpanel{animation:hPanPrev .5s cubic-bezier(.2,.9,.2,1) both}
+.hpanel.go-l{animation:hOutL .26s ease-in forwards!important}.hpanel.go-r{animation:hOutR .26s ease-in forwards!important}
+@keyframes hPanIn{from{opacity:0;transform:translateY(60px)}}
+@keyframes hPanNext{from{opacity:0;transform:translateX(calc(var(--dx)*70px))}}
+@keyframes hPanPrev{from{opacity:0;transform:translateX(calc(var(--dx)*-70px))}}
+@keyframes hOutL{to{opacity:0;transform:translateX(calc(var(--dx)*-70px))}}
+@keyframes hOutR{to{opacity:0;transform:translateX(calc(var(--dx)*70px))}}
+.hpanel.shake{animation:skShake .5s!important}
+.hpanel h2{margin:0 0 10px;text-align:center;font-size:23px;font-weight:800;text-shadow:0 2px 12px #000b}
+.hsub{margin:-4px 0 10px;text-align:center;font-size:14px;opacity:.9;text-shadow:0 1px 8px #000c}
+.hl{margin:8px 2px 4px;font-size:13px;font-weight:800;opacity:.85;text-shadow:0 1px 8px #000c}
+.hrow{display:flex;gap:9px;overflow-x:auto;padding:5px 3px 7px;scrollbar-width:none;scroll-snap-type:x proximity}
+.hrow::-webkit-scrollbar{display:none}
+.ht{flex:none;scroll-snap-align:start;border:0;cursor:pointer;transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s,background .25s}
+.ht.dot{width:42px;height:42px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 3px #ffffff40}
+.ht.dot[aria-pressed=true]{transform:scale(1.15);box-shadow:0 0 0 3px #fff,0 0 18px var(--c)}
+.ht.pic{width:68px;height:68px;padding:2px;border-radius:20px;background:#ffffff16;box-shadow:inset 0 0 0 2px #ffffff26}
+.ht.pic svg{width:100%;height:100%;display:block}
+.ht.pic[aria-pressed=true]{transform:scale(1.07);background:#ffffff38;box-shadow:inset 0 0 0 3px var(--b1),0 6px 18px #0006}
+.ht.num{width:54px;height:50px;border-radius:16px;background:#ffffff18;color:#fff;font-size:20px;font-weight:800;box-shadow:inset 0 0 0 2px #ffffff26}
+.ht.num[aria-pressed=true]{background:#fff;color:#111;transform:scale(1.08)}
+.hbigs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hbigs.three{grid-template-columns:1fr 1fr 1fr}
+.hbig{display:grid;place-items:center;gap:2px;height:112px;border-radius:24px;border:0;background:#ffffff16;box-shadow:inset 0 0 0 2px #ffffff26;color:#fff;cursor:pointer;transition:transform .3s cubic-bezier(.3,1.6,.5,1),background .3s,color .3s}
+.hbig .hi{font-size:40px;line-height:1}.hbig b{font-size:17px}
+.hbig[aria-pressed=true]{background:#fff;color:#111827;transform:translateY(-4px) scale(1.03);box-shadow:0 12px 28px #0006,0 0 0 3px var(--b1)}
+.hform{display:grid;gap:9px}
+.hf{display:grid;gap:5px;font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 8px #000c}
+.hf input,.hf select{height:48px;width:100%;box-sizing:border-box;border-radius:14px;border:1px solid #ffffff30;background:color-mix(in srgb,var(--in,#1b2140) 90%,transparent);color:#fff;-webkit-text-fill-color:#fff;padding:0 14px;font-size:16px;color-scheme:dark;text-shadow:none}
+.hf input:focus,.hf select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 25%,transparent)}
+.hlist{display:grid;gap:7px;max-height:min(46vh,380px);overflow-y:auto;padding:2px}
+.hpick{text-align:start;padding:13px 15px;border-radius:15px;border:0;background:#ffffff16;box-shadow:inset 0 0 0 2px #ffffff22;color:#fff;font-size:15px;font-weight:700;transition:transform .25s,background .25s}
+.hpick[aria-pressed=true]{background:#fff;color:#111827;transform:scale(1.02)}
+.hskip{display:block;margin:10px auto 0;color:var(--soft)!important;text-decoration:underline!important;font-size:14px;text-shadow:0 1px 8px #000c}
+.hnext{width:100%;margin-top:14px}
+.hpanel .err{margin-top:10px}
+.st-done .hbox{animation:hJump 1.1s cubic-bezier(.3,1.4,.5,1) infinite}
+@keyframes hJump{0%,100%{transform:none}30%{transform:scale(1.06,.94)}55%{transform:translateY(-26px) rotate(-3deg)}}
+.hwin{font-size:27px!important}
+.hconf{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.hconf i{position:absolute;top:-20px;left:var(--x);width:8px;height:14px;border-radius:2px;animation:hFall 2.8s var(--d) linear infinite;transform:rotate(var(--r))}
+@keyframes hFall{to{transform:translateY(105vh) rotate(calc(var(--r) + 720deg))}}
+.hmenu{flex:none;width:44px;height:44px;border-radius:50%;background:#e8eefc;overflow:hidden;display:grid}
+.hmenu svg{width:100%;height:100%}
+.hrow.wrap{flex-wrap:wrap;justify-content:center;overflow:visible}
+.hbox{height:min(100%,360px)}
 </style>
 </head>
 <body>
@@ -959,7 +1035,7 @@ main.wrap.fade>*:nth-child(2){animation-delay:.06s}main.wrap.fade>*:nth-child(3)
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 75;
+const APPV = 76;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -967,12 +1043,13 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=75"></script>
-<script src="js/ku.js?v=75"></script>
-<script src="js/core.js?v=75"></script>
-<script src="js/views.js?v=75"></script>
-<script src="js/sky.js?v=75"></script>
-<script src="js/motion.js?v=75"></script>
-<script src="js/wolf.js?v=75"></script>
+<script src="js/ar.js?v=76"></script>
+<script src="js/ku.js?v=76"></script>
+<script src="js/core.js?v=76"></script>
+<script src="js/views.js?v=76"></script>
+<script src="js/hero.js?v=76"></script>
+<script src="js/sky.js?v=76"></script>
+<script src="js/motion.js?v=76"></script>
+<script src="js/wolf.js?v=76"></script>
 </body>
 </html>

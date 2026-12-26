@@ -273,7 +273,7 @@ function save() {
 function load() { return emptyD(); }
 
 /* ---------- Accounts (Firebase sign-in) ---------- */
-let ME = null, REAL = null;   // REAL = the owner while they look at another account
+let ME = null, REAL = null, NEWU = null;   // NEWU = a Google user with no account yet: they make their character first   // REAL = the owner while they look at another account
 const STAFF_BY_EMAIL = Object.fromEntries(STAFF.map(s => [s.email, s]));
 function restoreSession() {
   try {
@@ -293,7 +293,7 @@ function authErr(e) {
 let DONE = null;   // the sign-in that onAuth finished last
 const waitMe = id => new Promise(r => { const t0 = Date.now(); (function k() { if ((READY && DONE === id) || Date.now() - t0 > 25000) return r(); setTimeout(k, 50); })(); });
 async function onAuth(fu) {
-  READY = false; stopAll(); ME = null; REAL = null; NEEDV = false;
+  READY = false; stopAll(); ME = null; REAL = null; NEEDV = false; NEWU = null;
   if (fu) {
     const email = (fu.email || "").toLowerCase(), ref = FB.db.collection("users").doc(fu.uid);
     try {
@@ -305,10 +305,12 @@ async function onAuth(fu) {
         if (p && !p.name) p = {...p, name:fu.displayName || email.split("@")[0]};
         const st = STAFF_BY_EMAIL[email];
         const u = st ? {id:fu.uid, name:st.name, email, phone:"", role:st.role, stage:0, target:0, on:true, at:Date.now()}
-          : p ? {id:fu.uid, name:p.name, email, phone:p.phone, role:p.role, stage:p.stage, target:0, on:true, at:Date.now()} : null;
+          : p && !p.google ? {id:fu.uid, name:p.name, email, phone:p.phone, role:p.role, stage:p.stage, target:0, on:true, at:Date.now()} : null;
         if (u) { d = split("users", u)[0]; await ref.set(d); }
+        else { NEWU = {uid:fu.uid, email, name:fu.displayName || ""}; if (typeof H !== "undefined" && !H.name) H.name = NEWU.name; }
       }
-      if (!d) U.err = tr("Something went wrong. Try again.") + " (g1)";
+      if (NEWU) {}
+      else if (!d) U.err = tr("Something went wrong. Try again.") + " (g1)";
       else {
         const me = joinRec("users", d);
         if (me.on === false) U.err = tr("This account is off.");
@@ -316,7 +318,7 @@ async function onAuth(fu) {
         else { ME = me; D.users = [me]; startAll(me); if (typeof loadCart === "function") loadCart(); }
       }
     } catch (e) { console.warn(e); U.err = authErr(e); }
-    if (!ME) FB.auth.signOut();
+    if (!ME && !NEWU) FB.auth.signOut();
   }
   PENDING = null; DONE = fu ? fu.uid : null; READY = true;
   if (typeof render === "function") render();
@@ -367,7 +369,7 @@ async function googleIn(role, stage) {
     if (/popup-blocked|operation-not-supported/.test(c)) { try { localStorage.setItem(KEY + "-gp", JSON.stringify(PENDING)); } catch {} await FB.auth.signInWithRedirect(pr); return ""; }
     console.warn("google", e); PENDING = null; if (/popup-closed|cancelled-popup/.test(c)) return ""; if (/unauthorized-domain/.test(c)) return tr("Firebase does not allow this website yet. Add {0} in Authentication → Settings → Authorized domains.", location.hostname); if (/operation-not-allowed/.test(c)) return tr("Google sign-in is not turned on yet."); return authErr(e); }
   await waitMe(cr.user.uid);
-  return ME ? "" : (U.err || tr("Something went wrong. Try again.") + " (g2)");
+  return ME || NEWU ? "" : (U.err || tr("Something went wrong. Try again.") + " (g2)");
 }
 function sendCheck(fu) { FB.auth.languageCode = lang === "en" ? "en" : "ar"; return (fu || FB.auth.currentUser).sendEmailVerification(); }
 async function checkVerified() {
