@@ -1237,5 +1237,11 @@ const KU = {
 "Seller: can register people for Smart Start (sees only their own)":"فرۆشیار: دەتوانێت خەڵک بۆ Smart Start تۆمار بکات (تەنها هی خۆی دەبینێت)",
 "Register people for the seminar":"خەڵک بۆ سیمینارەکە تۆمار بکە",
 "Sell the Smart Start course (register people)":"فرۆشتنی کۆرسی Smart Start (تۆمارکردنی خەڵک)",
-"They see only the people they registered.":"تەنها ئەو کەسانە دەبینن کە خۆیان تۆماریان کردوون."
+"They see only the people they registered.":"تەنها ئەو کەسانە دەبینن کە خۆیان تۆماریان کردوون.",
+"Delete my account":"سڕینەوەی هەژمارەکەم",
+"Privacy":"تایبەتمەندی",
+"Your account, your profile, your patients and your planner will be deleted for ever. Orders stay in our records for accounting.":"هەژمار، پرۆفایل، نەخۆشەکان و پلانەکەت بۆ هەمیشە دەسڕدرێنەوە. داواکارییەکان بۆ ژمێریاری لای ئێمە دەمێننەوە.",
+"Delete for ever":"سڕینەوە بۆ هەمیشە",
+"Your account is deleted.":"هەژمارەکەت سڕایەوە.",
+"Could not delete. Try again.":"نەتوانرا بسڕدرێتەوە. دووبارە هەوڵ بدەوە."
 };

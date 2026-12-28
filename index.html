@@ -1486,7 +1486,7 @@ html.shopx #semx{padding:0 14px 30px}html.wk #semx{padding:0 0 30px}
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 114;
+const APPV = 115;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -1494,17 +1494,17 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=114"></script>
-<script src="js/ku.js?v=114"></script>
-<script src="js/core.js?v=114"></script>
-<script src="js/views.js?v=114"></script>
-<script src="js/hero.js?v=114"></script>
-<script src="js/shop.js?v=114"></script>
-<script src="js/offers.js?v=114"></script>
-<script src="js/sem.js?v=114"></script>
-<script src="js/clinic.js?v=114"></script>
-<script src="js/student.js?v=114"></script>
-<script src="js/sky.js?v=114"></script>
-<script src="js/motion.js?v=114"></script>
+<script src="js/ar.js?v=115"></script>
+<script src="js/ku.js?v=115"></script>
+<script src="js/core.js?v=115"></script>
+<script src="js/views.js?v=115"></script>
+<script src="js/hero.js?v=115"></script>
+<script src="js/shop.js?v=115"></script>
+<script src="js/offers.js?v=115"></script>
+<script src="js/sem.js?v=115"></script>
+<script src="js/clinic.js?v=115"></script>
+<script src="js/student.js?v=115"></script>
+<script src="js/sky.js?v=115"></script>
+<script src="js/motion.js?v=115"></script>
 </body>
 </html>

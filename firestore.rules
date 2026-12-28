@@ -111,7 +111,7 @@ service cloud.firestore {
       allow update: if owner()
         || (signed() && request.auth.uid == uid && nd().role == od().role && nd().on == od().on && nd().email == od().email && nd().perms == od().perms
             && nd().get('stage', 0) == od().get('stage', 0) && nd().get('speaker', false) == od().get('speaker', false) && nd().get('seller', false) == od().get('seller', false));   // students ask Vertex to change their stage
-      allow delete: if owner();
+      allow delete: if owner() || (signed() && request.auth.uid == uid && od().role in ['doctor', 'student']);   // people can delete their own account
     }
   }
 }

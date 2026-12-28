@@ -1471,7 +1471,7 @@ function menuDlg() {
       ${ME.role === "doctor" || ME.role === "student" ? "" : li("mypw", "key", tr("Change password"))}
       ${owner && !REAL ? li("wipeall", "trash", tr("Remove all accounts (keep me)"), "", "red") : ""}
       ${owner ? li("fresh", "trash", tr("Delete all data"), "", "red") : ""}
-      ${REAL ? li("asback", "back", tr("Back to my account")) : li("out", "out", tr("Sign out"), "", "red")}
+      ${REAL ? li("asback", "back", tr("Back to my account")) : li("out", "out", tr("Sign out"), "", "red")}${!REAL && (ME.role === "doctor" || ME.role === "student") ? li("delacc", "trash", tr("Delete my account"), "", "red") : ""}<a class="li" href="privacy.html" target="_blank" rel="noopener">${I.file}<div class="tx"><b>${tr("Privacy")}</b></div></a>
     </div></div></div>`);
 }
 function pwDlg() {
@@ -1602,6 +1602,20 @@ const A = {
     const NM = {doctor:"Example Doctor", washer:"Example Car wash worker", student:"Example Student", admin:"Example Admin", rep:"Example Rep", family:"Example Family", speaker:"Example Speaker", seller:"Example Seller"};
     if (!u) { u = {id, name:NM[v] || "Example", perms:v === "washer" ? ["xd"] : [], email:id + "@example", phone:"", role:v === "speaker" || v === "seller" ? "doctor" : v, stage:v === "student" ? 1 : 0, target:0, on:true, demo:true, at:Date.now(), ...(v === "speaker" ? {speaker:true} : v === "seller" ? {seller:true} : {})}; D.users.push(u); save(); }
     A.viewas(id);
+  },
+  delacc() {   // stores ask for this: the person removes their own account and their private data
+    openDlg(`<div class="dlg">${dhead("🗑️ " + tr("Delete my account"))}<div class="in"><p>${tr("Your account, your profile, your patients and your planner will be deleted for ever. Orders stay in our records for accounting.")}</p></div>
+      <footer><button class="btn" type="button" data-a="close">${tr("Cancel")}</button><button class="btn no" type="button" data-a="delacc2">${I.trash}${tr("Delete for ever")}</button></footer></div>`); },
+  async delacc2(v, b) {
+    if (!arm(b) || REAL || !(ME.role === "doctor" || ME.role === "student")) return; b.disabled = true;
+    const db = FB.db, id = ME.id;
+    try {
+      const cl = await db.collection("clinic").where("by", "==", id).get(); for (const d of cl.docs) await d.ref.delete();
+      await db.collection("users").doc(id).delete();
+      try { await FB.auth.currentUser.delete(); } catch (e) { if (e.code === "auth/requires-recent-login") { await FB.auth.currentUser.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider()); await FB.auth.currentUser.delete(); } else throw e; }
+      try { Object.keys(localStorage).filter(k => k.includes(id) || k.startsWith(KEY)).forEach(k => localStorage.removeItem(k)); } catch {}
+      closeDlg(); toast("✓ " + tr("Your account is deleted.")); setTimeout(() => location.reload(), 1200);
+    } catch (e) { console.warn(e); b.disabled = false; toast(tr("Could not delete. Try again.")); }
   },
   asback() { if (!REAL) return; ME = REAL; REAL = null; try { localStorage.removeItem(KEY + "-as"); } catch {} loadCart(); closeDlg(); location.hash = HOME("owner"); render(); },
   out() { if (REAL) return A.asback(); signOut(); U.who = "doctor"; U.tab = "in"; U.err = ""; CART = []; D2.sell = newDraft(); D2.buy = newDraft(); closeDlg(); location.hash = ""; render(); },
