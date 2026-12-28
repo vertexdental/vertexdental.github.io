@@ -441,7 +441,7 @@ function vSales(noHead) {
   const fl = {all:() => true, wait:t => t.status === "pending", rep:t => t.channel === "rep", store:t => t.channel === "store", online:t => t.channel === "online", unpaid:t => COUNTS.has(t.status) && !t.paid};
   const list = sales.filter(fl[U.sf] || fl.all), owed = sales.filter(fl.unpaid);
   return `${noHead ? "" : head(tr("Sales"), `<a class="btn go" href="#o/sell">${I.plus}${tr("New sale")}</a>`)}
-  <div class="big three-figs">${fig(tr("Today"), td.sales)}${fig(tr("This month"), mo.sales)}<button class="fig red" type="button" data-a="sf" data-v="unpaid"><span>${tr("Not paid")}</span><b dir="ltr"><span>${num(owed.reduce((s, t) => s + t.total + (t.fee || 0), 0))}</span> <small>IQD</small></b></button></div>
+  ${noHead === "m" ? "" : `<div class="big three-figs">${fig(tr("Today"), td.sales)}${fig(tr("This month"), mo.sales)}<button class="fig red" type="button" data-a="sf" data-v="unpaid"><span>${tr("Not paid")}</span><b dir="ltr"><span>${num(owed.reduce((s, t) => s + t.total + (t.fee || 0), 0))}</span> <small>IQD</small></b></button></div>`}
   <div class="chips" data-keep="sf" style="margin-bottom:12px">${[["all","All"],["wait","Waiting"],["rep","Reps"],["store","Store"],["online","Online"],["unpaid","Not paid"]].map(([k, l]) => { const n = sales.filter(fl[k]).length; return `<button class="chip" type="button" data-a="sf" data-v="${k}" aria-pressed="${U.sf === k}">${tr(l)}${n ? ` <span class="pill ${k === "wait" ? "p-pending" : "p-off"}">${n}</span>` : ""}</button>`; }).join("")}</div>
   ${U.sf === "unpaid" && owed.length ? owedGroups(owed) : ""}${listOf(list, U.sn)}`;
 }
@@ -610,8 +610,8 @@ const unitSum = t => COUNTS.has(t.status) ? t.costTotal : t.lines.reduce((s, l) 
 function vMoney() {
   return `${head("💰 " + tr("Money"), `<button class="btn" type="button" data-a="clinics">🏥 ${tr("Clinics")}</button>`)}
   ${dOver()}
-  <h2 class="h2" style="margin-top:22px">💵 ${tr("Sales")}</h2>${vSales(true)}
-  <h2 class="h2" style="margin-top:22px">🧾 ${tr("Spends")}</h2>${dSpend()}`;
+  <h2 class="h2" style="margin-top:22px">💵 ${tr("Sales")}</h2>${vSales("m")}
+  <h2 class="h2" style="margin-top:22px">🧾 ${tr("Spends")}</h2>${dSpend("m")}`;
 }
 /* Owner: stock */
 function vDS() {
@@ -721,13 +721,13 @@ function dOver() {
     <div class="bl" dir="ltr" style="${cols}">${sl.map((x, i) => `<span>${byMonth || i % 3 === 0 ? x.l : ""}</span>`).join("")}</div></section>
   ${ME.role === "family" ? "" : `<h2 class="h2">${tr("Reps")}</h2>`}<div class="reps">${reps().filter(u => u.on).map(u => [u, stats(F, T, x => x.by === u.id && x.channel === "rep").sales]).sort((a, b) => b[1] - a[1]).map(([u, s], i) => { return `<button class="repcard rep" type="button" data-a="uedit" data-v="${u.id}">${ring(s, u.target * months)}<div style="flex:1"><b>${s ? (["🥇","🥈","🥉"][i] || "") + " " : ""}${esc(u.name)}</b><div dir="ltr" class="b" style="text-align:start">${moneyT(s)}</div><div class="note">${u.target ? `${tr("Target")}: <span dir="ltr">${num(u.target * months)}</span>` : tr("No target yet")}</div></div></button>`; }).join("") || `<p class="muted">${tr("Nothing yet")}</p>`}</div>`;
 }
-function dSpend() {
+function dSpend(mm) {
   const months = [0, 1, 2].map(i => addMonths(som(), -i));
-  const m = months[U.em] || months[0], f = m.getTime(), t = addMonths(m, 1).getTime();
+  const m = months[U.em] || months[0], pr = mm ? period() : null, f = mm ? pr[0].getTime() : m.getTime(), t = mm ? pr[1].getTime() : addMonths(m, 1).getTime();   // on the Money page, spends follow the period chosen at the top
   const list = D.expenses.filter(e => e.at >= f && e.at < t).sort((a, b) => b.at - a.at);
   const tot = list.reduce((s, e) => s + e.amount, 0);
-  return `<div class="row" style="justify-content:space-between;margin-bottom:12px">${seg("em", U.em, months.map((x, i) => [i, fmtMonth(x)]))}<button class="btn pri" type="button" data-a="expedit" data-v="">${I.plus}${tr("Add spend")}</button></div>
-  <div class="big">${fig(tr("Total"), tot, "red")}</div>
+  return `${mm ? "" : `<div class="row" style="justify-content:space-between;margin-bottom:12px">${seg("em", U.em, months.map((x, i) => [i, fmtMonth(x)]))}<button class="btn pri" type="button" data-a="expedit" data-v="">${I.plus}${tr("Add spend")}</button></div>`}
+  ${mm ? "" : `<div class="big">${fig(tr("Total"), tot, "red")}</div>`}
   ${list.length ? `<div class="list">${list.map(e => `<button class="li" type="button" data-a="expedit" data-v="${e.id}"><span class="tb exp">−</span><div class="tx"><b>${tr(e.cat)}</b><span class="note">${fmtDate(e.at)}${e.note ? " · " + esc(e.note) : ""}</span></div><b class="dn" dir="ltr">${num(e.amount)}</b></button>`).join("")}</div>` : empty(tr("Nothing yet"))}`;
 }
 function expDlg(id) {
