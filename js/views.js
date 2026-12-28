@@ -93,7 +93,7 @@ const NAV = {
   family:[["f/home","Money","data"]],
   washer:[["x/wash","Car wash","car"]]
 };
-const ALL_PAGES = {owner:["o/home","o/ds","o/sales","o/sell","o/stock","o/buy","o/ok","o/data","x/map","x/wash"], admin:["a/rc","a/new","a/ok","a/money","a/cat","x/map","x/wash"], rep:["r/home","r/new","r/cat","x/map","x/wash"], family:["f/home"], washer:["x/wash"]};
+const ALL_PAGES = {owner:["o/home","o/money","o/ds","o/sales","o/sell","o/stock","o/buy","o/ok","o/data","x/map","x/wash"], admin:["a/rc","a/new","a/ok","a/money","a/cat","x/map","x/wash"], rep:["r/home","r/new","r/cat","x/map","x/wash"], family:["f/home"], washer:["x/wash"]};
 const NEEDS = {"a/new":"rc", "r/new":"rc", "a/ok":"posts", "r/cat":"cat", "a/cat":"cat", "a/money":"money", "x/wash":"xd"};   // page -> permission it needs
 const allowed = k => !NEEDS[k] || can(NEEDS[k]) || (k === "x/wash" && !!ME && ME.role === "admin");   // admins always run the car wash too
 const PAGES = new Proxy(ALL_PAGES, {get:(o, r) => o[r] && o[r].filter(allowed)});
@@ -116,7 +116,7 @@ function route() {
   const ok = custTabs().map(t => t[0]);
   return {k:"store", p:ok.includes(h) ? h : ok[0]};
 }
-const VIEWS = {"o/home":() => vOwnerHome(), "x/map":vSurvey, "x/wash":vWash, "f/home":vFamily, "o/wolf":vWolf, "a/money":() => head(tr("Money")) + dOver(), "a/cat":() => vCatalogue(), "o/sales":() => (U.ds = "sales", vDS()), "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":() => (U.ds = "stock", vDS()), "o/ds":vDS, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "o/data":() => (U.ds = U.ds === "stock" ? "money" : U.ds, vDS()), "a/rc":vMine, "r/home":vRepHome, "r/cat":vCatalogue};
+const VIEWS = {"o/home":() => vOwnerHome(), "o/money":() => vMoney(), "x/map":vSurvey, "x/wash":vWash, "f/home":vFamily, "o/wolf":vWolf, "a/money":() => head(tr("Money")) + dOver(), "a/cat":() => vCatalogue(), "o/sales":() => (U.ds = "sales", vDS()), "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":() => (U.ds = "stock", vDS()), "o/ds":vDS, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "o/data":() => (U.ds = U.ds === "stock" ? "money" : U.ds, vDS()), "a/rc":vMine, "r/home":vRepHome, "r/cat":vCatalogue};
 
 let lastR = "";
 const VXP = new Set(["o/ds", "o/sales", "o/stock", "o/data", "o/ok", "x/map"]);   // the owner's Vertex part
@@ -606,7 +606,18 @@ const unitSum = t => COUNTS.has(t.status) ? t.costTotal : t.lines.reduce((s, l) 
 
 /* Owner: Stock */
 // D&S: Data and Stock on one page
+/* Owner: all the money in one place (opened from the Home money card) */
+function vMoney() {
+  return `${head("💰 " + tr("Money"), `<button class="btn" type="button" data-a="clinics">🏥 ${tr("Clinics")}</button>`)}
+  ${dOver()}
+  <h2 class="h2" style="margin-top:22px">💵 ${tr("Sales")}</h2>${vSales(true)}
+  <h2 class="h2" style="margin-top:22px">🧾 ${tr("Spends")}</h2>${dSpend()}`;
+}
+/* Owner: stock */
 function vDS() {
+  return `${head("📦 " + tr("Stock"), `<a class="btn pri" href="#o/buy">${I.plus}${tr("Buy stock")}</a>`)}${stockNow()}${vStock()}`;
+}
+function vDSold() {
   const t = U.ds || "sales", low = lowItems().length;
   const tabs = [["sales", "💵 " + tr("Sales")], ["money", "💰 " + tr("Money")], ["stock", "📦 " + tr("Stock") + (low ? ` <span class="pill p-buy">${low}</span>` : "")], ["spend", "🧾 " + tr("Spends")]];
   return `${head(tr("Dashboard"), t === "stock" ? `<a class="btn pri" href="#o/buy">${I.plus}${tr("Buy stock")}</a>` : t === "sales" ? `<div class="row" style="gap:8px"><button class="btn" type="button" data-a="clinics">🏥 ${tr("Clinics")}</button><a class="btn go" href="#o/sell">${I.plus}${tr("New sale")}</a></div>` : "")}

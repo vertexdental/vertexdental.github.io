@@ -1420,6 +1420,14 @@ html.wk .vxbar .chip,html.wk [data-keep=dstab] .chip{justify-content:center;padd
 .ow-bell em{position:absolute;top:-4px;inset-inline-end:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#ef4444;color:#fff;font:800 11.5px/20px system-ui;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 .ow-bell.on svg{animation:owRing 4s ease-in-out infinite;transform-origin:50% 10%}
 @keyframes owRing{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(9deg)}94%{transform:rotate(-7deg)}97%{transform:rotate(3deg)}}
+.ow-mon{margin:14px 14px 0}.ow-mon .ow-sum{margin:0}
+.ow-pl{display:block;font-style:normal;font-size:13px;color:var(--mut);font-weight:700;margin-top:10px}
+.ow-big.neg{color:#ff8a7a}.ow-big{margin-bottom:8px!important}
+.ow-more{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:800;color:var(--ink);opacity:.8}.ow-more svg{width:15px;height:15px;transform:scaleX(-1)}
+html[dir=rtl] .ow-more svg{transform:none}
+.ow-act{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.ow-btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:18px;border:0;font:800 15px inherit;font-family:inherit;cursor:pointer;text-decoration:none;color:#fff}
+.ow-btn svg{width:20px;height:20px}.ow-btn.go{background:linear-gradient(135deg,#22c55e,#16a34a)}.ow-btn.red{background:linear-gradient(135deg,#f87171,#dc2626);font-size:15px}.ow-btn.red{font-size:15px}
 </style>
 </head>
 <body>
@@ -1436,7 +1444,7 @@ html.wk .vxbar .chip,html.wk [data-keep=dstab] .chip{justify-content:center;padd
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 100;
+const APPV = 101;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -1444,15 +1452,15 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=100"></script>
-<script src="js/ku.js?v=100"></script>
-<script src="js/core.js?v=100"></script>
-<script src="js/views.js?v=100"></script>
-<script src="js/hero.js?v=100"></script>
-<script src="js/shop.js?v=100"></script>
-<script src="js/clinic.js?v=100"></script>
-<script src="js/student.js?v=100"></script>
-<script src="js/sky.js?v=100"></script>
-<script src="js/motion.js?v=100"></script>
+<script src="js/ar.js?v=101"></script>
+<script src="js/ku.js?v=101"></script>
+<script src="js/core.js?v=101"></script>
+<script src="js/views.js?v=101"></script>
+<script src="js/hero.js?v=101"></script>
+<script src="js/shop.js?v=101"></script>
+<script src="js/clinic.js?v=101"></script>
+<script src="js/student.js?v=101"></script>
+<script src="js/sky.js?v=101"></script>
+<script src="js/motion.js?v=101"></script>
 </body>
 </html>

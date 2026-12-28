@@ -1103,5 +1103,7 @@ const AR = {
 "Clinics on the map":"العيادات على الخريطة",
 "See it like a doctor":"شاهده كطبيب",
 "Today: {0} washes":"اليوم: {0} غسلة",
-"Notifications":"الإشعارات"
+"Notifications":"الإشعارات",
+"See all details":"شاهد كل التفاصيل",
+"Items, buy list and packages":"المواد وقائمة الشراء والباقات"
 };

@@ -211,13 +211,12 @@ function vOwnerHome() {
   const door = (h, cls, ic, t, sub, art, i) => `<a class="hx-door ${cls}" href="#${h}" style="animation-delay:${.14 + i * .07}s"><span class="hx-di">${I[ic]}</span><b>${tr(t)}</b><small>${sub}</small>${art}<span class="hx-go">${I.back}</span></a>`;
   return `<div id="ownx">
   <div class="sx-greet"><div class="sx-av"><b>${esc(initials(ME.name))}</b></div><div class="sx-hi"><small>${hello} <span class="sx-wave">👋</span></small><b><bdi>${esc(nm)}</bdi></b></div><a class="sx-ib ow-bell${bell ? " on" : ""}" href="#o/ok" aria-label="${tr("Notifications")}"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>${bell ? `<em>${bell}</em>` : ""}</a>${sxPal()}</div>
-  <a class="ow-sum" href="#o/ds"><span class="hx-k">📊 ${tr("Today")}</span><b class="ow-big" dir="ltr">${num(td.sales)} <small>IQD</small></b>
-    <div class="ow-row"><span><i>${tr("This month")}</i><b dir="ltr">${num(mo.sales)}</b></span><span><i>${tr("Waiting")}</i><b>${n}</b></span><span><i>🚗 ${tr("Car wash")}</i><b dir="ltr">${num(wIn)}</b></span></div></a>
+  <div class="ow-mon"><a class="ow-sum" href="#o/money"><span class="hx-k">💰 ${tr("Money")} · ${fmtMonth(som())}</span><i class="ow-pl">${tr("Net profit")}</i><b class="ow-big${mo.net < 0 ? " neg" : ""}" dir="ltr">${num(mo.net)} <small>IQD</small></b><span class="ow-more">${tr("See all details")} ${I.back}</span></a>
+    <div class="ow-act"><a class="ow-btn go" href="#o/sell">${I.plus}<span>${tr("New sale")}</span></a><button class="ow-btn red" type="button" data-a="expedit" data-v="">−<span>${tr("Add spend")}</span></button></div></div>
   <div class="hx-doors">
-    ${door("o/ds", "wide d-shop", "data", "Dashboard", tr("Sales, money, stock and spends"), `<span class="hx-demo">📊</span>`, 0)}
-    ${door("o/sell", "d-course", "plus", "New sale", tr("Make a receipt"), `<span class="hx-demo">🧾</span>`, 1)}
-    ${door("x/map", "d-comm", "map", "Survey", tr("Clinics on the map"), `<span class="hx-demo">🗺️</span>`, 2)}
-    ${door("shop", "wide d-course", "shop", "Shop", tr("See it like a doctor"), `<span class="hx-demo">🛍️</span>`, 3)}
+    ${door("o/ds", "wide d-shop", "data", "Stock", tr("Items, buy list and packages"), `<span class="hx-demo">📦</span>`, 0)}
+    ${door("x/map", "d-course", "map", "Survey", tr("Clinics on the map"), `<span class="hx-demo">🗺️</span>`, 1)}
+    ${door("shop", "d-comm", "shop", "Shop", tr("See it like a doctor"), `<span class="hx-demo">🛍️</span>`, 3)}
     ${door("x/wash", "wide d-ord", "car", "Car wash", tr("Today: {0} washes", wash.length) + " · " + num(wIn) + " IQD", `<span class="hx-demo">🚗</span>`, 5)}
   </div></div>`;
 }
