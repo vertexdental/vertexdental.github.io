@@ -1385,6 +1385,31 @@ html.shopx .note,html.shopx .muted{color:var(--mut)}html.shopx .ocard .note{colo
 .cx-hall{display:flex;align-items:center;gap:12px;margin:12px 14px 0;padding:14px;border-radius:22px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc2) 30%,var(--card)),var(--card));border:1px solid var(--line);color:var(--ink)}
 .cx-hall>span{font-size:30px}.cx-hall div{flex:1;min-width:0}.cx-hall small{display:block;color:var(--acc);font-weight:800;font-size:12px}.cx-hall b{display:block;font-size:15px}.cx-hall em{display:block;font-style:normal;font-size:12px;color:var(--mut)}
 .cx-hall strong{font-size:20px;color:var(--acc)}
+
+/* ---------- Owner and team pages: simple, clean, calm ---------- */
+html.wk{--bg:#0a1020;--panel:#111a2e;--card:#131d33;--line:#ffffff12;--ink:#eef2f8;--soft:#94a3b8;--blue:#7cb7ff;--blue2:#1a2b4d;--pri:#3b82f6;--go:#16a36a;--green:#4ade80;--green2:#0f3326;--red:#ff8a7a;--red2:#3a1b1b;--amber:#fbbf24;--amber2:#3a2c10}
+html.wk body{background:var(--bg)}
+html.wk #bg{display:block!important;background:radial-gradient(70% 45% at 85% -5%,#1d4ed855,transparent 70%),radial-gradient(60% 40% at -10% 105%,#6366f133,transparent 70%),#0a1020}
+html.wk #bg .bgph,html.wk #bg .bggrain,html.wk #bg::after{display:none!important}
+html.wk .top{background:color-mix(in srgb,#0a1020 80%,transparent)!important;border-bottom:1px solid #ffffff0d!important}
+html.wk .top .logo.ldark,html.shopx .top .logo.ldark{background:none;border:0;box-shadow:none;width:auto;padding:0}
+html.wk .top .logo.ldark img{height:34px;width:auto;background:none;border-radius:0;padding:0;box-shadow:none}
+html.wk .dock{background:color-mix(in srgb,#0a1020 88%,transparent)!important;border-top:1px solid #ffffff0d!important}
+html.wk .dock a[aria-current=page],html.wk .dock .on{color:#7cb7ff}
+html.wk .head h1{font-size:26px;font-weight:900;letter-spacing:-.01em}
+html.wk .panel,html.wk .list,html.wk .ocard,html.wk .post,html.wk .card,html.wk .stat,html.wk .kpi{background:var(--card);border:1px solid var(--line)!important;border-radius:20px;box-shadow:none}
+html.wk .li{border-bottom-color:var(--line)}
+html.wk .chip{background:#ffffff08;border-color:transparent;color:var(--soft);font-weight:800}
+html.wk .chip[aria-pressed=true],html.wk .vxbar a.chip[aria-current=page],html.wk .vxbar a.chip.on{background:linear-gradient(135deg,#38bdf8,#6366f1)!important;border-color:transparent!important;color:#05111c!important}
+html.wk .btn{border-radius:14px;border-color:var(--line);background:#ffffff0a;color:var(--ink)}
+html.wk .btn.pri{background:linear-gradient(135deg,#38bdf8,#6366f1);color:#05111c;border:0;font-weight:800}
+html.wk .btn.go{background:linear-gradient(135deg,#22c55e,#16a34a);color:#04210f;border:0;font-weight:800}
+html.wk input,html.wk select,html.wk textarea{background:#0e1628;border-color:var(--line);color:var(--ink);border-radius:14px}
+html.wk .dlg{background:#0f1729;color:var(--ink)}
+html.wk main,html.wk #app>*{animation:wkIn .6s cubic-bezier(.22,1,.36,1) both}
+@keyframes wkIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+html.wk .vxbar{margin-bottom:14px!important}html.wk .vxbar,html.wk [data-keep=dstab]{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;overflow:visible;padding:0;margin-inline:0}
+html.wk .vxbar .chip,html.wk [data-keep=dstab] .chip{justify-content:center;padding:0 4px;font-size:12.5px;gap:4px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -1401,7 +1426,7 @@ html.shopx .note,html.shopx .muted{color:var(--mut)}html.shopx .ocard .note{colo
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 95;
+const APPV = 96;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -1409,16 +1434,15 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=95"></script>
-<script src="js/ku.js?v=95"></script>
-<script src="js/core.js?v=95"></script>
-<script src="js/views.js?v=95"></script>
-<script src="js/hero.js?v=95"></script>
-<script src="js/shop.js?v=95"></script>
-<script src="js/clinic.js?v=95"></script>
-<script src="js/student.js?v=95"></script>
-<script src="js/sky.js?v=95"></script>
-<script src="js/motion.js?v=95"></script>
-<script src="js/wolf.js?v=95"></script>
+<script src="js/ar.js?v=96"></script>
+<script src="js/ku.js?v=96"></script>
+<script src="js/core.js?v=96"></script>
+<script src="js/views.js?v=96"></script>
+<script src="js/hero.js?v=96"></script>
+<script src="js/shop.js?v=96"></script>
+<script src="js/clinic.js?v=96"></script>
+<script src="js/student.js?v=96"></script>
+<script src="js/sky.js?v=96"></script>
+<script src="js/motion.js?v=96"></script>
 </body>
 </html>

@@ -1095,5 +1095,6 @@ const AR = {
 "Watch it on your phone, at any time.":"شاهده على هاتفك في أي وقت.",
 "Or come to the hall":"أو احضر في القاعة",
 "Saturday 23 January 2027":"السبت 23 كانون الثاني 2027",
-"Book with our reps: Dr Alan, Dr Omer, Dr Aso":"احجز عند مندوبينا: د. ئالان، د. عمر، د. آسو"
+"Book with our reps: Dr Alan, Dr Omer, Dr Aso":"احجز عند مندوبينا: د. ئالان، د. عمر، د. آسو",
+"Dashboard":"لوحة التحكم"
 };

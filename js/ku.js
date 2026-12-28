@@ -1094,5 +1094,6 @@ const KU = {
 "Watch it on your phone, at any time.":"لە مۆبایلەکەتەوە هەر کاتێک بیبینە.",
 "Or come to the hall":"یان وەرە بۆ هۆڵەکە",
 "Saturday 23 January 2027":"شەممە 23ی کانوونی دووەمی 2027",
-"Book with our reps: Dr Alan, Dr Omer, Dr Aso":"لای نوێنەرەکانمان بگرە: د. ئالان، د. عومەر، د. ئاسۆ"
+"Book with our reps: Dr Alan, Dr Omer, Dr Aso":"لای نوێنەرەکانمان بگرە: د. ئالان، د. عومەر، د. ئاسۆ",
+"Dashboard":"داشبۆرد"
 };

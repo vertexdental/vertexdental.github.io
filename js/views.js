@@ -86,13 +86,13 @@ const okCount = () => waitPosts().length + waitCmts().length + (isOwner() ? wait
 
 /* ---------- Routing ---------- */
 const NAV = {
-  owner:[["o/ds","Vertex","tooth",["o/sales","o/sell","o/buy","o/stock","o/data","o/ok","x/map"]],["x/wash","Car wash","car"],["o/wolf","Ahmad Life","wolf"]],
+  owner:[["o/ds","Vertex","tooth",["o/sales","o/sell","o/buy","o/stock","o/data","o/ok","x/map"]],["x/wash","Car wash","car"]],
   admin:[["a/rc","Receipts","sell",["a/new"]],["a/ok","Approve","ok"],["a/money","Money","data"],["a/cat","Catalogue","book"],["x/map","Survey","map"],["x/wash","XDust","car"],["shop","Shop","shop"]],
   rep:[["r/home","My month","target"],["r/new","New receipt","plus"],["r/cat","Catalogue","book"],["x/map","Survey","map"],["x/wash","XDust","car"],["shop","Shop","shop"]],
   family:[["f/home","Money","data"]],
   washer:[["x/wash","Car wash","car"]]
 };
-const ALL_PAGES = {owner:["o/ds","o/sales","o/sell","o/stock","o/buy","o/ok","o/data","o/wolf","x/map","x/wash"], admin:["a/rc","a/new","a/ok","a/money","a/cat","x/map","x/wash"], rep:["r/home","r/new","r/cat","x/map","x/wash"], family:["f/home"], washer:["x/wash"]};
+const ALL_PAGES = {owner:["o/ds","o/sales","o/sell","o/stock","o/buy","o/ok","o/data","x/map","x/wash"], admin:["a/rc","a/new","a/ok","a/money","a/cat","x/map","x/wash"], rep:["r/home","r/new","r/cat","x/map","x/wash"], family:["f/home"], washer:["x/wash"]};
 const NEEDS = {"a/new":"rc", "r/new":"rc", "a/ok":"posts", "r/cat":"cat", "a/cat":"cat", "a/money":"money", "x/wash":"xd"};   // page -> permission it needs
 const allowed = k => !NEEDS[k] || can(NEEDS[k]);
 const PAGES = new Proxy(ALL_PAGES, {get:(o, r) => o[r] && o[r].filter(allowed)});
@@ -121,7 +121,7 @@ let lastR = "";
 const VXP = new Set(["o/ds", "o/sales", "o/stock", "o/data", "o/ok", "x/map"]);   // the owner's Vertex part
 function vxBar(p) {
   const on = p === "o/ok" ? "o/ok" : p === "x/map" ? "x/map" : "o/ds", n = okCount();
-  return `<div class="chips vxbar" data-keep="vx" style="margin:0 0 6px">${[["o/ds", "📊 D&S"], ["o/ok", "✅ " + tr("Approve") + (n ? ` <span class="pill p-pending">${n}</span>` : "")], ["x/map", "🗺️ " + tr("Survey")], ["shop", "🛍️ " + tr("Shop")]].map(([k, l]) => `<a class="chip" href="#${k}" aria-pressed="${on === k}">${l}</a>`).join("")}</div>`;
+  return `<div class="chips vxbar" data-keep="vx" style="margin:0 0 6px">${[["o/ds", "📊 " + tr("Dashboard")], ["o/ok", "✅ " + tr("Approve") + (n ? ` <span class="pill p-pending">${n}</span>` : "")], ["x/map", "🗺️ " + tr("Survey")], ["shop", "🛍️ " + tr("Shop")]].map(([k, l]) => `<a class="chip" href="#${k}" aria-pressed="${on === k}">${l}</a>`).join("")}</div>`;
 }
 /* While the sign-in animation plays, wait before showing the next page */
 let AUTHHOLD = false;
@@ -176,14 +176,14 @@ function render() {
     const on = e.querySelector('[aria-pressed="true"]');
     if (on) { const a = on.getBoundingClientRect(), b = e.getBoundingClientRect(); if (a.left < b.left || a.right > b.right) e.scrollLeft += (a.left < b.left ? a.left - b.left - 16 : a.right - b.right + 16); }
   });
-  wolfScene(r.k === "work" && r.p === "o/wolf"); pageBg(r); sxApply(!!$("#shopx,#homex,#coursex,#clinicx,#planx,#scoursex") || (r.k === "store" && (r.p === "community" || r.p === "orders" || r.p === "stage") && hxMode())); shopInit(); homeInit();
+  wolfScene(false); pageBg(r); document.documentElement.classList.toggle("wk", r.k === "work"); sxApply(!!$("#shopx,#homex,#coursex,#clinicx,#planx,#scoursex") || (r.k === "store" && (r.p === "community" || r.p === "orders" || r.p === "stage") && hxMode())); shopInit(); homeInit();
   const key = r.k + r.p; if (key !== lastR) { if (lastR) window.scrollTo(0, 0); lastR = key; }
   afterRender();
 }
 function topBar(work, links) {
   const n = cartCount(), cust = !PAGES[ME.role];
   return `${REAL ? `<div class="asbar"><span>👁 <b>${esc(ME.name)}</b> · ${roleName(ME.role)}</span><button class="btn sm" type="button" data-a="asback">${I.back}${esc(REAL.name)}</button></div>` : ""}<header class="top ${work ? "room" : ""}"><div class="wrap">
-    <a class="logo${hxMode() && !work ? " ldark" : ""}" href="${cust ? "#" + custTabs()[0][0] : HOME(ME.role)}" aria-label="Vertex Dental Supply"><img src="${hxMode() && !work ? "img/logo-dark.png" : "img/logo.jpg"}" alt="Vertex Dental Supply"></a>
+    <a class="logo${hxMode() || work ? " ldark" : ""}" href="${cust ? "#" + custTabs()[0][0] : HOME(ME.role)}" aria-label="Vertex Dental Supply"><img src="${hxMode() || work ? "img/logo-dark.png" : "img/logo.jpg"}" alt="Vertex Dental Supply"></a>
     <nav class="tabs" aria-label="${tr("Menu")}">${links}</nav><div style="flex:1"></div>
     <div class="tlang" role="group" aria-label="Language">${LANGS.map(([k]) => `<button type="button" data-a="lang" data-v="${k}" aria-pressed="${lang === k}" lang="${k === "ku" ? "ckb" : k}">${k === "en" ? "EN" : k === "ar" ? "ع" : "کو"}</button>`).join("")}</div>
     ${cust ? `<button class="icon" type="button" data-a="cart" aria-label="${tr("Cart")}">${I.cart}<b ${n ? "" : "hidden"}>${n}</b></button>` : ""}
@@ -608,7 +608,7 @@ const unitSum = t => COUNTS.has(t.status) ? t.costTotal : t.lines.reduce((s, l) 
 function vDS() {
   const t = U.ds || "sales", low = lowItems().length;
   const tabs = [["sales", "💵 " + tr("Sales")], ["money", "💰 " + tr("Money")], ["stock", "📦 " + tr("Stock") + (low ? ` <span class="pill p-buy">${low}</span>` : "")], ["spend", "🧾 " + tr("Spends")]];
-  return `${head("D&S", t === "stock" ? `<a class="btn pri" href="#o/buy">${I.plus}${tr("Buy stock")}</a>` : t === "sales" ? `<div class="row" style="gap:8px"><button class="btn" type="button" data-a="clinics">🏥 ${tr("Clinics")}</button><a class="btn go" href="#o/sell">${I.plus}${tr("New sale")}</a></div>` : "")}
+  return `${head(tr("Dashboard"), t === "stock" ? `<a class="btn pri" href="#o/buy">${I.plus}${tr("Buy stock")}</a>` : t === "sales" ? `<div class="row" style="gap:8px"><button class="btn" type="button" data-a="clinics">🏥 ${tr("Clinics")}</button><a class="btn go" href="#o/sell">${I.plus}${tr("New sale")}</a></div>` : "")}
   <div class="chips" data-keep="dstab" style="margin-bottom:14px">${tabs.map(([k, l]) => `<button class="chip" type="button" data-a="dstab" data-v="${k}" aria-pressed="${t === k}">${l}</button>`).join("")}</div>
   ${t === "sales" ? vSales(true) : t === "stock" ? stockNow() + vStock() : t === "spend" ? dSpend() : dOver()}`;
 }
