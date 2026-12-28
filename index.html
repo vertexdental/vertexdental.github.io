@@ -1468,6 +1468,8 @@ html.shopx #semx{padding:0 14px 30px}html.wk #semx{padding:0 0 30px}
 .ow-usd{display:block;margin:-2px 0 10px;padding:8px 12px;border-radius:14px;background:#0003;font-size:13px;font-weight:700;color:var(--mut)}.ow-usd b{color:var(--ink);font-size:15px}
 .sm-spk .sm-c{cursor:pointer}.sm-p .btn{flex:none}
 .sm-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.sm-tags i{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.sm-no{flex:none;min-width:46px;padding:8px 6px;border-radius:14px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#05111c;font-weight:900;font-size:15px;text-align:center}
+.sm-big{font-size:44px!important}
 </style>
 </head>
 <body>
@@ -1484,7 +1486,7 @@ html.shopx #semx{padding:0 14px 30px}html.wk #semx{padding:0 0 30px}
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 112;
+const APPV = 113;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -1492,17 +1494,17 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=112"></script>
-<script src="js/ku.js?v=112"></script>
-<script src="js/core.js?v=112"></script>
-<script src="js/views.js?v=112"></script>
-<script src="js/hero.js?v=112"></script>
-<script src="js/shop.js?v=112"></script>
-<script src="js/offers.js?v=112"></script>
-<script src="js/sem.js?v=112"></script>
-<script src="js/clinic.js?v=112"></script>
-<script src="js/student.js?v=112"></script>
-<script src="js/sky.js?v=112"></script>
-<script src="js/motion.js?v=112"></script>
+<script src="js/ar.js?v=113"></script>
+<script src="js/ku.js?v=113"></script>
+<script src="js/core.js?v=113"></script>
+<script src="js/views.js?v=113"></script>
+<script src="js/hero.js?v=113"></script>
+<script src="js/shop.js?v=113"></script>
+<script src="js/offers.js?v=113"></script>
+<script src="js/sem.js?v=113"></script>
+<script src="js/clinic.js?v=113"></script>
+<script src="js/student.js?v=113"></script>
+<script src="js/sky.js?v=113"></script>
+<script src="js/motion.js?v=113"></script>
 </body>
 </html>

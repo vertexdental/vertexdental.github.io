@@ -95,15 +95,15 @@ const NAV = {
   family:[["f/home","Money","data"]],
   washer:[["x/wash","Car wash","car"]]
 };
-const ALL_PAGES = {owner:["o/home","o/money","o/mkt","x/sem","o/ds","o/sales","o/sell","o/stock","o/buy","o/ok","o/data","x/map","x/wash"], admin:["a/home","x/sem","a/money","a/rc","a/new","a/ok","a/cat","x/map","x/wash"], rep:["r/home","x/sem","r/money","r/mine","r/new","r/ok","r/cat","x/map","x/wash"], family:["f/home"], washer:["x/wash"]};
-const NEEDS = {"a/new":"rc", "r/new":"rc", "a/rc":"rc", "r/mine":"rc", "a/ok":"posts", "r/ok":"posts", "r/cat":"cat", "a/cat":"cat", "a/money":"money", "r/money":"money", "x/wash":"xd", "x/map":"map", "x/sem":"sem"};   // page -> permission it needs
+const ALL_PAGES = {owner:["o/home","o/money","o/mkt","x/sem","o/ds","o/sales","o/sell","o/stock","o/buy","o/ok","o/data","x/map","x/wash"], admin:["a/home","x/sem","x/reg","a/money","a/rc","a/new","a/ok","a/cat","x/map","x/wash"], rep:["r/home","x/sem","x/reg","r/money","r/mine","r/new","r/ok","r/cat","x/map","x/wash"], family:["f/home"], washer:["x/wash"]};
+const NEEDS = {"a/new":"rc", "r/new":"rc", "a/rc":"rc", "r/mine":"rc", "a/ok":"posts", "r/ok":"posts", "r/cat":"cat", "a/cat":"cat", "a/money":"money", "r/money":"money", "x/wash":"xd", "x/map":"map", "x/sem":"sem", "x/reg":"reg"};   // page -> permission it needs
 const allowed = k => !NEEDS[k] || can(NEEDS[k]);
 const PAGES = new Proxy(ALL_PAGES, {get:(o, r) => o[r] && o[r].filter(allowed)});
 const navOf = r => NAV[r].filter(([k]) => allowed(k));
 const HOME = r => "#" + PAGES[r][0];
 function custTabs() {
   const role = PAGES[ME.role] ? (owShop() ? "doctor" : U.view) : ME.role, xd = !PAGES[ME.role] && can("xd") ? [["x/wash","XDust","car"]] : [];
-  if (role === "doctor") return [...xd, ["home","Home","home"], ["shop","Shop","shop"],["courses","Courses","courses"],["community","Community","community"],["patients","My patients","patients"],["orders","My orders","orders"], ...(ME.speaker ? [["mycourse","My course money","courses"]] : [])];
+  if (role === "doctor") return [...xd, ["home","Home","home"], ["shop","Shop","shop"],["courses","Courses","courses"],["community","Community","community"],["patients","My patients","patients"],["orders","My orders","orders"], ...(ME.speaker ? [["mycourse","My course money","courses"]] : []), ...(ME.seller ? [["reg","Smart Start: register","courses"]] : [])];
   return [...xd, ["home","Home","home"], ["shop","Shop","shop"],["scourses","Student courses","courses"],["community","Community","community"],["planner","University planner","planner"],["stage","My stage","stage"],["orders","My orders","orders"]];
 }
 function route() {
@@ -118,7 +118,7 @@ function route() {
   const ok = custTabs().map(t => t[0]);
   return {k:"store", p:ok.includes(h) ? h : ok[0]};
 }
-const VIEWS = {"o/home":() => vOwnerHome(), "o/money":() => vMoney(), "x/sem":() => vSem(), "o/mkt":() => vMarketing(), "x/map":vSurvey, "x/wash":vWash, "f/home":vFamily, "o/wolf":vWolf, "a/money":() => head(tr("Money")) + dOver(), "a/cat":() => vShopX(), "o/sales":() => (U.ds = "sales", vDS()), "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":() => (U.ds = "stock", vDS()), "o/ds":vDS, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "r/ok":vApprove, "r/money":() => vMoney(), "o/data":() => (U.ds = U.ds === "stock" ? "money" : U.ds, vDS()), "a/rc":vMine, "r/home":() => vTeamHome(), "a/home":() => vTeamHome(), "r/mine":vRepHome, "a/money":() => vMoney(), "r/cat":() => vShopX()};
+const VIEWS = {"o/home":() => vOwnerHome(), "o/money":() => vMoney(), "x/sem":() => vSem(), "x/reg":() => vReg(), "o/mkt":() => vMarketing(), "x/map":vSurvey, "x/wash":vWash, "f/home":vFamily, "o/wolf":vWolf, "a/money":() => head(tr("Money")) + dOver(), "a/cat":() => vShopX(), "o/sales":() => (U.ds = "sales", vDS()), "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":() => (U.ds = "stock", vDS()), "o/ds":vDS, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "r/ok":vApprove, "r/money":() => vMoney(), "o/data":() => (U.ds = U.ds === "stock" ? "money" : U.ds, vDS()), "a/rc":vMine, "r/home":() => vTeamHome(), "a/home":() => vTeamHome(), "r/mine":vRepHome, "a/money":() => vMoney(), "r/cat":() => vShopX()};
 
 let lastR = "";
 const VXP = new Set(["o/ds", "o/sales", "o/stock", "o/data", "o/ok", "x/map"]);   // the owner's Vertex part
@@ -142,7 +142,7 @@ function render() {
   if (AUTHHOLD) return;
   if (typeof stockSeed1 === "function") { stockSeed1(); stockSeed2(); txClean1(); }
   const r = route(), app = $("#app");
-  if (r.p !== "shop" && r.p !== "home" && r.p !== "courses" && r.p !== "community" && r.p !== "patients" && r.p !== "planner" && r.p !== "scourses" && r.p !== "stage" && r.p !== "orders" && r.p !== "mycourse" && !HOMEP.has(r.p) && r.k !== "work" && typeof sxApply === "function") sxApply(false);
+  if (r.p !== "shop" && r.p !== "home" && r.p !== "courses" && r.p !== "community" && r.p !== "patients" && r.p !== "planner" && r.p !== "scourses" && r.p !== "stage" && r.p !== "orders" && r.p !== "mycourse" && r.p !== "reg" && !HOMEP.has(r.p) && r.k !== "work" && typeof sxApply === "function") sxApply(false);
   const keep = {}; app.querySelectorAll("[data-keep]").forEach(e => { keep[e.dataset.keep] = e.scrollLeft; });
   const owNo = !!ME && !!PAGES[ME.role] && r.k === "work";   // the owner moves from the Home page, so no bottom bar
   document.body.classList.toggle("has-dock", r.k !== "auth" && !(r.k === "store" && hxMode()) && !owNo);
@@ -169,7 +169,7 @@ function render() {
     if (/sell|new|buy/.test(r.p)) bar = `<div class="bar-act" id="bar">${draftBar(r.p === "o/buy" ? "buy" : "sell")}</div>`;
   } else {
     nav = custTabs().map(([k, l, ic]) => ({href:"#" + k, l, ic, on:k === r.p, n:0}));
-    body = `${PAGES[ME.role] && !owShop() ? `<div class="banner info"><b>${tr("Customer view")}</b>${seg("view", U.view, [["doctor", tr("Doctor")], ["student", tr("Student")]])}<a class="btn sm pri" href="${HOME(ME.role)}">${I.back}${tr("Back")}</a></div>` : ""}${({home:vHomeX, mycourse:vSpeaker, patients:vPatients, planner:vPlanner, scourses:vSCourses, shop:vShop, stage:vStage, courses:vCourses, community:vCommunity, orders:vOrders, "x/wash":vWash}[r.p] || vShop)()}`;
+    body = `${PAGES[ME.role] && !owShop() ? `<div class="banner info"><b>${tr("Customer view")}</b>${seg("view", U.view, [["doctor", tr("Doctor")], ["student", tr("Student")]])}<a class="btn sm pri" href="${HOME(ME.role)}">${I.back}${tr("Back")}</a></div>` : ""}${({home:vHomeX, mycourse:vSpeaker, reg:vReg, patients:vPatients, planner:vPlanner, scourses:vSCourses, shop:vShop, stage:vStage, courses:vCourses, community:vCommunity, orders:vOrders, "x/wash":vWash}[r.p] || vShop)()}`;
     if ((!PAGES[ME.role] || owShop()) && r.p !== "orders" && r.p !== "x/wash" && (!hxMode() || r.p === "shop" || r.p === "home")) bar = shopBar();
   }
   const links = nav.map(x => `<a href="${x.href}" ${x.on ? 'aria-current="page"' : ""}>${I[x.ic]}<span>${tr(x.l)}</span>${x.n ? `<b class="dot">${x.n}</b>` : ""}</a>`).join("");
@@ -847,6 +847,7 @@ function userDlg(id) {
     ${u.role === "washer" ? `<p class="note">${tr("Sees only the car wash: washes, tasks, spends and how to wash.")}</p>` : ""}
     ${u.role === "family" ? `<p class="note">${tr("Family sees only the money summary: sales, profit, spends and XDust.")}</p>` : ""}
     ${u.role === "doctor" ? `<label class="ck"><input type="checkbox" name="spk" ${u.speaker ? "checked" : ""}> 🎤 ${tr("Speaker: sees his Smart Start money (20%)")}</label>` : ""}
+    ${me ? "" : `<label class="ck"><input type="checkbox" name="sell" ${u.seller ? "checked" : ""}> 🎟️ ${tr("Seller: can register people for Smart Start (sees only their own)")}</label>`}
     <label class="f">${tr("Name")}<input type="text" name="name" value="${esc(u.name)}"></label>
     <label class="f">${tr("Phone")}<input type="tel" name="phone" value="${esc(u.phone || "")}" dir="ltr"></label>
     ${u.role === "rep" ? `<label class="f">${tr("Monthly target")} (IQD)<input type="number" inputmode="numeric" name="target" value="${u.target || ""}" step="50000" min="0"></label>` : ""}
@@ -1458,8 +1459,8 @@ function menuDlg() {
   const li = (a, ic, label, v = "", cls = "") => `<button class="li ${cls}" type="button" data-a="${a}" data-v="${v}">${I[ic]}<div class="tx"><b>${label}</b></div></button>`;
   openDlg(`<div class="dlg menu">${dhead(esc(ME.name))}<div class="in"><p class="muted">${roleName(ME.role)}${ME.role === "student" ? " · " + tr("Stage {0}", ME.stage) : ""} · <span dir="ltr">${esc(ME.email)}</span></p>
     ${hxMode() ? "" : langBtns()}
-    ${owner ? `<h3 class="h2" style="margin-top:6px">👁 ${tr("See as")}</h3><div class="asgrid">${D.users.filter(u => u.role !== "owner" && !u.demo && (u.role === "admin" || u.role === "rep" || u.role === "washer" || u.role === "family" || (u.role === "doctor" && u.speaker))).map(u => `<button class="btn" type="button" data-a="viewas" data-v="${u.id}"><b>${esc(u.name)}</b><small>${u.speaker ? "🎤 " + tr("Speaker") : roleName(u.role)}</small></button>`).join("")}
-      <button class="btn" type="button" data-a="viewdemo" data-v="doctor"><b>${tr("Doctor")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="student"><b>${tr("Student")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="washer"><b>🚗 ${tr("Car wash worker")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="admin"><b>👔 ${tr("Admin")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="rep"><b>🧑‍💼 ${tr("Rep")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="family"><b>👨‍👩‍👦 ${tr("Family")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="speaker"><b>🎤 ${tr("Speaker")}</b><small>${tr("Example")}</small></button></div>` : ""}
+    ${owner ? `<h3 class="h2" style="margin-top:6px">👁 ${tr("See as")}</h3><div class="asgrid">${D.users.filter(u => u.role !== "owner" && !u.demo && (u.role === "admin" || u.role === "rep" || u.role === "washer" || u.role === "family" || (u.role === "doctor" && u.speaker) || u.seller)).map(u => `<button class="btn" type="button" data-a="viewas" data-v="${u.id}"><b>${esc(u.name)}</b><small>${u.speaker ? "🎤 " + tr("Speaker") : u.seller ? "🎟️ " + tr("Seller") : roleName(u.role)}</small></button>`).join("")}
+      <button class="btn" type="button" data-a="viewdemo" data-v="doctor"><b>${tr("Doctor")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="student"><b>${tr("Student")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="washer"><b>🚗 ${tr("Car wash worker")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="admin"><b>👔 ${tr("Admin")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="rep"><b>🧑‍💼 ${tr("Rep")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="family"><b>👨‍👩‍👦 ${tr("Family")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="speaker"><b>🎤 ${tr("Speaker")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="seller"><b>🎟️ ${tr("Seller")}</b><small>${tr("Example")}</small></button></div>` : ""}
     <div class="list">
       ${hxMode() && (!PAGES[ME.role] || owShop()) ? `<a class="li" href="#orders" data-a="close">${I.orders}<div class="tx"><b>${tr("My orders")}</b><span>${tr("Your orders and their status")}</span></div></a>` : ""}
       ${staff ? `<a class="li" href="#shop" data-a="close">${I.shop}<div class="tx"><b>${tr("Customer view")}</b></div></a>` : ""}
@@ -1595,11 +1596,11 @@ const A = {
   async vsend(v, b) { b.disabled = true; try { await sendCheck(); toast(tr("Sent. Check your email.")); } catch (e) { toast(authErr(e)); } b.disabled = false; },
   async forgot(v, b) { const e = $("#authF").elements.email.value.trim(); U.aem = e; U.aok = ""; if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { U.err = tr("Write your email first, then tap Forgot password."); render(); return; }
     if (b) { b.disabled = true; b.textContent = "…"; } const err = await resetPw(e); U.err = err; U.aok = err ? "" : e.toLowerCase(); render(); },
-  viewas(v) { const u = user(v); if (!u || !isOwner()) return; REAL = ME; ME = u; try { localStorage.setItem(KEY + "-as", u.id); } catch {} U.sn = 40; loadCart(); closeDlg(); location.hash = PAGES[u.role] ? HOME(u.role) : u.speaker ? "#mycourse" : "#home"; render(); toast("👁 " + u.name); },
+  viewas(v) { const u = user(v); if (!u || !isOwner()) return; REAL = ME; ME = u; try { localStorage.setItem(KEY + "-as", u.id); } catch {} U.sn = 40; loadCart(); closeDlg(); location.hash = PAGES[u.role] ? HOME(u.role) : u.speaker ? "#mycourse" : u.seller ? "#reg" : "#home"; render(); toast("👁 " + u.name); },
   viewdemo(v) {
     const id = "u-demo-" + v; let u = user(id);
-    const NM = {doctor:"Example Doctor", washer:"Example Car wash worker", student:"Example Student", admin:"Example Admin", rep:"Example Rep", family:"Example Family", speaker:"Example Speaker"};
-    if (!u) { u = {id, name:NM[v] || "Example", perms:v === "washer" ? ["xd"] : [], email:id + "@example", phone:"", role:v === "speaker" ? "doctor" : v, stage:v === "student" ? 1 : 0, target:0, on:true, demo:true, at:Date.now(), ...(v === "speaker" ? {speaker:true} : {})}; D.users.push(u); save(); }
+    const NM = {doctor:"Example Doctor", washer:"Example Car wash worker", student:"Example Student", admin:"Example Admin", rep:"Example Rep", family:"Example Family", speaker:"Example Speaker", seller:"Example Seller"};
+    if (!u) { u = {id, name:NM[v] || "Example", perms:v === "washer" ? ["xd"] : [], email:id + "@example", phone:"", role:v === "speaker" || v === "seller" ? "doctor" : v, stage:v === "student" ? 1 : 0, target:0, on:true, demo:true, at:Date.now(), ...(v === "speaker" ? {speaker:true} : v === "seller" ? {seller:true} : {})}; D.users.push(u); save(); }
     A.viewas(id);
   },
   asback() { if (!REAL) return; ME = REAL; REAL = null; try { localStorage.removeItem(KEY + "-as"); } catch {} loadCart(); closeDlg(); location.hash = HOME("owner"); render(); },
@@ -1887,6 +1888,7 @@ const A = {
       u.target = u.role === "rep" && g("target") ? Math.round(+g("target").value || 0) : 0;
       u.on = g("on").checked;
       if (u.role === "doctor" && g("spk")) u.speaker = g("spk").checked; else delete u.speaker;
+      if (g("sell") && g("sell").checked) u.seller = true; else delete u.seller;
     }
     save(); closeDlg(); toast("✓"); render();
   },
