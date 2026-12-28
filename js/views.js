@@ -118,7 +118,7 @@ function route() {
   const ok = custTabs().map(t => t[0]);
   return {k:"store", p:ok.includes(h) ? h : ok[0]};
 }
-const VIEWS = {"o/home":() => vOwnerHome(), "o/money":() => vMoney(), "o/mkt":() => vMarketing(), "x/map":vSurvey, "x/wash":vWash, "f/home":vFamily, "o/wolf":vWolf, "a/money":() => head(tr("Money")) + dOver(), "a/cat":() => vCatalogue(), "o/sales":() => (U.ds = "sales", vDS()), "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":() => (U.ds = "stock", vDS()), "o/ds":vDS, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "o/data":() => (U.ds = U.ds === "stock" ? "money" : U.ds, vDS()), "a/rc":vMine, "r/home":() => vTeamHome(), "a/home":() => vTeamHome(), "r/mine":vRepHome, "a/money":() => vMoney(), "r/cat":vCatalogue};
+const VIEWS = {"o/home":() => vOwnerHome(), "o/money":() => vMoney(), "o/mkt":() => vMarketing(), "x/map":vSurvey, "x/wash":vWash, "f/home":vFamily, "o/wolf":vWolf, "a/money":() => head(tr("Money")) + dOver(), "a/cat":() => vShopX(), "o/sales":() => (U.ds = "sales", vDS()), "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":() => (U.ds = "stock", vDS()), "o/ds":vDS, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "o/data":() => (U.ds = U.ds === "stock" ? "money" : U.ds, vDS()), "a/rc":vMine, "r/home":() => vTeamHome(), "a/home":() => vTeamHome(), "r/mine":vRepHome, "a/money":() => vMoney(), "r/cat":() => vShopX()};
 
 let lastR = "";
 const VXP = new Set(["o/ds", "o/sales", "o/stock", "o/data", "o/ok", "x/map"]);   // the owner's Vertex part
@@ -142,7 +142,7 @@ function render() {
   if (AUTHHOLD) return;
   if (typeof stockSeed1 === "function") { stockSeed1(); stockSeed2(); txClean1(); }
   const r = route(), app = $("#app");
-  if (r.p !== "shop" && r.p !== "home" && r.p !== "courses" && r.p !== "community" && r.p !== "patients" && r.p !== "planner" && r.p !== "scourses" && r.p !== "stage" && r.p !== "orders" && !HOMEP.has(r.p) && typeof sxApply === "function") sxApply(false);
+  if (r.p !== "shop" && r.p !== "home" && r.p !== "courses" && r.p !== "community" && r.p !== "patients" && r.p !== "planner" && r.p !== "scourses" && r.p !== "stage" && r.p !== "orders" && !HOMEP.has(r.p) && r.k !== "work" && typeof sxApply === "function") sxApply(false);
   const keep = {}; app.querySelectorAll("[data-keep]").forEach(e => { keep[e.dataset.keep] = e.scrollLeft; });
   const owNo = !!ME && !!PAGES[ME.role] && r.k === "work";   // the owner moves from the Home page, so no bottom bar
   document.body.classList.toggle("has-dock", r.k !== "auth" && !(r.k === "store" && hxMode()) && !owNo);
@@ -179,7 +179,7 @@ function render() {
     const on = e.querySelector('[aria-pressed="true"]');
     if (on) { const a = on.getBoundingClientRect(), b = e.getBoundingClientRect(); if (a.left < b.left || a.right > b.right) e.scrollLeft += (a.left < b.left ? a.left - b.left - 16 : a.right - b.right + 16); }
   });
-  wolfScene(false); pageBg(r); document.documentElement.classList.toggle("wk", r.k === "work" && !HOMEP.has(r.p)); sxApply(!!$("#shopx,#homex,#coursex,#clinicx,#planx,#scoursex,#ownx") || (r.k === "store" && (r.p === "community" || r.p === "orders" || r.p === "stage") && hxMode())); shopInit(); homeInit();
+  wolfScene(false); pageBg(r); document.documentElement.classList.toggle("wk", r.k === "work" && !HOMEP.has(r.p)); sxApply(r.k === "work" || !!$("#shopx,#homex,#coursex,#clinicx,#planx,#scoursex,#ownx") || (r.k === "store" && (r.p === "community" || r.p === "orders" || r.p === "stage") && hxMode())); shopInit(); homeInit();
   const key = r.k + r.p; if (key !== lastR) { if (lastR) window.scrollTo(0, 0); lastR = key; }
   afterRender();
 }
