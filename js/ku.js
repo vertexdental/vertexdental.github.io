@@ -1084,5 +1084,15 @@ const KU = {
 "Sent. Vertex will check it soon.":"نێردرا. Vertex بەم زووانە دەیپشکنێت.",
 "Only you are left.":"تەنها خۆت ماویت.",
 "{0} accounts removed.":"{0} هەژمار سڕایەوە.",
-"Remove all accounts (keep me)":"سڕینەوەی هەموو هەژمارەکان (جگە لە من)"
+"Remove all accounts (keep me)":"سڕینەوەی هەموو هەژمارەکان (جگە لە من)",
+"Common errors most dentists make":"هەڵە باوەکانی زۆربەی دکتۆرانی ددان",
+"The mistakes most dentists make.":"ئەو هەڵانەی زۆربەی دکتۆران دەیکەن.",
+"Why they happen.":"بۆچی ڕوودەدەن.",
+"How you can avoid them.":"چۆن خۆتیان لێ بپارێزیت.",
+"4 topics":"4 بابەت",
+"Starts 25 January 2027":"لە 25ی کانوونی دووەمی 2027 دەست پێدەکات",
+"Watch it on your phone, at any time.":"لە مۆبایلەکەتەوە هەر کاتێک بیبینە.",
+"Or come to the hall":"یان وەرە بۆ هۆڵەکە",
+"Saturday 23 January 2027":"شەممە 23ی کانوونی دووەمی 2027",
+"Book with our reps: Dr Alan, Dr Omer, Dr Aso":"لای نوێنەرەکانمان بگرە: د. ئالان، د. عومەر، د. ئاسۆ"
 };

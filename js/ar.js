@@ -1085,5 +1085,15 @@ const AR = {
 "Sent. Vertex will check it soon.":"تم الإرسال. سيتحقق Vertex قريبًا.",
 "Only you are left.":"لم يبقَ غيرك.",
 "{0} accounts removed.":"تم حذف {0} حساب.",
-"Remove all accounts (keep me)":"حذف كل الحسابات (عدا حسابي)"
+"Remove all accounts (keep me)":"حذف كل الحسابات (عدا حسابي)",
+"Common errors most dentists make":"أخطاء شائعة يقع فيها أغلب أطباء الأسنان",
+"The mistakes most dentists make.":"الأخطاء التي يقع فيها أغلب الأطباء.",
+"Why they happen.":"لماذا تحدث.",
+"How you can avoid them.":"كيف تتجنبها.",
+"4 topics":"4 مواضيع",
+"Starts 25 January 2027":"يبدأ 25 كانون الثاني 2027",
+"Watch it on your phone, at any time.":"شاهده على هاتفك في أي وقت.",
+"Or come to the hall":"أو احضر في القاعة",
+"Saturday 23 January 2027":"السبت 23 كانون الثاني 2027",
+"Book with our reps: Dr Alan, Dr Omer, Dr Aso":"احجز عند مندوبينا: د. ئالان، د. عمر، د. آسو"
 };
