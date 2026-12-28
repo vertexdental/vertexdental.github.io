@@ -90,13 +90,13 @@ const okCount = () => waitPosts().length + waitCmts().length + (isOwner() ? wait
 /* ---------- Routing ---------- */
 const NAV = {
   owner:[["o/home","Home","home"],["o/ds","Vertex","tooth",["o/sales","o/sell","o/buy","o/stock","o/data","o/ok","x/map"]],["x/wash","Car wash","car"]],
-  admin:[["a/home","Home","home"],["a/money","Money","data"],["a/rc","Receipts","sell",["a/new"]],["a/ok","Approve","ok"],["a/cat","Catalogue","book"],["x/map","Survey","map"],["x/wash","Car wash","car"]],
-  rep:[["r/home","Home","home"],["r/mine","My month","target"],["r/new","New receipt","plus"],["r/cat","Catalogue","book"],["x/map","Survey","map"]],
+  admin:[["a/home","Home","home"]],
+  rep:[["r/home","Home","home"]],
   family:[["f/home","Money","data"]],
   washer:[["x/wash","Car wash","car"]]
 };
-const ALL_PAGES = {owner:["o/home","o/money","o/mkt","x/sem","o/ds","o/sales","o/sell","o/stock","o/buy","o/ok","o/data","x/map","x/wash"], admin:["a/home","x/sem","a/money","a/rc","a/new","a/ok","a/cat","x/map","x/wash"], rep:["r/home","x/sem","r/mine","r/new","r/cat","x/map"], family:["f/home"], washer:["x/wash"]};
-const NEEDS = {"a/new":"rc", "r/new":"rc", "a/ok":"posts", "r/cat":"cat", "a/cat":"cat", "a/money":"money", "x/wash":"xd"};   // page -> permission it needs
+const ALL_PAGES = {owner:["o/home","o/money","o/mkt","x/sem","o/ds","o/sales","o/sell","o/stock","o/buy","o/ok","o/data","x/map","x/wash"], admin:["a/home","x/sem","a/money","a/rc","a/new","a/ok","a/cat","x/map","x/wash"], rep:["r/home","x/sem","r/money","r/mine","r/new","r/ok","r/cat","x/map","x/wash"], family:["f/home"], washer:["x/wash"]};
+const NEEDS = {"a/new":"rc", "r/new":"rc", "a/rc":"rc", "r/mine":"rc", "a/ok":"posts", "r/ok":"posts", "r/cat":"cat", "a/cat":"cat", "a/money":"money", "r/money":"money", "x/wash":"xd", "x/map":"map", "x/sem":"sem"};   // page -> permission it needs
 const allowed = k => !NEEDS[k] || can(NEEDS[k]);
 const PAGES = new Proxy(ALL_PAGES, {get:(o, r) => o[r] && o[r].filter(allowed)});
 const navOf = r => NAV[r].filter(([k]) => allowed(k));
@@ -118,7 +118,7 @@ function route() {
   const ok = custTabs().map(t => t[0]);
   return {k:"store", p:ok.includes(h) ? h : ok[0]};
 }
-const VIEWS = {"o/home":() => vOwnerHome(), "o/money":() => vMoney(), "x/sem":() => vSem(), "o/mkt":() => vMarketing(), "x/map":vSurvey, "x/wash":vWash, "f/home":vFamily, "o/wolf":vWolf, "a/money":() => head(tr("Money")) + dOver(), "a/cat":() => vShopX(), "o/sales":() => (U.ds = "sales", vDS()), "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":() => (U.ds = "stock", vDS()), "o/ds":vDS, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "o/data":() => (U.ds = U.ds === "stock" ? "money" : U.ds, vDS()), "a/rc":vMine, "r/home":() => vTeamHome(), "a/home":() => vTeamHome(), "r/mine":vRepHome, "a/money":() => vMoney(), "r/cat":() => vShopX()};
+const VIEWS = {"o/home":() => vOwnerHome(), "o/money":() => vMoney(), "x/sem":() => vSem(), "o/mkt":() => vMarketing(), "x/map":vSurvey, "x/wash":vWash, "f/home":vFamily, "o/wolf":vWolf, "a/money":() => head(tr("Money")) + dOver(), "a/cat":() => vShopX(), "o/sales":() => (U.ds = "sales", vDS()), "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":() => (U.ds = "stock", vDS()), "o/ds":vDS, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "r/ok":vApprove, "r/money":() => vMoney(), "o/data":() => (U.ds = U.ds === "stock" ? "money" : U.ds, vDS()), "a/rc":vMine, "r/home":() => vTeamHome(), "a/home":() => vTeamHome(), "r/mine":vRepHome, "a/money":() => vMoney(), "r/cat":() => vShopX()};
 
 let lastR = "";
 const VXP = new Set(["o/ds", "o/sales", "o/stock", "o/data", "o/ok", "x/map"]);   // the owner's Vertex part
@@ -314,7 +314,7 @@ function washSum() {
    U.xw: "" (home) · "money" · "tasks" · "guide" · "svc" */
 const xdMonth = i => { const n = new Date(), f = new Date(n.getFullYear(), n.getMonth() - i, 1); return [f, new Date(f.getFullYear(), f.getMonth() + 1, 1)]; };
 function vWash() {
-  if (ME.role === "admin") { U.xw = "money"; return vWashMoney(true); }   // admins: the money only, no changes
+  if (ME.role === "admin" || ME.role === "rep") { U.xw = "money"; return vWashMoney(true); }   // team: the money only, no changes
   const boss = ME.role === "owner", today = dayK(Date.now()), X = D.xdust, mine = x => boss || x.by === ME.id;
   const svcs = X.filter(x => x.k === "svc").sort((a, b) => (a.at || 0) - (b.at || 0));
   const tasks = X.filter(x => x.k === "task").sort((a, b) => (a.at || 0) - (b.at || 0)), tDay = tasks.filter(t => t.day === today), tRt = tasks.filter(t => !t.day);
@@ -457,7 +457,7 @@ function orderCard(t, staff) {
   const idx = FLOW.indexOf(t.status);
   return `<article class="ocard"><div class="row" style="justify-content:space-between"><div><b dir="ltr">${t.id}</b><div class="note">${fmtTime(t.at)}</div></div>${pill(t.status)}</div>
     ${t.status !== "rejected" ? `<div class="steps">${FLOW.map((s, i) => `<i class="${i <= idx ? "on" : ""}"></i>`).join("")}</div>` : ""}
-    ${staff ? `<div><b><bdi>${esc(t.party)}</bdi></b>${t.phone ? ` · <a href="tel:${esc(t.phone.replace(/[^\d+]/g, ""))}" dir="ltr">${esc(t.phone)}</a>` : ""}<div class="muted">${esc(t.address || "")}${t.note ? ` · ${esc(t.note)}` : ""}</div></div>` : ""}
+    ${staff ? `<div><b><bdi>${esc(t.party)}</bdi></b>${t.phone ? ` · <a href="tel:${esc(t.phone.replace(/[^\d+]/g, ""))}" dir="ltr">${esc(t.phone)}</a>` : ""}<div class="muted">${t.city ? "📍 " + esc(tr(t.city)) + " · " : ""}${esc(t.address || "")}${t.note ? ` · ${esc(t.note)}` : ""}</div></div>` : ""}
     <div class="olines">${t.lines.map(l => `<div><span dir="ltr" class="en">${l.qty} × ${esc(l.name)}</span><span dir="ltr">${moneyT(l.qty * l.price)}</span></div>`).join("")}${t.fee ? `<div><span>${tr("Delivery")}</span><span dir="ltr">${moneyT(t.fee)}</span></div>` : ""}</div>
     <div class="tot g"><span>${tr("Total")}</span><span dir="ltr">${moneyT(t.total + (t.fee || 0))}</span></div>
     ${t.msg ? `<p class="panel" style="padding:10px 12px"><span dir="auto">${esc(t.msg)}</span></p>` : ""}
@@ -637,7 +637,7 @@ function rcDlg(id) {
   const live = !["cancelled","rejected"].includes(t.status);
   openDlg(`<div class="dlg">${dhead(`<span dir="ltr">${t.id}</span>`)}
   <div class="in rc"><div class="row" style="justify-content:space-between">${pill(t.status)}<span class="note">${fmtTime(t.at)} · ${byName(t)}</span></div>
-    ${t.party || t.phone ? `<div><b><bdi>${esc(t.party)}</bdi></b>${t.phone ? ` · <a href="tel:${esc(t.phone.replace(/[^\d+]/g, ""))}" dir="ltr">${esc(t.phone)}</a>` : ""}${t.address ? `<div class="muted">${esc(t.address)}</div>` : ""}</div>` : ""}
+    ${t.party || t.phone ? `<div><b><bdi>${esc(t.party)}</bdi></b>${t.phone ? ` · <a href="tel:${esc(t.phone.replace(/[^\d+]/g, ""))}" dir="ltr">${esc(t.phone)}</a>` : ""}${t.address || t.city ? `<div class="muted">${t.city ? "📍 " + esc(tr(t.city)) + " · " : ""}${esc(t.address || "")}</div>` : ""}</div>` : ""}
     <table dir="ltr">${t.lines.map(l => `<tr><td class="en">${esc(l.name)}<div class="note">${l.qty} × ${num(l.price)}</div></td><td>${num(l.qty * l.price)}</td></tr>`).join("")}${t.fee ? `<tr><td>Delivery</td><td>${num(t.fee)}</td></tr>` : ""}${t.disc ? `<tr><td>${tr("Discount")}</td><td class="dn">−${num(t.disc)}</td></tr>` : ""}</table>
     <div class="tot g"><span>${tr("Total")}</span><span dir="ltr">${moneyT(t.total + (t.fee || 0))}</span></div>
     <div class="tot"><span>${tr("Paid")}</span><span>${t.paid ? "✓" : `<b class="dn">${tr("Not paid")}</b>`}</span></div>
@@ -818,7 +818,7 @@ function bdayBanner() {
 function dTeam() {
   const q = (U.pq || "").trim().toLowerCase();
   const hit = u => !q || (u.name + " " + u.email + " " + (u.phone || "")).toLowerCase().includes(q);
-  const tag = u => (permsOf(u).includes("xd") && u.role !== "washer" ? "🚗 " : "") + tag0(u), tag0 = u => u.role === "washer" ? `<span class="pill p-done">🚗 ${tr("Car wash worker")}</span>` : u.role === "family" ? `<span class="pill p-approved">${tr("Family")}</span>` : u.role === "rep" ? `<span class="pill p-done">${tr("Rep")}</span>` : u.role === "admin" ? `<span class="pill p-approved">${tr("Admin")}</span>` : u.role === "owner" ? `<span class="pill p-pending">${tr("Owner")}</span>` : `<span class="note">${u.role === "student" ? tr("Student") + " " + u.stage : tr("Doctor")}</span>`;
+  const tag = u => tag0(u), tag0 = u => u.role === "washer" ? `<span class="pill p-done">🚗 ${tr("Car wash worker")}</span>` : u.role === "family" ? `<span class="pill p-approved">${tr("Family")}</span>` : u.role === "rep" ? `<span class="pill p-done">${tr("Rep")}</span>` : u.role === "admin" ? `<span class="pill p-approved">${tr("Admin")}</span>` : u.role === "owner" ? `<span class="pill p-pending">${tr("Owner")}</span>` : `<span class="note">${u.role === "student" ? tr("Student") + " " + u.stage : tr("Doctor")}</span>`;
   const row = u => `<button class="li" type="button" data-a="uedit" data-v="${u.id}">${uface(u)}<div class="tx"><b>${esc(u.name)} ${u.on ? "" : `<span class="pill p-off">${tr("Off")}</span>`}</b><span class="note" dir="ltr" style="unicode-bidi:plaintext">${esc(u.email)}</span></div>${tag(u)}</button>`;
   const ppl = D.users.filter(u => !u.demo && hit(u));
   const team = ppl.filter(u => ["owner", "admin", "rep", "family", "washer"].includes(u.role)), cust = ppl.filter(u => u.role === "doctor" || u.role === "student").slice().reverse();
@@ -828,7 +828,7 @@ function dTeam() {
   <h2 class="h2">${tr("Team")} · ${team.length}</h2><div class="list" style="margin-bottom:18px">${team.map(row).join("")}</div>
   <h2 class="h2">${tr("Customers")} · ${cust.length}</h2>${cust.length ? `<div class="list">${cust.slice(0, 200).map(row).join("")}</div>` : `<p class="muted">${tr("Nothing yet")}</p>`}`;
 }
-const PERMS = [["rc", "Make receipts"], ["posts", "Approve posts"], ["cat", "Catalogue"], ["money", "See money (sales, profit, spends)", "admin"]];
+const PERMS = [["rc", "🧾 Sell (new sale, my receipts)"], ["cat", "📚 Catalogue"], ["map", "🗺️ Survey (clinics on the map)"], ["sem", "🎓 Smart Start (course buyers and money)"], ["posts", "💬 Approve and remove posts"], ["money", "💰 See money (profit, sales, spends)"], ["spend", "➖ Add spends"], ["xd", "🚗 Car wash money (see only)"]];
 let UD = null;   // the person being edited
 function userDlg(id) {
   if (id) { const u = user(id); if (!u) return; UD = {...u, perms:permsOf(u)}; }
@@ -843,8 +843,7 @@ function userDlg(id) {
       ${u.col ? `<span>🎨 <i class="ucol" style="background:${hcolor(u.col)}"></i></span>` : ""}</div></div>` : ""}
     ${me ? "" : `<div><div class="lbl">${tr("Type")}</div><div class="chips" role="group" style="flex-wrap:wrap">${types.map(([k, l]) => `<button class="chip" type="button" data-a="utype" data-v="${k}" aria-pressed="${u.role === k}">${l}</button>`).join("")}</div></div>`}
     ${u.role === "student" ? `<label class="f">${tr("Stage")}<select name="stage">${STAGES.map(x => `<option value="${x}" ${u.stage === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>` : ""}
-    ${u.role === "admin" ? `<p class="note">${tr("Admin: sells, sees the catalogue and survey, adds spends, sees the month's profit and spends, sees the car wash money, and approves or removes posts.")} ${tr("Their receipts always wait for your OK.")}</p>` : ""}
-    ${u.role === "rep" ? `<p class="note">${tr("Rep: sells, sees the catalogue and the survey.")} ${tr("Their receipts always wait for your OK.")}</p>` : ""}
+    ${u.role === "admin" || u.role === "rep" ? `<div><div class="lbl">${tr("What can they do?")}</div>${PERMS.map(([k, l]) => `<label class="ck"><input type="checkbox" data-i="uperm" data-k="${k}" ${u.perms.includes(k) ? "checked" : ""}> ${tr(l)}</label>`).join("")}<p class="note">${tr("Only what you tick. Their receipts always wait for your OK.")}</p></div>` : ""}
     ${u.role === "washer" ? `<p class="note">${tr("Sees only the car wash: washes, tasks, spends and how to wash.")}</p>` : ""}
     ${u.role === "family" ? `<p class="note">${tr("Family sees only the money summary: sales, profit, spends and XDust.")}</p>` : ""}
     ${u.role === "doctor" ? `<label class="ck"><input type="checkbox" name="spk" ${u.speaker ? "checked" : ""}> 🎤 ${tr("Speaker: sees his Smart Start money (20%)")}</label>` : ""}
@@ -1447,6 +1446,8 @@ function cartDlg() {
   openDlg(`<div class="dlg">${dhead(tr("Cart"))}<div class="in"><div class="list">${lines.map((l, i) => `<div class="li">${thumb(l.kind, l.r)}<div class="tx"><b dir="ltr" class="en">${esc(l.name)}</b><span class="note" dir="ltr">${moneyT(l.qty * l.price)}</span></div><div class="qty" dir="ltr"><button type="button" data-a="cq" data-v="${i}:-1" aria-label="−">−</button><span>${l.qty}</span><button type="button" data-a="cq" data-v="${i}:1" aria-label="+">+</button></div></div>`).join("")}</div>
     <div class="tot g"><span>${tr("Total")}</span><span>${money(total)}</span></div>
     ${CF.method === "delivery" ? `<label class="f">${tr("Address")}<input type="text" data-i="cf" data-k="address" value="${esc(CF.address)}" dir="auto"></label>` : ""}
+    <label class="f">📍 ${tr("City")}<select data-i="cf" data-k="city">${cityOpts(CF.city ?? ME.city ?? "")}</select></label>
+    ${lines.some(l => l.kind !== "course") && !inKRG(CF.city ?? ME.city) ? `<p class="banner warn">🚚 ${tr("We send items only in Kurdistan: Sulaymaniyah, Erbil, Duhok and their towns. Courses are open to everyone.")}</p>` : ""}
     <label class="f">${tr("Phone")}<input type="tel" data-i="cf" data-k="phone" value="${esc(CF.phone ?? ME.phone)}" inputmode="tel" dir="ltr"></label>
     <label class="f">${tr("Note")}<input type="text" data-i="cf" data-k="note" value="${esc(CF.note)}" dir="auto"></label></div>
     <footer><button class="btn pri" type="button" data-a="send">${tr("Send order")}</button></footer></div>`);
@@ -1513,7 +1514,7 @@ function rcCanvas(t) {
   x.textAlign = "right"; if (t.type !== "buy") x.fillText(t.channel === "online" ? "Online shop" : ((user(t.by) || {}).name || "Vertex Dental"), W - P, y);
   y += 42; x.font = F(500, 28); x.fillStyle = "#5b6878"; x.textAlign = "left";
   if (t.phone) x.fillText(t.phone, P, y);
-  if (t.address) { y += 38; x.fillText(t.address, P, y); }
+  if (t.address || t.city) { y += 38; x.fillText([t.city, t.address].filter(Boolean).join(" · "), P, y); }
   y += 70;
   x.fillStyle = "#f4f7fb"; x.fillRect(P, y - 46, W - 2 * P, 68 + ex);
   lab("ITEM", P + 20, y, "left", 24, "#5b6878"); lab("QTY", cQ, y, "right", 24, "#5b6878"); lab("PRICE", cP, y, "right", 24, "#5b6878"); lab("TOTAL", cT - 20, y, "right", 24, "#5b6878");
@@ -1664,9 +1665,11 @@ const A = {
   send() {
     const lines = cartLines(); if (!lines.length) return;
     const phone = normPhone(CF.phone ?? ME.phone); if (!phone) return toast(tr("Enter a phone number, like 0770 123 4567."));
+    const city = CF.city ?? ME.city ?? ""; if (!city) return toast(tr("Choose your city."));
+    if (lines.some(l => l.kind !== "course") && !inKRG(city)) return toast(tr("We send items only in Kurdistan: Sulaymaniyah, Erbil, Duhok and their towns. Courses are open to everyone."));
     if (CF.method === "delivery" && CF.address.trim().length < 4) return toast(tr("Enter your address."));
     const s = shortage(lines); if (s) return toast(s);
-    const t = finalize({id:next("O"), type:"sale", channel:"online", by:ME.id, at:Date.now(), lines:lines.map(mkLine), party:ME.name, phone, address:CF.method === "delivery" ? CF.address.trim() : "Pickup", note:CF.note.trim(), fee:0, paid:false, status:"pending"});
+    const t = finalize({id:next("O"), type:"sale", channel:"online", by:ME.id, at:Date.now(), lines:lines.map(mkLine), party:ME.name, phone, city, address:CF.method === "delivery" ? CF.address.trim() : "Pickup", note:CF.note.trim(), fee:0, paid:false, status:"pending"});
     D.tx.unshift(t); if (!ME.phone) ME.phone = phone; save(); CART = []; saveCart(); CF.note = "";
     openDlg(`<div class="dlg osent">${dhead("")}<div class="in"><div class="os-ok"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div><h2>${tr("Thank you!")}</h2><p>${tr("We got your order.")}</p><b class="os-id" dir="ltr">${t.id}</b><p class="note">${tr("You can follow it in My orders.")}</p></div><footer><a class="btn pri" href="#orders" data-a="close">${tr("My orders")}</a></footer></div>`);
     render();
@@ -1873,13 +1876,13 @@ const A = {
     D.users = D.users.filter(u => u.role === "owner" || u.id === ME.id); LAST.users = Object.fromEntries(Object.entries(LAST.users || {}).filter(([id]) => D.users.some(u => docId("users", u) === id)));
     closeDlg(); toast("🗑️ " + tr("{0} accounts removed.", n)); render();
   },
-  utype(v) { const f = $("#userF"); if (f) { UD.name = f.elements.name.value; UD.phone = f.elements.phone.value; } const xd = (UD.perms || []).includes("xd"); UD.role = v; UD.perms = DEF_PERMS[v] ? [...DEF_PERMS[v]] : []; if (xd) UD.perms.push("xd"); if (v === "student" && !UD.stage) UD.stage = 1; userDlg(); },
+  utype(v) { const f = $("#userF"); if (f) { UD.name = f.elements.name.value; UD.phone = f.elements.phone.value; } const xd = (UD.perms || []).includes("xd"); UD.role = v; UD.perms = v === "admin" || v === "rep" ? (UD.perms || []).filter(k => ALLP.includes(k)) : []; if (v === "student" && !UD.stage) UD.stage = 1; userDlg(); },
   udel(v, b) { if (!arm(b) || !isOwner() || UD.id === (REAL || ME).id) return; D.users = D.users.filter(u => u.id !== UD.id); save(); closeDlg(); toast("✓"); render(); },
   usave() {
     const f = $("#userF"), g = n => f.elements[n], u = user(UD.id); if (!u) return;
     u.name = g("name").value.trim() || u.name; u.phone = g("phone").value.trim();
     if (u.role !== "owner") {
-      u.role = UD.role; u.perms = u.role === "admin" || u.role === "rep" ? UD.perms.filter(k => k !== "xd" || u.role === "rep") : u.role === "doctor" || u.role === "student" ? UD.perms.filter(k => k === "xd") : u.role === "washer" ? ["xd"] : [];
+      u.role = UD.role; u.perms = u.role === "admin" || u.role === "rep" ? ALLP.filter(k => UD.perms.includes(k)) : u.role === "washer" ? ["xd"] : []; if (u.role === "admin" || u.role === "rep") u.pv = 2; else delete u.pv;
       u.stage = u.role === "student" ? +(g("stage") ? g("stage").value : UD.stage || 1) : 0;
       u.target = u.role === "rep" && g("target") ? Math.round(+g("target").value || 0) : 0;
       u.on = g("on").checked;
@@ -1927,7 +1930,7 @@ const IN = {
   q(e) { U.q = e.value; $("#sgrid").innerHTML = itemCards(); },
   cq(e) { U.cq = e.value; $("#cgrid").innerHTML = catCards(); },
   stq(e) { U.stq = e.value; $("#stl").innerHTML = stockRows(); },
-  cf(e) { CF[e.dataset.k] = e.value; },
+  cf(e) { CF[e.dataset.k] = e.value; if (e.dataset.k === "city") cartDlg(); },
   dq(e) { $("#dres").innerHTML = draftResults(e.dataset.m, e.value); },
   dset(e) {
     const m = e.dataset.m, k = e.dataset.k, d = D2[m];

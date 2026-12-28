@@ -227,20 +227,22 @@ function vOwnerHome() {
 
 /* ---------- Admin and Rep Home: the same calm look as the owner's ---------- */
 function vTeamHome() {
-  const adm = ME.role === "admin", hr = new Date().getHours(), nm = (ME.name || "").split(" ")[0], now = Date.now();
-  const n = adm ? waitPosts().length + waitCmts().length : 0, mo = stats(som().getTime(), now + 1), mine = repMonth(ME.id);
+  const P = ME.role === "admin" ? "a" : "r", hr = new Date().getHours(), nm = (ME.name || "").split(" ")[0], now = Date.now();
+  const cP = can("posts"), cR = can("rc"), cM = can("money"), cS = can("spend");
+  const n = cP ? waitPosts().length + waitCmts().length : 0, mo = cM ? stats(som().getTime(), now + 1) : null, mine = repMonth(ME.id);
   const door = (h, cls, ic, t, sub, art, i) => `<a class="hx-door ${cls}" href="#${h}" style="animation-delay:${.14 + i * .07}s"><span class="hx-di">${I[ic]}</span><b>${tr(t)}</b><small>${sub}</small><span class="hx-demo">${art}</span><span class="hx-go">${I.back}</span></a>`;
-  const card = adm ? `<a class="ow-sum" href="#a/money"><span class="hx-k">💰 ${tr("Money")} · ${fmtMonth(som())}</span><i class="ow-pl">${tr("Net profit")}</i><b class="ow-big${mo.net < 0 ? " neg" : ""}" dir="ltr">${num(mo.net)} <small>IQD</small></b><span class="ow-more">${tr("See all details")} ${I.back}</span></a>`
-    : `<a class="ow-sum" href="#r/mine"><span class="hx-k">🎯 ${tr("My month")} · ${fmtMonth(som())}</span><i class="ow-pl">${tr("My sales")}</i><b class="ow-big" dir="ltr">${num(mine)} <small>IQD</small></b>${ME.target ? `<span class="ow-more">${tr("Target")}: ${num(ME.target)}</span>` : `<span class="ow-more">${tr("My receipts")} ${I.back}</span>`}</a>`;
+  const card = cM ? `<a class="ow-sum" href="#${P}/money"><span class="hx-k">💰 ${tr("Money")} · ${fmtMonth(som())}</span><i class="ow-pl">${tr("Net profit")}</i><b class="ow-big${mo.net < 0 ? " neg" : ""}" dir="ltr">${num(mo.net)} <small>IQD</small></b><span class="ow-more">${tr("See all details")} ${I.back}</span></a>`
+    : cR ? `<a class="ow-sum" href="#${P === "a" ? "a/rc" : "r/mine"}"><span class="hx-k">🎯 ${tr("My month")} · ${fmtMonth(som())}</span><i class="ow-pl">${tr("My sales")}</i><b class="ow-big" dir="ltr">${num(mine)} <small>IQD</small></b>${ME.target ? `<span class="ow-more">${tr("Target")}: ${num(ME.target)}</span>` : `<span class="ow-more">${tr("My receipts")} ${I.back}</span>`}</a>` : "";
+  const btns = [cR ? `<a class="ow-btn go" href="#${P}/new">${I.plus}<span>${tr("New sale")}</span></a>` : "", cS ? `<button class="ow-btn red" type="button" data-a="expedit" data-v="">−<span>${tr("Add spend")}</span></button>` : ""].filter(Boolean);
+  let i = 0; const doors = [
+    cR ? door(P === "a" ? "a/rc" : "r/mine", "wide d-shop", "sell", "My receipts", tr("Your sales and their status"), "🧾", i++) : "",
+    can("cat") ? door(`${P}/cat`, "d-course", "book", "Catalogue", tr("Show the doctors"), "📚", i++) : "",
+    can("map") ? door("x/map", "d-comm", "map", "Survey", tr("Clinics on the map"), "🗺️", i++) : "",
+    can("sem") ? door("x/sem", "wide d-course", "courses", "Smart Start", tr("Course buyers and money"), "🎓", i++) : "",
+    cP ? door(`${P}/ok`, "d-comm", "ok", "Posts", n ? tr("{0} waiting", n) : tr("All clear"), "💬", i++) : "",
+    can("xd") ? door("x/wash", "d-ord", "car", "Car wash", tr("Money only"), "🚗", i++) : ""].join("");
   return `<div id="ownx">
-  <div class="sx-greet"><div class="sx-av"><b>${esc(initials(ME.name))}</b></div><div class="sx-hi"><small>${tr(hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening")} <span class="sx-wave">👋</span></small><b><bdi>${esc(nm)}</bdi></b></div>${adm ? `<a class="sx-ib ow-bell${n ? " on" : ""}" href="#a/ok" aria-label="${tr("Approve posts")}"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>${n ? `<em>${n}</em>` : ""}</a>` : ""}${sxPal()}</div>
-  <div class="ow-mon">${card}
-    <div class="ow-act"${adm ? "" : ' style="grid-template-columns:1fr"'}><a class="ow-btn go" href="#${adm ? "a" : "r"}/new">${I.plus}<span>${tr("New sale")}</span></a>${adm ? `<button class="ow-btn red" type="button" data-a="expedit" data-v="">−<span>${tr("Add spend")}</span></button>` : ""}</div></div>
-  <div class="hx-doors">
-    ${door(adm ? "a/rc" : "r/mine", "wide d-shop", "sell", adm ? "Receipts" : "My receipts", tr("Your sales and their status"), "🧾", 0)}
-    ${door(adm ? "a/cat" : "r/cat", "d-course", "book", "Catalogue", tr("Show the doctors"), "📚", 1)}
-    ${door("x/map", "d-comm", "map", "Survey", tr("Clinics on the map"), "🗺️", 2)}
-    ${door("x/sem", "wide d-course", "courses", "Smart Start", tr("Course buyers and money"), "🎓", 3)}
-    ${adm ? door("a/ok", "d-comm", "ok", "Posts", n ? tr("{0} waiting", n) : tr("All clear"), "💬", 3) + door("x/wash", "d-ord", "car", "Car wash", tr("Money only"), "🚗", 4) : ""}
-  </div></div>`;
+  <div class="sx-greet"><div class="sx-av"><b>${esc(initials(ME.name))}</b></div><div class="sx-hi"><small>${tr(hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening")} <span class="sx-wave">👋</span></small><b><bdi>${esc(nm)}</bdi></b></div>${cP ? `<a class="sx-ib ow-bell${n ? " on" : ""}" href="#${P}/ok" aria-label="${tr("Approve posts")}"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>${n ? `<em>${n}</em>` : ""}</a>` : ""}</div>
+  ${card || btns.length ? `<div class="ow-mon">${card}${btns.length ? `<div class="ow-act"${btns.length < 2 ? ' style="grid-template-columns:1fr"' : ""}>${btns.join("")}</div>` : ""}</div>` : ""}
+  ${doors ? `<div class="hx-doors">${doors}</div>` : `<div class="cl-empty" style="margin-top:20px">🔒 ${tr("The owner has not given you any access yet.")}</div>`}</div>`;
 }

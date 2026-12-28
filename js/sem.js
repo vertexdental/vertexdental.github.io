@@ -28,13 +28,13 @@ function vSem() {
     ${own ? `<button class="sm-c chair" type="button" data-sm="chair"><span>🪑 ${tr("Chairs")}</span><b>${usd(c.chairs)}</b><small>${c.chair ? tr("{0} × {1} per chair", c.hall.length, "$" + num(c.chair)) : "✏️ " + tr("Tap to write the cost of 1 chair")}</small></button>` : semCard("chair", "🪑 " + tr("Chairs"), c.chairs, c.chair ? tr("{0} × {1} per chair", c.hall.length, "$" + num(c.chair)) : "")}
   </div>
   <h2 class="h2" style="margin-top:20px">👥 ${tr("Buyers")} · ${c.L.length}</h2>
-  ${c.L.length ? `<div class="list">${c.L.map(x => `<div class="li"><span class="tb">${x.kind === "hall" ? "🏛️" : "💻"}</span><div class="tx"><b dir="auto">${esc(x.name)}</b><span class="note">${x.rc ? `🧾 #${esc(String(x.rc))} · ` : ""}${x.badge ? `🎫 #${esc(String(x.badge))} · ` : ""}${x.phone ? `<span dir="ltr">${esc(x.phone)}</span> · ` : ""}${fmtDate(x.at)}${x.byName ? " · " + esc(x.byName) : ""}</span></div><b dir="ltr">$${num(x.price)}</b>${own ? `<button class="x" type="button" data-sm="del" data-v="${x.id}" aria-label="${tr("Delete")}">×</button>` : ""}</div>`).join("")}</div>` : `<div class="cl-empty">🎓 ${tr("No buyers yet")}</div>`}</div>`;
+  ${c.L.length ? `<div class="list">${c.L.map(x => `<div class="li"><span class="tb">${x.kind === "hall" ? "🏛️" : "💻"}</span><div class="tx"><b dir="auto">${esc(x.name)}</b><span class="note">${x.rc ? `🧾 #${esc(String(x.rc))} · ` : ""}${x.badge ? `🎫 #${esc(String(x.badge))} · ` : ""}${x.city ? `📍 ${esc(tr(x.city))} · ` : ""}${x.phone ? `<span dir="ltr">${esc(x.phone)}</span> · ` : ""}${fmtDate(x.at)}${x.byName ? " · " + esc(x.byName) : ""}</span></div><b dir="ltr">$${num(x.price)}</b>${own ? `<button class="x" type="button" data-sm="del" data-v="${x.id}" aria-label="${tr("Delete")}">×</button>` : ""}</div>`).join("")}</div>` : `<div class="cl-empty">🎓 ${tr("No buyers yet")}</div>`}</div>`;
 }
 
 /* The speaker (a doctor marked as speaker): his 20%, from the hall and online; tap one to see those people */
 let SPK = "";
 const semNext = k => Math.max(0, ...semBuys().map(x => +x[k] || 0)) + 1;
-const semRow = (x, call) => `<div class="li sm-p"><span class="tb">${x.kind === "hall" ? "🏛️" : "💻"}</span><div class="tx"><b dir="auto">${esc(x.name)}</b><span class="sm-tags">${x.rc ? `<i>🧾 ${tr("Receipt")} <bdi dir="ltr">#${esc(String(x.rc))}</bdi></i>` : ""}${x.badge ? `<i>🎫 ${tr("Badge")} <bdi dir="ltr">#${esc(String(x.badge))}</bdi></i>` : ""}${x.phone ? `<i><bdi dir="ltr">${esc(x.phone)}</bdi></i>` : ""}</span></div>${call && x.phone ? `<a class="btn sm go" href="tel:${esc(x.phone.replace(/[^\d+]/g, ""))}" aria-label="${tr("Call")}">📞</a>` : ""}<b dir="ltr">$${num(x.price)}</b>${call ? "" : ""}</div>`;
+const semRow = (x, call) => `<div class="li sm-p"><span class="tb">${x.kind === "hall" ? "🏛️" : "💻"}</span><div class="tx"><b dir="auto">${esc(x.name)}</b><span class="sm-tags">${x.rc ? `<i>🧾 ${tr("Receipt")} <bdi dir="ltr">#${esc(String(x.rc))}</bdi></i>` : ""}${x.badge ? `<i>🎫 ${tr("Badge")} <bdi dir="ltr">#${esc(String(x.badge))}</bdi></i>` : ""}${x.city ? `<i>📍 ${esc(tr(x.city))}</i>` : ""}${x.phone ? `<i><bdi dir="ltr">${esc(x.phone)}</bdi></i>` : ""}</span></div>${call && x.phone ? `<a class="btn sm go" href="tel:${esc(x.phone.replace(/[^\d+]/g, ""))}" aria-label="${tr("Call")}">📞</a>` : ""}<b dir="ltr">$${num(x.price)}</b>${call ? "" : ""}</div>`;
 function vSpeaker() {
   const c = semCalc(), h = c.hall.reduce((s, x) => s + (+x.price || 0), 0), o = c.onl.reduce((s, x) => s + (+x.price || 0), 0);
   if (SPK) { const L = SPK === "hall" ? c.hall : c.onl;
@@ -57,6 +57,7 @@ function semDlg() {
     <div class="chips">${[["hall", "🏛️ " + tr("In the hall") + " $100"], ["online", "💻 " + tr("Online") + " $75"]].map(([k, l]) => `<button class="chip" type="button" data-sm="kind" data-v="${k}" aria-pressed="${SMF.kind === k}">${l}</button>`).join("")}</div>
     <label class="f">${tr("Name")}<input type="text" name="name" dir="auto" required></label>
     <label class="f">${tr("Phone")}<input type="tel" name="phone" dir="ltr" placeholder="0770 123 4567"></label>
+    <label class="f">📍 ${tr("City")}<select name="city">${cityOpts("Sulaymaniyah")}</select></label>
     <label class="f">${tr("Money")} ($)<input type="number" inputmode="numeric" name="price" value="${SEM_PRICE[SMF.kind]}" min="0" step="1"></label>
     <div class="two" style="gap:10px"><label class="f">🧾 ${tr("Receipt no.")}<input type="number" inputmode="numeric" name="rc" value="${semNext("rc")}" min="1"></label>
     <label class="f" id="smBadge" ${SMF.kind === "hall" ? "" : "hidden"}>🎫 ${tr("Badge no.")}<input type="number" inputmode="numeric" name="badge" value="${Math.max(0, ...semBuys().filter(x => x.kind === "hall").map(x => +x.badge || 0)) + 1}" min="1"></label></div>
@@ -81,6 +82,6 @@ document.addEventListener("submit", e => {
   const f = e.target; if (f.id !== "semF" && f.id !== "semC") return; e.preventDefault(); e.stopPropagation();
   if (f.id === "semC") { const n = Math.max(0, +f.elements.chair.value || 0), c = D.sem.find(x => x.id === "cfg"); if (c) c.chair = n; else D.sem.push({id:"cfg", k:"cfg", chair:n}); }
   else { const name = f.elements.name.value.trim(), price = Math.round(+f.elements.price.value || 0); if (!name || !price) return toast(tr("Write the name and the money."));
-    D.sem.push({id:uid("sb"), k:"buy", name, phone:f.elements.phone.value.trim(), kind:SMF.kind, price, rc:Math.round(+f.elements.rc.value || 0) || semNext("rc"), badge:SMF.kind === "hall" ? Math.round(+f.elements.badge.value || 0) : 0, at:Date.now(), by:ME.id, byName:f.elements.byName.value}); }
+    D.sem.push({id:uid("sb"), k:"buy", name, phone:f.elements.phone.value.trim(), city:f.elements.city.value, kind:SMF.kind, price, rc:Math.round(+f.elements.rc.value || 0) || semNext("rc"), badge:SMF.kind === "hall" ? Math.round(+f.elements.badge.value || 0) : 0, at:Date.now(), by:ME.id, byName:f.elements.byName.value}); }
   save(); closeDlg(); toast("✓"); render();
 }, true);

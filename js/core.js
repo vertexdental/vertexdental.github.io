@@ -56,10 +56,13 @@ const packValue = p => p.items.reduce((s, [id, q]) => { const x = prod(id); retu
 const packCost = p => p.items.reduce((s, [id, q]) => { const x = prod(id); return s + (x ? x.cost * q : 0); }, 0);
 const packCount = p => p.items.reduce((s, [, q]) => s + q, 0);
 const unitCost = (k, id) => { const r = ref(k, id); return !r ? 0 : k === "item" ? r.cost : k === "pack" ? packCost(r) : (r.cost || 0); };
-const DEF_PERMS = {admin:["rc", "posts", "cat", "money"], rep:["rc", "cat"], washer:["xd"]};
-/* What each type of account can do is fixed by its type (28 Dec 2026), not ticked one by one */
-const permsOf = u => !u ? [] : u.role === "owner" ? ["rc", "posts", "cat", "money"] : (DEF_PERMS[u.role] || []);
-const hasXd = u => !!u && (u.role === "owner" || u.role === "admin" || u.role === "washer");   // XDust car wash access
+/* What an admin or rep can do: the owner ticks each one for each person (29 Dec 2026).
+   pv:2 marks an account whose ticks were saved this way; older accounts keep what their type gave them until then. */
+const ALLP = ["rc", "cat", "map", "sem", "posts", "money", "spend", "xd"];
+const DEF_PERMS = {admin:ALLP.slice(), rep:["rc", "cat", "map", "sem"], washer:["xd"]};
+const permsOf = u => !u ? [] : u.role === "owner" ? ALLP.slice() : u.role === "washer" ? ["xd"]
+  : u.role === "admin" || u.role === "rep" ? (u.pv === 2 && Array.isArray(u.perms) ? u.perms.filter(k => ALLP.includes(k)) : DEF_PERMS[u.role].slice()) : [];
+const hasXd = u => !!u && permsOf(u).includes("xd");   // XDust car wash access
 const can = k => k === "xd" ? hasXd(ME) : permsOf(ME).includes(k);
 const isStaff = u => u && (u.role === "owner" || u.role === "admin");
 function avail(k, id) {
@@ -194,7 +197,7 @@ function redraw() {
   if (REAL) { REAL = user(REAL.id) || REAL; ME = user(ME.id) || ME; }
   else if (ME) ME = user(ME.id) || ME;
   const me = REAL || ME;
-  if (me && STARTED && (me.role !== STARTED || hasXd(me) !== STXD || !!me.speaker !== STSPK)) { const m = {...me}; stopAll(); D.users = [m]; REAL = null; ME = m; startAll(m); try { location.hash = typeof PAGES !== "undefined" && PAGES[m.role] ? HOME(m.role) : "#shop"; } catch {} }
+  if (me && STARTED && (me.role !== STARTED || hasXd(me) !== STXD || !!me.speaker !== STSPK || permsOf(me).join() !== STP)) { const m = {...me}; stopAll(); D.users = [m]; REAL = null; ME = m; startAll(m); try { location.hash = typeof PAGES !== "undefined" && PAGES[m.role] ? HOME(m.role) : "#shop"; } catch {} }
   if (me && me.on === false) { U.err = tr("This account is off."); signOut(); return; }
   clearTimeout(redrawT);
   redrawT = setTimeout(() => {
@@ -221,18 +224,18 @@ function listenSec() {
     redraw();
   }, e => console.warn("sec", e.code)));
 }
-let STSPK = false;
+let STSPK = false, STP = "";
 function stopAll() { STARTED = ""; SECREADY = false; CLCLOUD = null; UNSUB.forEach(f => f()); UNSUB = []; LAST = {}; LASTS = {}; PUB = {}; SEC = {}; D = emptyD(); }
 function startAll(me) {
   const db = FB.db, team = PAGES_ROLES.has(me.role), owner = me.role === "owner"; STARTED = me.role;
-  const fam = me.role === "family", boss = owner || me.role === "admin";
-  const money = owner || fam || (me.role === "admin" && permsOf(me).includes("money")); STXD = hasXd(me); STSPK = !!me.speaker;
+  const fam = me.role === "family", boss = owner || (team && permsOf(me).includes("xd"));   // boss: sees all the car wash
+  const money = owner || fam || (team && permsOf(me).includes("money")); STXD = hasXd(me); STSPK = !!me.speaker; STP = permsOf(me).join();
   if (money) listenSec();
   listen("products", db.collection("products"), snap => { if (owner && !SEEDED && !snap.metadata.fromCache) { SEEDED = true; if (snap.empty) seed(); } });
   listen("packages", db.collection("packages"));
   listen("courses", db.collection("courses"));
   listen("posts", db.collection("posts"));
-  if (team || me.speaker) listen("sem", db.collection("sem"));   // Smart Start money: the team and the speaker
+  if ((team && permsOf(me).includes("sem")) || me.speaker) listen("sem", db.collection("sem"));   // Smart Start money: the team and the speaker
   if (me.role === "doctor" || me.role === "student") {
     D.clinic = clLocal(); const keep = D.clinic.slice();
     UNSUB.push(db.collection("clinic").where("by", "==", me.id).onSnapshot(snap => {
@@ -245,13 +248,15 @@ function startAll(me) {
   if (team) {   // also watch my own account, so a change of type reaches me even if I lose access to the list
     UNSUB.push(db.collection("users").doc(me.id).onSnapshot(d => { const r = d.data(); if (r && (r.role !== STARTED || r.on === false)) { PUB.users = PUB.users || {}; PUB.users[d.id] = r; rebuild("users"); redraw(); } }, () => {}));
     listen("team", db.collection("team"), snap => { if (!snap.metadata.fromCache) TEAMREADY = true; });   // the survey of clinics
-    listen("tx", db.collection("tx")); listen("clients", db.collection("clients")); listen("users", db.collection("users"), () => { if (owner && !REAL) restoreSession(); }); }
+    listen("tx", db.collection("tx")); listen("clients", db.collection("clients")); listen("users", db.collection("users"), snap => { if (owner && !REAL) restoreSession(); if (owner && !snap.metadata.fromCache) permsUp(); }); }
   else { listen("tx", fam ? db.collection("tx") : db.collection("tx").where("by", "==", me.id)); listenMe(db.collection("users").doc(me.id)); }
   if (boss || fam) listen("xdust", db.collection("xdust"));   // XDust car wash: bosses and family see all
   else if (STXD) { listen("xdust", db.collection("xdust").where("by", "==", me.id)); listen("xdust", db.collection("xdust").where("k", "in", ["task", "svc", "step"])); }
   if (money) listen("expenses", db.collection("expenses"));
   if (owner) listen("wolf", db.collection("wolf"));   // the owner's private to-do list and money
 }
+/* Once: older admin and rep accounts get their ticks written down (what their type gave them), so the owner can change them one by one */
+function permsUp() { const old = D.users.filter(u => (u.role === "admin" || u.role === "rep") && u.pv !== 2 && !u.demo); if (!old.length) return; old.forEach(u => { u.perms = permsOf(u); u.pv = 2; }); save(); }
 const PAGES_ROLES = new Set(["owner", "admin", "rep"]);
 /* First time the owner signs in: put the item list online (from this phone's old data if it has any) */
 function seed() {

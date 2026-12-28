@@ -12,9 +12,9 @@ service cloud.firestore {
     function owner() { return role() == 'owner'; }
     function team() { return role() in ['owner', 'admin', 'rep']; }
     function member() { return role() != 'none'; }
-    // what each type can do is fixed by its type: admin sells, approves posts, sees money; rep sells and sees the catalogue
-    function can(p) { return owner() || (role() == 'admin' && p in ['rc', 'posts', 'cat', 'money']) || (role() == 'rep' && p in ['rc', 'cat']); }
-    function boss() { return role() in ['owner', 'admin']; }
+    // what an admin or rep can do: only what the owner ticked for that person (rc sell, cat, map survey, sem course, posts, money, spend, xd car wash money)
+    function can(p) { return owner() || (role() in ['admin', 'rep'] && 'perms' in prof() && p in prof().perms); }
+    function boss() { return owner() || can('xd'); }   // sees all the car wash (team: read only)
     function fam() { return role() == 'family'; }   // parents: see the money summary only
     function xd() { return role() == 'washer'; }   // XDust car wash workers
     function nd() { return request.resource.data; }
@@ -29,7 +29,7 @@ service cloud.firestore {
     match /sec/{id}      { allow read: if can('money') || fam(); allow write: if owner(); }
     match /expenses/{id} {
       allow read: if can('money') || fam();
-      allow create: if owner() || (role() == 'admin' && nd().by == request.auth.uid);   // admins add spends
+      allow create: if owner() || (can('spend') && nd().by == request.auth.uid);   // ticked: add spends
       allow update, delete: if owner();
     }
 
@@ -42,7 +42,7 @@ service cloud.firestore {
     }
 
     // Smart Start course money: the owner writes; the team and the speaker (a doctor marked speaker) read
-    match /sem/{id}      { allow read: if team() || (member() && prof().get('speaker', false) == true); allow write: if owner(); }
+    match /sem/{id}      { allow read: if can('sem') || (member() && prof().get('speaker', false) == true); allow write: if owner(); }
 
     // Saved clinics: the team
     match /clients/{id}  { allow read, write: if team(); }

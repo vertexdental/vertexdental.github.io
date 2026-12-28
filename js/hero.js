@@ -12,7 +12,15 @@ const HAIR_M = ["short", "side", "quiff", "curly", "buzz", "bald"];
 const HAIR_F = ["hijab", "long", "pony", "bun", "bob", "curlyl"];
 const HBEARD = ["none", "stubble", "moustache", "short", "full"];
 const HGLASS = ["none", "round", "square"];
-const HCITY = ["Sulaymaniyah", "Erbil", "Duhok", "Halabja", "Kirkuk", "Ranya", "Kalar", "Chamchamal", "Koya", "Zakho", "Other"];
+/* Cities (29 Dec 2026): we sell and deliver items only in Kurdistan (the Sulaymaniyah, Erbil and Duhok sides);
+   people from other places can still sign up and buy courses. "Other" = outside Kurdistan. */
+const KCITY = [["Sulaymaniyah", ["Sulaymaniyah", "Halabja", "Ranya", "Qaladze", "Dukan", "Kalar", "Chamchamal", "Darbandikhan", "Penjwen", "Said Sadiq"]],
+  ["Erbil", ["Erbil", "Koya", "Shaqlawa", "Soran", "Choman", "Mergasor", "Khabat"]],
+  ["Duhok", ["Duhok", "Zakho", "Amedi", "Akre", "Semel", "Shekhan", "Bardarash"]]];
+const OCITY = ["Kirkuk", "Baghdad", "Mosul", "Basra", "Other"];
+const HCITY = [...KCITY.flatMap(x => x[1]), ...OCITY];
+const inKRG = c => KCITY.some(x => x[1].includes(c));
+const cityOpts = cur => `<option value="">—</option>${KCITY.map(([g, L]) => `<optgroup label="${tr(g)} ✓">${L.map(c => `<option value="${c}" ${cur === c ? "selected" : ""}>${tr(c)}</option>`).join("")}</optgroup>`).join("")}<optgroup label="${tr("Outside Kurdistan (courses only)")}">${OCITY.map(c => `<option value="${c}" ${cur === c ? "selected" : ""}>${tr(c === "Other" ? "Other city" : c)}</option>`).join("")}</optgroup>`;
 const HUNI = ["University of Sulaimani", "Komar University", "Qaiwan International University", "Hawler Medical University", "Tishk International University", "Cihan University", "Knowledge University", "Lebanese French University", "University of Duhok", "Other"];
 
 const hdef = () => ({step:0, role:"doctor", stage:1, sex:"m", skin:1, face:"oval", eyes:"dot", hair:"short", hc:0, beard:"none", glass:"none", col:"blue", name:"", phone:"", bday:"", city:"", uni:"", clinic:"", area:""});
@@ -105,7 +113,7 @@ function hpanel(s) {
     return `<h2>${tr(f ? "Hair or hijab" : "Hair and beard")}</h2>${hopts("hair", f ? HAIR_F : HAIR_M, v => hmini("hair", v))}${hlabel(hj ? "Hijab colour" : "Hair colour")}${hopts("hc", hj ? HSCARF : HHAIR)}${f ? "" : hlabel("Beard") + hopts("beard", HBEARD, v => hmini("beard", v))}`; }
   if (s === "style") return `<h2>${tr("Your favourite colour")}</h2><p class="hsub">${tr("We use it for your clothes and your app.")}</p>${hopts("col", HCOL.map(c => c[1]), null, HCOL.map(c => c[0]))}${hlabel("Glasses")}${hopts("glass", HGLASS, v => hmini("glass", v))}`;
   if (s === "info") return `<h2>${tr("About you")}</h2><div class="hform">${inp("name", "Full name", "text", "", 'autocomplete="name"')}${inp("phone", "Phone", "tel", "0770 123 4567", 'inputmode="tel" dir="ltr" autocomplete="tel"')}${inp("bday", "Birthday", "date", "", 'max="' + new Date().toISOString().slice(0, 10) + '" dir="ltr"')}
-    <label class="f hf">${tr("City")}<select data-i="hin" data-k="city"><option value="">—</option>${HCITY.map(c => `<option value="${c}" ${H.city === c ? "selected" : ""}>${tr(c)}</option>`).join("")}</select></label></div>`;
+    <label class="f hf">${tr("City")}<select data-i="hin" data-k="city">${cityOpts(H.city)}</select></label></div>`;
   if (s === "place") return H.role === "student"
     ? `<h2>${tr("Your university")}</h2><div class="hlist">${HUNI.map(u => `<button type="button" class="hpick" data-a="hset" data-k="uni" data-v="${u}" aria-pressed="${H.uni === u}">🎓 ${tr(u)}</button>`).join("")}</div>`
     : `<h2>${tr("Your clinic")}</h2><div class="hform">${inp("clinic", "Clinic name", "text", tr("Like: Smile Dental Clinic"))}${inp("area", "Area / street", "text", tr("Like: Salim Street"))}</div><button type="button" class="linkbtn hskip" data-a="hset" data-k="clinic" data-v="-">${tr("I don't have a clinic yet")}</button>`;
