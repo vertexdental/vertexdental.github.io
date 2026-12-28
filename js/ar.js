@@ -1236,5 +1236,7 @@ const AR = {
 "Write this number on the receipt.":"اكتب هذا الرقم على الوصل.",
 "Seller":"بائع",
 "Seller: can register people for Smart Start (sees only their own)":"بائع: يسجل أشخاصًا في Smart Start (يرى فقط من سجّلهم)",
-"Register people for the seminar":"سجّل أشخاصًا في السمنار"
+"Register people for the seminar":"سجّل أشخاصًا في السمنار",
+"Sell the Smart Start course (register people)":"بيع دورة Smart Start (تسجيل الأشخاص)",
+"They see only the people they registered.":"يرون فقط الأشخاص الذين سجلوهم."
 };

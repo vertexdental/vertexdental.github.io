@@ -1235,5 +1235,7 @@ const KU = {
 "Write this number on the receipt.":"ئەم ژمارەیە لەسەر وەسڵ بنووسە.",
 "Seller":"فرۆشیار",
 "Seller: can register people for Smart Start (sees only their own)":"فرۆشیار: دەتوانێت خەڵک بۆ Smart Start تۆمار بکات (تەنها هی خۆی دەبینێت)",
-"Register people for the seminar":"خەڵک بۆ سیمینارەکە تۆمار بکە"
+"Register people for the seminar":"خەڵک بۆ سیمینارەکە تۆمار بکە",
+"Sell the Smart Start course (register people)":"فرۆشتنی کۆرسی Smart Start (تۆمارکردنی خەڵک)",
+"They see only the people they registered.":"تەنها ئەو کەسانە دەبینن کە خۆیان تۆماریان کردوون."
 };
