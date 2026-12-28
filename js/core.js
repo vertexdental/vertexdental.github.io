@@ -56,9 +56,10 @@ const packValue = p => p.items.reduce((s, [id, q]) => { const x = prod(id); retu
 const packCost = p => p.items.reduce((s, [id, q]) => { const x = prod(id); return s + (x ? x.cost * q : 0); }, 0);
 const packCount = p => p.items.reduce((s, [, q]) => s + q, 0);
 const unitCost = (k, id) => { const r = ref(k, id); return !r ? 0 : k === "item" ? r.cost : k === "pack" ? packCost(r) : (r.cost || 0); };
-const DEF_PERMS = {admin:["rc", "posts"], rep:["rc", "cat"], washer:["xd"]};
-const permsOf = u => !u ? [] : u.role === "owner" ? ["rc", "posts", "cat", "money"] : Array.isArray(u.perms) ? u.perms : (DEF_PERMS[u.role] || []);
-const hasXd = u => !!u && (u.role === "owner" || u.role === "admin" || permsOf(u).includes("xd"));   // XDust car wash access
+const DEF_PERMS = {admin:["rc", "posts", "cat", "money"], rep:["rc", "cat"], washer:["xd"]};
+/* What each type of account can do is fixed by its type (28 Dec 2026), not ticked one by one */
+const permsOf = u => !u ? [] : u.role === "owner" ? ["rc", "posts", "cat", "money"] : (DEF_PERMS[u.role] || []);
+const hasXd = u => !!u && (u.role === "owner" || u.role === "admin" || u.role === "washer");   // XDust car wash access
 const can = k => k === "xd" ? hasXd(ME) : permsOf(ME).includes(k);
 const isStaff = u => u && (u.role === "owner" || u.role === "admin");
 function avail(k, id) {

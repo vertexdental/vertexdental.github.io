@@ -1150,5 +1150,13 @@ const AR = {
 "No tasks today":"لا مهام اليوم",
 "{0} steps":"{0} خطوات",
 "Services":"الخدمات",
-"{0} services":"{0} خدمات"
+"{0} services":"{0} خدمات",
+"Admin: sells, sees the catalogue and survey, adds spends, sees the month's profit and spends, sees the car wash money, and approves or removes posts.":"المسؤول: يبيع، يرى الكتالوج والمسح، يضيف المصاريف، يرى ربح الشهر والمصاريف، يرى مال المغسلة، ويوافق على المنشورات أو يحذفها.",
+"Rep: sells, sees the catalogue and the survey.":"المندوب: يبيع، يرى الكتالوج والمسح.",
+"Both together":"الاثنان معًا",
+"Older months":"الأشهر السابقة",
+"My sales":"مبيعاتي",
+"Your sales and their status":"مبيعاتك وحالتها",
+"Show the doctors":"اعرضها على الأطباء",
+"Money only":"المال فقط"
 };

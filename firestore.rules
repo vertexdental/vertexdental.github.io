@@ -12,10 +12,11 @@ service cloud.firestore {
     function owner() { return role() == 'owner'; }
     function team() { return role() in ['owner', 'admin', 'rep']; }
     function member() { return role() != 'none'; }
-    function can(p) { return owner() || (team() && p in prof().perms); }
+    // what each type can do is fixed by its type: admin sells, approves posts, sees money; rep sells and sees the catalogue
+    function can(p) { return owner() || (role() == 'admin' && p in ['rc', 'posts', 'cat', 'money']) || (role() == 'rep' && p in ['rc', 'cat']); }
     function boss() { return role() in ['owner', 'admin']; }
     function fam() { return role() == 'family'; }   // parents: see the money summary only
-    function xd() { return boss() || (member() && 'xd' in prof().perms); }   // XDust car wash workers
+    function xd() { return role() == 'washer'; }   // XDust car wash workers
     function nd() { return request.resource.data; }
     function od() { return resource.data; }
 
@@ -26,14 +27,18 @@ service cloud.firestore {
 
     // Costs, profit and spends: the owner, and admins the owner allows to see money
     match /sec/{id}      { allow read: if can('money') || fam(); allow write: if owner(); }
-    match /expenses/{id} { allow read: if can('money') || fam(); allow write: if owner(); }
+    match /expenses/{id} {
+      allow read: if can('money') || fam();
+      allow create: if owner() || (role() == 'admin' && nd().by == request.auth.uid);   // admins add spends
+      allow update, delete: if owner();
+    }
 
     // XDust car wash: workers add washes and spends, tick their tasks, read the wash steps; owner, admins and family see all money
     match /xdust/{id} {
-      allow read: if boss() || fam() || (xd() && (od().by == request.auth.uid || od().k in ['task', 'svc', 'step']));
-      allow create: if xd() && nd().by == request.auth.uid && (boss() || nd().k in ['wash', 'tick', 'spend']);
-      allow update: if boss();
-      allow delete: if boss() || (xd() && od().by == request.auth.uid && od().k == 'tick');
+      allow read: if boss() || fam() || (xd() && (od().by == request.auth.uid || od().k in ['task', 'svc', 'step']));   // admins: read only
+      allow create: if (owner() || xd()) && nd().by == request.auth.uid && (owner() || nd().k in ['wash', 'tick', 'spend']);
+      allow update: if owner();
+      allow delete: if owner() || (xd() && od().by == request.auth.uid && od().k == 'tick');
     }
 
     // Saved clinics: the team
@@ -64,7 +69,7 @@ service cloud.firestore {
       allow read: if signed();
       allow create: if member() && nd().by == request.auth.uid && (can('posts') || nd().status == 'pending');
       allow update: if can('posts') || (member() && nd().status == od().status && nd().by == od().by);
-      allow delete: if owner() || (member() && od().by == request.auth.uid);
+      allow delete: if can('posts') || (member() && od().by == request.auth.uid);   // admins can remove posts
     }
 
     // Receipts and orders

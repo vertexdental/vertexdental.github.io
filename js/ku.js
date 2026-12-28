@@ -1149,5 +1149,13 @@ const KU = {
 "No tasks today":"ئەمڕۆ ئەرک نییە",
 "{0} steps":"{0} هەنگاو",
 "Services":"خزمەتگوزارییەکان",
-"{0} services":"{0} خزمەتگوزاری"
+"{0} services":"{0} خزمەتگوزاری",
+"Admin: sells, sees the catalogue and survey, adds spends, sees the month's profit and spends, sees the car wash money, and approves or removes posts.":"ئەدمین: دەفرۆشێت، کەتەلۆگ و ڕووپێو دەبینێت، خەرجی زیاد دەکات، قازانج و خەرجی مانگ دەبینێت، پارەی شوشتنگا دەبینێت، و پۆستەکان پەسەند یان لادەبات.",
+"Rep: sells, sees the catalogue and the survey.":"نوێنەر: دەفرۆشێت، کەتەلۆگ و ڕووپێو دەبینێت.",
+"Both together":"هەردووکیان پێکەوە",
+"Older months":"مانگەکانی پێشوو",
+"My sales":"فرۆشتنەکانم",
+"Your sales and their status":"فرۆشتنەکانت و دۆخیان",
+"Show the doctors":"پیشانی دکتۆرەکانی بدە",
+"Money only":"تەنها پارە"
 };

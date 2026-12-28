@@ -62,11 +62,12 @@ const thumb = (k, r) => k === "item" && r ? `<img src="${esc(r.img)}" alt="" loa
 const empty = (h, p = "") => `<div class="empty"><h3>${h}</h3>${p ? `<p>${p}</p>` : ""}</div>`;
 const fig = (label, n, cls = "") => `<div class="fig ${cls}"><span>${label}</span><b dir="ltr"><span data-count="${Math.round(n)}">${num(n)}</span> <small>IQD</small></b></div>`;
 const seg = (act, cur, list) => `<div class="seg" role="group">${list.map(([k, l]) => `<button type="button" data-a="${act}" data-v="${k}" aria-pressed="${String(cur) === String(k)}">${l}</button>`).join("")}</div>`;
+const HOMEP = new Set(["o/home", "a/home", "r/home", "f/home"]);   // Home pages in the new look
 const owShop = () => !!ME && ME.role === "owner" && !REAL;   // the owner shops like a real doctor: cart, orders and courses all work
 const hxMode = () => !!ME && custTabs()[0][0] === "home";   // doctors: the Home page leads to every page, so there is no bottom bar
 const hxBack = () => `<a class="hx-back" href="#home" aria-label="${tr("Home")}">${I.back}</a>`;
-const owBack = () => !!ME && ME.role === "owner" && !REAL && route().k === "work" && route().p !== "o/home";
-const head = (title, btn = "") => `<div class="head">${hxMode() && route().k === "store" ? hxBack() : owBack() ? `<a class="hx-back" href="#o/home" aria-label="${tr("Home")}">${I.back}</a>` : ""}<h1>${title}</h1>${btn}</div>`;
+const owBack = () => !!ME && !!PAGES[ME.role] && route().k === "work" && "#" + route().p !== HOME(ME.role);
+const head = (title, btn = "") => `<div class="head">${hxMode() && route().k === "store" ? hxBack() : owBack() ? `<a class="hx-back" href="${HOME(ME.role)}" aria-label="${tr("Home")}">${I.back}</a>` : ""}<h1>${title}</h1>${btn}</div>`;
 function ring(v, t, lg) {
   const p = t > 0 ? Math.min(1, v / t) : 0, r = 40, c = 2 * Math.PI * r;
   return `<div class="ring ${lg ? "lg" : ""}"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="${r}"/><circle class="fg" cx="50" cy="50" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${c.toFixed(1)}" data-off="${(c * (1 - p)).toFixed(1)}" style="${p >= 1 ? "stroke:var(--blue)" : ""}"/></svg><span>${t > 0 ? Math.round(v / t * 100) + "%" : "–"}</span></div>`;
@@ -89,14 +90,14 @@ const okCount = () => waitPosts().length + waitCmts().length + (isOwner() ? wait
 /* ---------- Routing ---------- */
 const NAV = {
   owner:[["o/home","Home","home"],["o/ds","Vertex","tooth",["o/sales","o/sell","o/buy","o/stock","o/data","o/ok","x/map"]],["x/wash","Car wash","car"]],
-  admin:[["a/rc","Receipts","sell",["a/new"]],["a/ok","Approve","ok"],["a/money","Money","data"],["a/cat","Catalogue","book"],["x/map","Survey","map"],["x/wash","Car wash","car"],["shop","Shop","shop"]],
-  rep:[["r/home","My month","target"],["r/new","New receipt","plus"],["r/cat","Catalogue","book"],["x/map","Survey","map"],["x/wash","Car wash","car"],["shop","Shop","shop"]],
+  admin:[["a/home","Home","home"],["a/money","Money","data"],["a/rc","Receipts","sell",["a/new"]],["a/ok","Approve","ok"],["a/cat","Catalogue","book"],["x/map","Survey","map"],["x/wash","Car wash","car"]],
+  rep:[["r/home","Home","home"],["r/mine","My month","target"],["r/new","New receipt","plus"],["r/cat","Catalogue","book"],["x/map","Survey","map"]],
   family:[["f/home","Money","data"]],
   washer:[["x/wash","Car wash","car"]]
 };
-const ALL_PAGES = {owner:["o/home","o/money","o/mkt","o/ds","o/sales","o/sell","o/stock","o/buy","o/ok","o/data","x/map","x/wash"], admin:["a/rc","a/new","a/ok","a/money","a/cat","x/map","x/wash"], rep:["r/home","r/new","r/cat","x/map","x/wash"], family:["f/home"], washer:["x/wash"]};
+const ALL_PAGES = {owner:["o/home","o/money","o/mkt","o/ds","o/sales","o/sell","o/stock","o/buy","o/ok","o/data","x/map","x/wash"], admin:["a/home","a/money","a/rc","a/new","a/ok","a/cat","x/map","x/wash"], rep:["r/home","r/mine","r/new","r/cat","x/map"], family:["f/home"], washer:["x/wash"]};
 const NEEDS = {"a/new":"rc", "r/new":"rc", "a/ok":"posts", "r/cat":"cat", "a/cat":"cat", "a/money":"money", "x/wash":"xd"};   // page -> permission it needs
-const allowed = k => !NEEDS[k] || can(NEEDS[k]) || (k === "x/wash" && !!ME && ME.role === "admin");   // admins always run the car wash too
+const allowed = k => !NEEDS[k] || can(NEEDS[k]);
 const PAGES = new Proxy(ALL_PAGES, {get:(o, r) => o[r] && o[r].filter(allowed)});
 const navOf = r => NAV[r].filter(([k]) => allowed(k));
 const HOME = r => "#" + PAGES[r][0];
@@ -117,7 +118,7 @@ function route() {
   const ok = custTabs().map(t => t[0]);
   return {k:"store", p:ok.includes(h) ? h : ok[0]};
 }
-const VIEWS = {"o/home":() => vOwnerHome(), "o/money":() => vMoney(), "o/mkt":() => vMarketing(), "x/map":vSurvey, "x/wash":vWash, "f/home":vFamily, "o/wolf":vWolf, "a/money":() => head(tr("Money")) + dOver(), "a/cat":() => vCatalogue(), "o/sales":() => (U.ds = "sales", vDS()), "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":() => (U.ds = "stock", vDS()), "o/ds":vDS, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "o/data":() => (U.ds = U.ds === "stock" ? "money" : U.ds, vDS()), "a/rc":vMine, "r/home":vRepHome, "r/cat":vCatalogue};
+const VIEWS = {"o/home":() => vOwnerHome(), "o/money":() => vMoney(), "o/mkt":() => vMarketing(), "x/map":vSurvey, "x/wash":vWash, "f/home":vFamily, "o/wolf":vWolf, "a/money":() => head(tr("Money")) + dOver(), "a/cat":() => vCatalogue(), "o/sales":() => (U.ds = "sales", vDS()), "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":() => (U.ds = "stock", vDS()), "o/ds":vDS, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "o/data":() => (U.ds = U.ds === "stock" ? "money" : U.ds, vDS()), "a/rc":vMine, "r/home":() => vTeamHome(), "a/home":() => vTeamHome(), "r/mine":vRepHome, "a/money":() => vMoney(), "r/cat":vCatalogue};
 
 let lastR = "";
 const VXP = new Set(["o/ds", "o/sales", "o/stock", "o/data", "o/ok", "x/map"]);   // the owner's Vertex part
@@ -141,9 +142,9 @@ function render() {
   if (AUTHHOLD) return;
   if (typeof stockSeed1 === "function") { stockSeed1(); stockSeed2(); txClean1(); }
   const r = route(), app = $("#app");
-  if (r.p !== "shop" && r.p !== "home" && r.p !== "courses" && r.p !== "community" && r.p !== "patients" && r.p !== "planner" && r.p !== "scourses" && r.p !== "stage" && r.p !== "orders" && r.p !== "o/home" && typeof sxApply === "function") sxApply(false);
+  if (r.p !== "shop" && r.p !== "home" && r.p !== "courses" && r.p !== "community" && r.p !== "patients" && r.p !== "planner" && r.p !== "scourses" && r.p !== "stage" && r.p !== "orders" && !HOMEP.has(r.p) && typeof sxApply === "function") sxApply(false);
   const keep = {}; app.querySelectorAll("[data-keep]").forEach(e => { keep[e.dataset.keep] = e.scrollLeft; });
-  const owNo = !!ME && ME.role === "owner" && !REAL && r.k === "work";   // the owner moves from the Home page, so no bottom bar
+  const owNo = !!ME && !!PAGES[ME.role] && r.k === "work";   // the owner moves from the Home page, so no bottom bar
   document.body.classList.toggle("has-dock", r.k !== "auth" && !(r.k === "store" && hxMode()) && !owNo);
   document.body.classList.toggle("no-dock", (r.k === "store" && hxMode()) || owNo);
   if (!READY) { document.body.classList.remove("has-dock"); app.innerHTML = `<div class="splash" role="status"><div class="glow"></div><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="slogo"><span class="ring"></span><span class="ring r2"></span><span class="ic"><img src="img/icon-512.png" alt="Vertex Dental Supply"></span></div><div class="name" dir="ltr"><span style="animation-delay:0.45s">V</span><span style="animation-delay:0.53s">E</span><span style="animation-delay:0.61s">R</span><span style="animation-delay:0.69s">T</span><span style="animation-delay:0.77s">E</span><span style="animation-delay:0.85s">X</span></div><div class="vsub" dir="ltr">DENTAL SUPPLY</div><div class="bar"><i></i></div><div class="tips"><span>${tr("Getting your shop ready…")}</span><span>${tr("Loading the latest prices…")}</span><span>${tr("Almost there…")}</span></div></div>`; lastR = ""; return; }
@@ -178,7 +179,7 @@ function render() {
     const on = e.querySelector('[aria-pressed="true"]');
     if (on) { const a = on.getBoundingClientRect(), b = e.getBoundingClientRect(); if (a.left < b.left || a.right > b.right) e.scrollLeft += (a.left < b.left ? a.left - b.left - 16 : a.right - b.right + 16); }
   });
-  wolfScene(false); pageBg(r); document.documentElement.classList.toggle("wk", r.k === "work" && r.p !== "o/home"); sxApply(!!$("#shopx,#homex,#coursex,#clinicx,#planx,#scoursex,#ownx") || (r.k === "store" && (r.p === "community" || r.p === "orders" || r.p === "stage") && hxMode())); shopInit(); homeInit();
+  wolfScene(false); pageBg(r); document.documentElement.classList.toggle("wk", r.k === "work" && !HOMEP.has(r.p)); sxApply(!!$("#shopx,#homex,#coursex,#clinicx,#planx,#scoursex,#ownx") || (r.k === "store" && (r.p === "community" || r.p === "orders" || r.p === "stage") && hxMode())); shopInit(); homeInit();
   const key = r.k + r.p; if (key !== lastR) { if (lastR) window.scrollTo(0, 0); lastR = key; }
   afterRender();
 }
@@ -313,7 +314,8 @@ function washSum() {
    U.xw: "" (home) · "money" · "tasks" · "guide" · "svc" */
 const xdMonth = i => { const n = new Date(), f = new Date(n.getFullYear(), n.getMonth() - i, 1); return [f, new Date(f.getFullYear(), f.getMonth() + 1, 1)]; };
 function vWash() {
-  const boss = ME.role === "owner" || ME.role === "admin", today = dayK(Date.now()), X = D.xdust, mine = x => boss || x.by === ME.id;
+  if (ME.role === "admin") { U.xw = "money"; return vWashMoney(true); }   // admins: the money only, no changes
+  const boss = ME.role === "owner", today = dayK(Date.now()), X = D.xdust, mine = x => boss || x.by === ME.id;
   const svcs = X.filter(x => x.k === "svc").sort((a, b) => (a.at || 0) - (b.at || 0));
   const tasks = X.filter(x => x.k === "task").sort((a, b) => (a.at || 0) - (b.at || 0)), tDay = tasks.filter(t => t.day === today), tRt = tasks.filter(t => !t.day);
   const steps = X.filter(x => x.k === "step").sort((a, b) => (a.n || 0) - (b.n || 0) || (a.at || 0) - (b.at || 0));
@@ -327,7 +329,8 @@ function vWash() {
   const spRow = w => `<div class="li"><span class="tb">💸</span><div class="tx"><b><bdi>${esc(w.note || "")}</bdi></b><span class="note">${fmtTime(w.at)} · ${esc(w.byName || "")}</span></div><b dir="ltr" class="dn">−${num(w.amount)}</b>${del(w.id)}</div>`;
   const tab = U.xw === "money" && boss ? "money" : ["tasks", "guide"].includes(U.xw) || (U.xw === "svc" && boss) ? U.xw : "";
 
-  if (tab === "money") {
+  if (tab === "money") return vWashMoney(false);
+  if (false) {
     const mi = +U.xm || 0, [f, t] = xdMonth(mi), F = f.getTime(), T = t.getTime(), a = xdIn(F, T).sort((x, y) => y.at - x.at), b = xdOut(F, T).sort((x, y) => y.at - x.at), net = wTot(a) - wSpend(b), ppl = {};
     a.forEach(w => { const k = w.byName || "?"; ppl[k] = ppl[k] || [0, 0]; ppl[k][0]++; ppl[k][1] += +w.price || 0; });
     return `${sub("💰 " + tr("Car wash money"))}
@@ -365,9 +368,24 @@ function vWash() {
   </div>
   ${!boss && myDay.length ? `<h2 class="h2" style="margin-top:18px">${tr("My washes today")}</h2><div class="list">${myDay.map(washRow).join("")}</div>` : ""}</div>`;
 }
+function vWashMoney(ro) {
+  const del = id => ro ? "" : `<button class="x" type="button" data-a="xwdel" data-v="${id}" aria-label="${tr("Delete")}">×</button>`;
+  const washRow = w => `<div class="li"><span class="tb">🚗</span><div class="tx"><b><bdi>${esc(w.svc || tr("Wash"))}</bdi>${w.car ? " · <bdi>" + esc(w.car) + "</bdi>" : ""}</b><span class="note">${fmtTime(w.at)} · ${esc(w.byName || "")}</span></div><b dir="ltr" class="up">+${num(w.price)}</b>${del(w.id)}</div>`;
+  const spRow = w => `<div class="li"><span class="tb">💸</span><div class="tx"><b><bdi>${esc(w.note || "")}</bdi></b><span class="note">${fmtTime(w.at)} · ${esc(w.byName || "")}</span></div><b dir="ltr" class="dn">−${num(w.amount)}</b>${del(w.id)}</div>`;
+  const mi = +U.xm || 0, [f, t] = xdMonth(mi), F = f.getTime(), T = t.getTime(), a = xdIn(F, T).sort((x, y) => y.at - x.at), b = xdOut(F, T).sort((x, y) => y.at - x.at), net = wTot(a) - wSpend(b), ppl = {};
+  a.forEach(w => { const k = w.byName || "?"; ppl[k] = ppl[k] || [0, 0]; ppl[k][0]++; ppl[k][1] += +w.price || 0; });
+  const top = ro ? head("🚗 " + tr("Car wash money")) : `<div class="head"><button class="hx-back" type="button" data-a="xwtab" data-v="" aria-label="${tr("Back")}">${I.back}</button><h1>💰 ${tr("Car wash money")}</h1></div>`;
+  return `${top}
+    <div class="chips" data-keep="xm" style="margin:0 0 14px">${[0, 1, 2, 3, 4, 5].map(k => `<button class="chip" type="button" data-a="xwm" data-v="${k}" aria-pressed="${mi === k}">${fmtMonth(xdMonth(k)[0])}</button>`).join("")}</div>
+    <div class="big">${fig(tr("Net profit"), net, "hero" + (net < 0 ? " neg" : ""))}${fig(tr("Earned") + " · " + a.length + " 🚗", wTot(a))}${fig(tr("Spent"), wSpend(b), "red")}</div>
+    <p class="note" style="margin:6px 0 16px">${tr("Net profit = earned − spent")}</p>
+    ${Object.keys(ppl).length ? `<h2 class="h2">👷 ${tr("Workers")}</h2><div class="list" style="margin-bottom:16px">${Object.entries(ppl).sort((x, y) => y[1][1] - x[1][1]).map(([n, [c, m]]) => `<div class="li"><span class="tb user">${esc(initials(n))}</span><div class="tx"><b>${esc(n)}</b><span class="note">${c} 🚗</span></div><b dir="ltr">${num(m)}</b></div>`).join("")}</div>` : ""}
+    <h2 class="h2">🚗 ${tr("Earned")}</h2>${a.length ? `<div class="list" style="margin-bottom:16px">${a.map(washRow).join("")}</div>` : `<p class="muted">${tr("Nothing yet")}</p>`}
+    <h2 class="h2">💸 ${tr("Spent")}</h2>${b.length ? `<div class="list">${b.map(spRow).join("")}</div>` : `<p class="muted">${tr("Nothing yet")}</p>`}`;
+}
 /* Add earning / Add spend: a small window. The owner and admins can also pick an older day. */
 function xwDlg(k) {
-  const boss = ME.role === "owner" || ME.role === "admin", svcs = D.xdust.filter(x => x.k === "svc").sort((a, b) => (a.at || 0) - (b.at || 0));
+  const boss = ME.role === "owner", svcs = D.xdust.filter(x => x.k === "svc").sort((a, b) => (a.at || 0) - (b.at || 0));
   const day = boss ? `<label class="f">${tr("Day")}<input type="date" name="day" value="${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}" max="${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}"></label>` : "";
   if (k === "wash") { WF.svc = ""; return openDlg(`<form class="dlg" id="washF">${dhead("➕ " + tr("Add earning"))}<div class="in">
     ${svcs.length ? `<div class="chips" style="flex-wrap:wrap">${svcs.map(x => `<button class="chip" type="button" data-a="wsvc2" data-v="${x.id}" aria-pressed="false">${esc(x.name)} · <span dir="ltr">${num(x.price)}</span></button>`).join("")}</div>` : ""}
@@ -393,8 +411,12 @@ const famCard = (cls, logo, name, n) => `<section class="famc ${cls}"><div class
   <div class="fl">${n > 0 ? "✅ " + tr("Profit") : tr("Result")}</div><div class="fv ${n < 0 ? "neg" : ""}" dir="ltr">${n < 0 ? "−" : ""}${num(Math.abs(n))} <small>IQD</small></div></section>`;
 function vFamily() {
   const r = famMonth(som());
-  return `<div class="famh"><h1>${fmtMonth(som())}</h1><button class="btn sm" type="button" data-a="farch">🗂️ ${tr("Archive")}</button></div>
-  ${famCard("vx", "🦷", "Vertex Dental", r.vx)}${famCard("xd", "🚗", "XDust Car Wash", r.xd)}`;
+  const hr = new Date().getHours(), nm = (ME.name || "").split(" ")[0];
+  return `<div id="ownx"><div class="sx-greet"><div class="sx-av"><b>${esc(initials(ME.name))}</b></div><div class="sx-hi"><small>${tr(hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening")} <span class="sx-wave">👋</span></small><b><bdi>${esc(nm)}</bdi></b></div></div>
+  <div class="fm-k">💰 ${tr("Net profit")} · ${fmtMonth(som())}</div>
+  ${[["vx", "🦷", "Vertex Dental", r.vx], ["xd", "🚗", "XDust Car Wash", r.xd]].map(([c, ic, n, v], i) => `<div class="ow-sum fm-c ${c}" style="animation-delay:${.1 + i * .08}s"><span class="hx-k">${ic} ${n}</span><b class="ow-big${v < 0 ? " neg" : ""}" dir="ltr">${v < 0 ? "−" : ""}${num(Math.abs(v))} <small>IQD</small></b></div>`).join("")}
+  <div class="ow-sum fm-c tot" style="animation-delay:.26s"><span class="hx-k">➕ ${tr("Both together")}</span><b class="ow-big" dir="ltr">${num(r.vx + r.xd)} <small>IQD</small></b></div>
+  <button class="fm-arch" type="button" data-a="farch">🗂️ ${tr("Older months")}</button></div>`;
 }
 function famArch() {
   const ms = Array.from({length:12}, (_, i) => addMonths(som(), -(i + 1))), first = Math.min(...D.tx.map(x => x.at), ...D.xdust.map(x => x.at || Date.now()), Date.now());
@@ -488,9 +510,8 @@ function vRepHome() {
   const v = repMonth(ME.id), t = ME.target, left = Math.max(0, t - v), m = som();
   const mine = D.tx.filter(x => x.by === ME.id && x.type === "sale");
   const rk = reps().filter(u => u.on).map(u => [u.id, repMonth(u.id)]).sort((a, b) => b[1] - a[1]), pos = rk.findIndex(x => x[0] === ME.id) + 1;
-  return `<section class="panel hero-rep">${ring(v, t, true)}<div style="flex:1;min-width:170px"><span class="muted b">${fmtMonth(m)}</span><div class="bignum" dir="ltr"><span data-count="${v}">${num(v)}</span> <small>IQD</small></div>
+  return `${head("🎯 " + tr("My month"))}<section class="panel hero-rep">${ring(v, t, true)}<div style="flex:1;min-width:170px"><span class="muted b">${fmtMonth(m)}</span><div class="bignum" dir="ltr"><span data-count="${v}">${num(v)}</span> <small>IQD</small></div>
     <div class="note">${t ? `${tr("Target")}: <span dir="ltr">${moneyT(t)}</span>` : tr("No target yet")}</div>${t ? `<div class="b" style="margin-top:6px">${left ? `${tr("Left")}: <span dir="ltr">${moneyT(left)}</span>` : `<span class="up">🎉 ${tr("Target reached")}</span>`}</div>` : ""}${rk.length > 1 && v > 0 ? `<div class="b" style="margin-top:6px">${["🥇","🥈","🥉"][pos - 1] || "🏅"} ${tr("Rank")}: ${pos} / ${rk.length}</div>` : ""}</div></section>
-  ${can("rc") ? `<a class="btn go wide big-btn" href="#r/new">${I.plus}${tr("New receipt")}</a>` : ""}
   <h2 class="h2">${tr("My receipts")}</h2>${listOf(mine, U.sn)}`;
 }
 
@@ -521,7 +542,7 @@ function catDlg(id) {
 
 /* Sell / Buy receipt editor */
 function vDraft(m) {
-  const sell = m === "sell", d = D2[m], back = sell ? (ME.role === "owner" ? "#o/home" : ME.role === "admin" ? "#a/rc" : "#r/home") : "#o/stock";
+  const sell = m === "sell", d = D2[m], back = sell ? HOME(ME.role) : "#o/stock";
   const top = `<div class="head"><div class="row"><a class="icon" href="${back}" aria-label="${tr("Back")}">${I.back}</a><h1>${sell ? tr("New receipt") : tr("Buy stock")}</h1></div>${sell && !isOwner() ? `<span class="pill p-pending">${tr("Needs owner OK")}</span>` : ""}</div>`;
   if (sell) { const c = client(d.cl); if (!c) return top + clinicPick();
     return `${top}<div class="panel row" style="justify-content:space-between;align-items:center;margin-bottom:12px;padding:12px 14px"><div><div class="note">${tr("Step 2 of 3 · Choose the items")}</div><b>🏥 <bdi>${esc(c.name)}</bdi></b> <span class="note" dir="ltr">${esc(c.phone || "")}</span></div><button class="btn sm" type="button" data-a="dclchg">${tr("Change")}</button></div>
@@ -822,8 +843,8 @@ function userDlg(id) {
       ${u.col ? `<span>🎨 <i class="ucol" style="background:${hcolor(u.col)}"></i></span>` : ""}</div></div>` : ""}
     ${me ? "" : `<div><div class="lbl">${tr("Type")}</div><div class="chips" role="group" style="flex-wrap:wrap">${types.map(([k, l]) => `<button class="chip" type="button" data-a="utype" data-v="${k}" aria-pressed="${u.role === k}">${l}</button>`).join("")}</div></div>`}
     ${u.role === "student" ? `<label class="f">${tr("Stage")}<select name="stage">${STAGES.map(x => `<option value="${x}" ${u.stage === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>` : ""}
-    ${u.role === "admin" || u.role === "rep" ? `<div><div class="lbl">${tr("What can they do?")}</div>${PERMS.filter(x => !x[2] || x[2] === u.role).map(([k, l]) => `<label class="ck"><input type="checkbox" data-i="uperm" data-k="${k}" ${u.perms.includes(k) ? "checked" : ""}> ${tr(l)}</label>`).join("")}
-      <p class="note">${tr("Their receipts always wait for your OK.")}</p></div>` : ""}
+    ${u.role === "admin" ? `<p class="note">${tr("Admin: sells, sees the catalogue and survey, adds spends, sees the month's profit and spends, sees the car wash money, and approves or removes posts.")} ${tr("Their receipts always wait for your OK.")}</p>` : ""}
+    ${u.role === "rep" ? `<p class="note">${tr("Rep: sells, sees the catalogue and the survey.")} ${tr("Their receipts always wait for your OK.")}</p>` : ""}
     ${u.role === "washer" ? `<p class="note">${tr("Sees only the car wash: washes, tasks, spends and how to wash.")}</p>` : ""}
     ${u.role === "family" ? `<p class="note">${tr("Family sees only the money summary: sales, profit, spends and XDust.")}</p>` : ""}
     ${["doctor", "student", "rep"].includes(u.role) ? `<label class="ck"><input type="checkbox" data-i="uperm" data-k="xd" ${u.perms.includes("xd") ? "checked" : ""}> 🚗 ${tr("XDust car wash: add washes and do daily tasks")}</label>` : ""}
@@ -1964,7 +1985,7 @@ document.addEventListener("submit", async e => {
   }
   if (f.id === "washF" || f.id === "wsvcF" || f.id === "wtaskF" || f.id === "wspF" || f.id === "wstepF") {
     const g = n => f.elements[n] ? f.elements[n].value.trim() : "", dy = g("day"), base = {by:ME.id, byName:ME.name, at:dy && dy !== new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10) ? new Date(dy + "T12:00").getTime() : Date.now()};
-    const boss = ME.role === "owner" || ME.role === "admin", inDlg = !!f.closest("dialog");
+    const boss = ME.role === "owner", inDlg = !!f.closest("dialog");
     if (f.id === "washF") { const price = Math.round(+g("price") || 0); if (!price) return toast(tr("Write the money.")); const sv = D.xdust.find(x => x.id === WF.svc);
       if (!boss && D.xdust.some(x => x.k === "step")) { WF.car = g("car"); WF.price = String(price); WF.ok = {}; return washStepsDlg(); }
       D.xdust.push({...base, id:uid("w"), k:"wash", svc:sv ? sv.name : "", car:g("car"), price}); WF.svc = ""; WF.car = ""; WF.price = ""; toast("🚗 ✓"); if (inDlg) closeDlg(); }
