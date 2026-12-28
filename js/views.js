@@ -87,14 +87,14 @@ const okCount = () => waitPosts().length + waitCmts().length + (isOwner() ? wait
 /* ---------- Routing ---------- */
 const NAV = {
   owner:[["o/ds","Vertex","tooth",["o/sales","o/sell","o/buy","o/stock","o/data","o/ok","x/map"]],["x/wash","Car wash","car"]],
-  admin:[["a/rc","Receipts","sell",["a/new"]],["a/ok","Approve","ok"],["a/money","Money","data"],["a/cat","Catalogue","book"],["x/map","Survey","map"],["x/wash","XDust","car"],["shop","Shop","shop"]],
-  rep:[["r/home","My month","target"],["r/new","New receipt","plus"],["r/cat","Catalogue","book"],["x/map","Survey","map"],["x/wash","XDust","car"],["shop","Shop","shop"]],
+  admin:[["a/rc","Receipts","sell",["a/new"]],["a/ok","Approve","ok"],["a/money","Money","data"],["a/cat","Catalogue","book"],["x/map","Survey","map"],["x/wash","Car wash","car"],["shop","Shop","shop"]],
+  rep:[["r/home","My month","target"],["r/new","New receipt","plus"],["r/cat","Catalogue","book"],["x/map","Survey","map"],["x/wash","Car wash","car"],["shop","Shop","shop"]],
   family:[["f/home","Money","data"]],
   washer:[["x/wash","Car wash","car"]]
 };
 const ALL_PAGES = {owner:["o/ds","o/sales","o/sell","o/stock","o/buy","o/ok","o/data","x/map","x/wash"], admin:["a/rc","a/new","a/ok","a/money","a/cat","x/map","x/wash"], rep:["r/home","r/new","r/cat","x/map","x/wash"], family:["f/home"], washer:["x/wash"]};
 const NEEDS = {"a/new":"rc", "r/new":"rc", "a/ok":"posts", "r/cat":"cat", "a/cat":"cat", "a/money":"money", "x/wash":"xd"};   // page -> permission it needs
-const allowed = k => !NEEDS[k] || can(NEEDS[k]);
+const allowed = k => !NEEDS[k] || can(NEEDS[k]) || (k === "x/wash" && !!ME && ME.role === "admin");   // admins always run the car wash too
 const PAGES = new Proxy(ALL_PAGES, {get:(o, r) => o[r] && o[r].filter(allowed)});
 const navOf = r => NAV[r].filter(([k]) => allowed(k));
 const HOME = r => "#" + PAGES[r][0];
