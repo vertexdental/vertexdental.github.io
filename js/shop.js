@@ -20,7 +20,7 @@ const sxPic = p => p.img && !/logo\.jpg/.test(p.img);
 const sxList = () => D.products.filter(p => p.on && p.stock > 0);
 const sxCats = () => ["All", ...new Set(sxList().map(p => p.cat))];
 const sxOffPct = p => Math.round((1 - p.price / p.was) * 100);
-function sxSig() { return [lang, sxTheme(), U.cat, D.products.map(p => p.id + p.on + (p.stock > 0) + p.price + (p.was || 0) + p.img + p.name).join(), D.courses.filter(c => c.on).length].join("|"); }
+function sxSig() { return [lang, sxTheme(), U.cat, D.products.map(p => p.id + p.on + (p.stock > 0) + p.price + (p.was || 0) + p.img + p.name).join(), D.courses.filter(c => c.on).length, D.packages.filter(k => k.offer).map(k => k.id + k.price + k.on).join()].join("|"); }
 const sxPlus = `<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>`, sxCheck = `<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>`;
 const sxAdd = p => `<button class="sx-add" type="button" data-sx="add" data-v="${p.id}" aria-label="${tr("Add")}">${sxPlus}</button>`;
 const sxPal = () => `<button class="sx-ib" type="button" data-sx="pal" aria-label="${tr("Theme")}"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1.1.2-2.2 1.4-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/></svg></button>`;
@@ -43,10 +43,12 @@ function vShopX() {
 
 /* ---------- Home: hello, the offers slider, and the big doors to Shop, Courses, Community and My orders ---------- */
 function hxSlides() {
-  const L = sxList(), off = L.filter(p => p.was > p.price).sort((a, b) => sxOffPct(b) - sxOffPct(a));
-  if (!off.length) return [`<div class="hx-sl"><div class="hx-tx"><span class="hx-k">💙 Vertex</span><b class="hx-h">${tr("Vertex is always here to help you.")}</b><div class="hx-sub">${tr("Our offers will show here.")}</div></div><div class="hx-logo"><img src="img/logo-dark.png" alt=""></div></div>`];
-  return off.map(p => `<div class="hx-sl offer"><div class="hx-tx"><span class="hx-k">🔥 ${tr("Offer")}</span><b class="hx-big" dir="ltr">−${sxOffPct(p)}%</b><div class="hx-nm" dir="ltr">${esc(p.name)}</div>
-    <div class="hx-pr"><s dir="ltr">${num(p.was)}</s>${money(p.price)}</div><button class="hx-btn" type="button" data-sx="add" data-v="${p.id}">${sxPlus}<span>${tr("Add")}</span></button></div><button class="hx-ph sx-im" type="button" data-a="pview" data-v="${p.id}" aria-label="${esc(p.name)}"><img src="${esc(p.img)}" alt=""></button></div>`);
+  const N = typeof ofSlides === "function" ? ofSlides() : [], T = typeof ofTools === "function" ? ofTools : () => "";
+  const made = new Set(D.packages.filter(k => k.offer === "item").map(k => k.ref));
+  const L = sxList(), off = L.filter(p => p.was > p.price && !made.has(p.id)).sort((a, b) => sxOffPct(b) - sxOffPct(a));
+  if (!off.length && !N.length) return [`<div class="hx-sl">${T("")}<div class="hx-tx"><span class="hx-k">💙 Vertex</span><b class="hx-h">${tr("Vertex is always here to help you.")}</b><div class="hx-sub">${tr("Our offers will show here.")}</div></div><div class="hx-logo"><img src="img/logo-dark.png" alt=""></div></div>`];
+  return N.concat(off.map(p => `<div class="hx-sl offer">${T(p.id)}<div class="hx-tx"><span class="hx-k">🔥 ${tr("Offer")}</span><b class="hx-big" dir="ltr">−${sxOffPct(p)}%</b><div class="hx-nm" dir="ltr">${esc(p.name)}</div>
+    <div class="hx-pr"><s dir="ltr">${num(p.was)}</s>${money(p.price)}</div><button class="hx-btn" type="button" data-sx="add" data-v="${p.id}">${sxPlus}<span>${tr("Add")}</span></button></div><button class="hx-ph sx-im" type="button" data-a="pview" data-v="${p.id}" aria-label="${esc(p.name)}"><img src="${esc(p.img)}" alt=""></button></div>`));
 }
 /* an order on its way: shown on Home until it is delivered */
 function hxOrder() {

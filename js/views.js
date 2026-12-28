@@ -282,7 +282,7 @@ function vCourses() {
   if (typeof vCoursesX === "function" && hxMode()) return vCoursesX(); const cs = D.courses.filter(c => c.on && c.aud === "doctor"), o = cs.filter(c => !isGoran(c)); return head(tr("Courses")) + goranBox(cs) + (o.length ? `<h2 class="h2">${tr("More courses")}</h2>` + courseCards(o) : ""); }
 function vStage() {
   const st = ME.role === "student" ? (U.sstage || ME.stage || 1) : (U.sstage || 1);
-  const pk = D.packages.filter(p => p.on && p.stage === st);
+  const pk = D.packages.filter(p => p.on && !p.offer && p.stage === st);
   const cs = D.courses.filter(c => c.on && c.aud === "student" && (!c.stage || c.stage === st));
   return `${head(tr("Stage {0}", st))}
     <div class="chips" data-keep="stg" style="margin-bottom:14px">${STAGES.map(s => `<button class="chip" type="button" data-a="sstage" data-v="${s}" aria-pressed="${st === s}">${tr("Stage {0}", s)}</button>`).join("")}</div>
@@ -477,7 +477,7 @@ function vCatalogue() {
 function catCards() {
   const q = U.cq.trim().toLowerCase();
   if (U.ccat === "Packages") {
-    const ps = D.packages.filter(p => p.on && (!q || p.name.toLowerCase().includes(q)));
+    const ps = D.packages.filter(p => p.on && !p.offer && (!q || p.name.toLowerCase().includes(q)));
     return ps.map(p => `<article class="card"><button class="cover pk" type="button" data-a="kview" data-v="${p.id}"><span>${I.pack}<bdi dir="ltr">${esc(p.name)}</bdi></span></button><div class="bd"><span class="note">${tr("Stage {0}", p.stage)} · ${tr("{0} items", packCount(p))}</span><span class="price">${money(p.price)}</span></div></article>`).join("") || `<div style="grid-column:1/-1">${empty(tr("Nothing found"))}</div>`;
   }
   const list = D.products.filter(p => p.on && (U.ccat === "All" || p.cat === U.ccat) && (!q || p.name.toLowerCase().includes(q)));
@@ -551,7 +551,7 @@ function clinicDlg(id) {
 }
 function draftResults(m, q) {
   const raw = q.trim(); q = raw.toLowerCase(); const sell = m === "sell"; let list = [];
-  if (q) { D.products.filter(p => p.name.toLowerCase().includes(q)).forEach(p => list.push(["item", p])); if (sell) D.packages.filter(p => p.on && p.name.toLowerCase().includes(q)).forEach(p => list.push(["pack", p])); }
+  if (q) { D.products.filter(p => p.name.toLowerCase().includes(q)).forEach(p => list.push(["item", p])); if (sell) D.packages.filter(p => p.on && (!p.offer || p.offer === "pack") && p.name.toLowerCase().includes(q)).forEach(p => list.push(["pack", p])); }
   else if (sell) D.products.filter(p => p.on && p.stock > 0).forEach(p => list.push(["item", p]));
   else D.products.slice().sort((a, b) => a.stock - b.stock).forEach(p => list.push(["item", p]));
   const more = list.length > 30; list = list.slice(0, 30);
@@ -636,7 +636,7 @@ function vStock() {
   else if (U.stab === "items") body = `<div class="pick"><input type="search" data-i="stq" value="${esc(U.stq)}" placeholder="${tr("Search")}" aria-label="${tr("Search")}"><button class="btn" type="button" data-a="iedit" data-v="">${I.plus}${tr("New item")}</button></div><div class="list" id="stl">${stockRows()}</div>`;
   else if (U.stab === "bought") body = listOf(D.tx.filter(t => t.type === "buy"), U.sn);
   else if (U.stab === "packs") body = `<button class="btn" type="button" data-a="kedit" data-v="" style="margin-bottom:12px">${I.plus}${tr("New package")}</button>
-    <div class="list">${D.packages.slice().sort((a, b) => a.stage - b.stage).map(p => `<button class="li" type="button" data-a="kedit" data-v="${p.id}">${thumb("pack")}<div class="tx"><b dir="ltr" class="en">${esc(p.name)}</b><span class="note">${tr("Stage {0}", p.stage)} · ${tr("{0} items", packCount(p))}${p.on ? "" : " · " + tr("Hidden")}</span></div><b dir="ltr">${num(p.price)}</b></button>`).join("")}</div>`;
+    <div class="list">${D.packages.filter(p => !p.offer).sort((a, b) => a.stage - b.stage).map(p => `<button class="li" type="button" data-a="kedit" data-v="${p.id}">${thumb("pack")}<div class="tx"><b dir="ltr" class="en">${esc(p.name)}</b><span class="note">${tr("Stage {0}", p.stage)} · ${tr("{0} items", packCount(p))}${p.on ? "" : " · " + tr("Hidden")}</span></div><b dir="ltr">${num(p.price)}</b></button>`).join("")}</div>`;
   else body = `<button class="btn" type="button" data-a="cedit" data-v="" style="margin-bottom:12px">${I.plus}${tr("New course")}</button>
     ${D.courses.length ? `<div class="list">${D.courses.map(c => `<button class="li" type="button" data-a="cedit" data-v="${c.id}">${thumb("course")}<div class="tx"><b><bdi>${esc(c.title)}</bdi></b><span class="note">${c.aud === "doctor" ? tr("Doctors") : c.stage ? tr("Students") + " · " + tr("Stage {0}", c.stage) : tr("Students")}${c.on ? "" : " · " + tr("Hidden")}</span></div><b dir="ltr">${c.price ? num(c.price) : tr("Free")}</b></button>`).join("")}</div>` : empty(tr("No courses yet"))}`;
   return `<div class="chips" data-keep="stab" style="margin-bottom:12px">${tabs.map(([k, l]) => `<button class="chip" type="button" data-a="stab" data-v="${k}" aria-pressed="${U.stab === k}">${l}</button>`).join("")}</div>${body}`;

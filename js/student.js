@@ -134,7 +134,7 @@ document.addEventListener("submit", e => {
 function vSCourses() {
   const st = ME.stage || 1;
   const cs = D.courses.filter(c => c.on && c.aud === "student" && (!c.stage || c.stage === st));
-  const pk = D.packages.filter(p => p.on && p.stage === st);
+  const pk = D.packages.filter(p => p.on && !p.offer && p.stage === st);
   return `<div id="scoursex">
   <div class="cx-top">${hxBack()}<span>${tr("Student courses")}</span></div>
   <section class="sc-hero"><div class="sc-cap">🎓</div><span class="cx-k">${tr("For dental students")}</span><h1>${tr("Learn more than the lectures")}</h1><p>${tr("Courses and kits for your stage.")}</p></section>
