@@ -64,7 +64,7 @@ function vHomeX() {
   const me = {...hdef(), ...(ME.hero || {}), role:ME.role, sex:ME.sex || "m", col:ME.col || "blue"}, stu = ME.role === "student";
   const pk = [pics[0], pics[Math.floor(pics.length / 3)], pics[Math.floor(pics.length * 2 / 3)]].filter(Boolean);
   const door = (h, cls, ic, t, sub, art, i) => `<a class="hx-door ${cls}" href="#${h}" style="animation-delay:${.14 + i * .07}s"><span class="hx-di">${I[ic]}</span><b>${tr(t)}</b><small>${sub}</small>${art}<span class="hx-go">${I.back}</span></a>`;
-  return a2hs() + `<div id="homex" data-sig="${esc(sxSig() + "|" + od + "|" + D.tx.filter(t => t.by === ME.id).map(t => t.status).join() + "|" + (ME.role === "student" ? hxPlanSub() : ""))}">
+  return a2hs() + `<div id="homex" data-sig="${esc(sxSig() + "|" + od + "|" + D.tx.filter(t => t.by === ME.id).map(t => t.status).join() + "|" + (ME.role === "student" ? hxPlanSub() : ""))}">${typeof owShop === "function" && owShop() ? `<a class="ow-home" href="#o/home">${I.back}<span>${tr("My Home")}</span></a>` : ""}
   <div class="sx-greet"><div class="sx-av">${ME.hero ? heroSVG(me, {mini:true}) : `<b>${esc(initials(ME.name))}</b>`}</div><div class="sx-hi"><small>${hello} <span class="sx-wave">👋</span></small><b><bdi>${esc(nm)}</bdi></b></div>${sxPal()}</div>
   <div class="hx-car" id="hxCar">${S.join("")}</div>${S.length > 1 ? `<div class="hx-dots" id="hxDots">${S.map((x, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : `<div class="hx-dots" id="hxDots"></div>`}
   ${hxOrder()}
@@ -217,8 +217,9 @@ function vOwnerHome() {
     <div class="ow-act"><a class="ow-btn go" href="#o/sell">${I.plus}<span>${tr("New sale")}</span></a><button class="ow-btn red" type="button" data-a="expedit" data-v="">−<span>${tr("Add spend")}</span></button></div></div>
   <div class="hx-doors">
     ${door("o/ds", "wide d-shop", "data", "Stock", tr("Items, buy list and packages"), `<span class="hx-demo">📦</span>`, 0)}
+    ${door("o/mkt", "wide d-comm", "plus", "Marketing", tr("Offers on the slider"), `<span class="hx-demo">📣</span>`, 1)}
     ${door("x/map", "d-course", "map", "Survey", tr("Clinics on the map"), `<span class="hx-demo">🗺️</span>`, 1)}
-    ${door("shop", "d-comm", "shop", "Shop", tr("See it like a doctor"), `<span class="hx-demo">🛍️</span>`, 3)}
+    ${door("shop", "d-comm", "shop", "Shop", tr("Buy for yourself, like a doctor"), `<span class="hx-demo">🛍️</span>`, 3)}
     ${door("x/wash", "wide d-ord", "car", "Car wash", tr("Today: {0} washes", wash.length) + " · " + num(wIn) + " IQD", `<span class="hx-demo">🚗</span>`, 5)}
   </div></div>`;
 }

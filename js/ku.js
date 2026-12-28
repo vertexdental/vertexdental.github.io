@@ -1130,5 +1130,12 @@ const KU = {
 "Write a name and choose 2 items or more.":"ناوێک بنووسە و ٢ کاڵا یان زیاتر هەڵبژێرە.",
 "Offer added":"ئۆفەر زیاد کرا",
 "Offer ended":"ئۆفەر کۆتایی هات",
-"Could not read that photo.":"نەتوانرا وێنەکە بخوێنرێتەوە."
+"Could not read that photo.":"نەتوانرا وێنەکە بخوێنرێتەوە.",
+"Offers on the slider":"ئۆفەرەکان لەسەر سلایدەر",
+"Every offer here shows on the slider of the doctors' and students' Home page.":"هەر ئۆفەرێک لێرە لەسەر سلایدەری پەڕەی سەرەکی دکتۆر و قوتابییەکان دەردەکەوێت.",
+"Offers now":"ئۆفەرەکانی ئێستا",
+"End":"کۆتایی",
+"No offers yet":"هێشتا ئۆفەر نییە",
+"My Home":"پەڕەکەم",
+"Buy for yourself, like a doctor":"بۆ خۆت بکڕە، وەک دکتۆرێک"
 };

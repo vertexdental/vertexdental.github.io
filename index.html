@@ -1443,6 +1443,13 @@ html[dir=rtl] .ow-more svg{transform:none}
 .of-up{display:grid;grid-template-columns:64px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:10px;border-radius:16px;border:1px dashed var(--line);cursor:pointer}
 .of-up img,.of-up>span{grid-row:span 2;width:64px;height:64px;border-radius:14px;object-fit:cover;display:grid;place-items:center;font-size:28px;background:var(--card)}.of-up small{color:var(--soft)}
 .of-kinds small,.of-up small{color:#94a3b8!important}.of-list button>span{text-align:start}.of-tools{top:14px}
+.mk-new{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:60px;border-radius:20px;border:0;background:linear-gradient(135deg,#38bdf8,#6366f1);color:#05111c;font:800 17px inherit;font-family:inherit;cursor:pointer}
+.mk-new svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.mk-list{display:grid;gap:10px}.mk-c{display:flex;align-items:center;gap:12px;padding:12px;border-radius:20px;background:var(--card);border:1px solid var(--line);animation:wkIn .6s cubic-bezier(.22,1,.36,1) both}
+.mk-c img{width:62px;height:62px;border-radius:14px;object-fit:cover;background:#fff;flex:none}.mk-c>div{flex:1;min-width:0;display:grid;gap:2px}
+.mk-c small{color:var(--soft);font-weight:700;font-size:12px}.mk-c b{font-size:15px;line-height:1.3}
+.mk-pr{font-size:14px}.mk-pr s{color:var(--soft)}.mk-pr em{font-style:normal;font-weight:900;color:var(--green)}.mk-pr i{font-style:normal;font-weight:800;color:#fb923c;margin-inline-start:4px}
+.ow-home{display:inline-flex;align-items:center;gap:6px;margin:10px 14px 0;padding:0 14px 0 10px;height:38px;border-radius:99px;background:var(--card);color:var(--ink);font-weight:800;font-size:14px;text-decoration:none;border:1px solid var(--line)}.ow-home svg{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -1459,7 +1466,7 @@ html[dir=rtl] .ow-more svg{transform:none}
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 103;
+const APPV = 104;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -1467,16 +1474,16 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=103"></script>
-<script src="js/ku.js?v=103"></script>
-<script src="js/core.js?v=103"></script>
-<script src="js/views.js?v=103"></script>
-<script src="js/hero.js?v=103"></script>
-<script src="js/shop.js?v=103"></script>
-<script src="js/offers.js?v=103"></script>
-<script src="js/clinic.js?v=103"></script>
-<script src="js/student.js?v=103"></script>
-<script src="js/sky.js?v=103"></script>
-<script src="js/motion.js?v=103"></script>
+<script src="js/ar.js?v=104"></script>
+<script src="js/ku.js?v=104"></script>
+<script src="js/core.js?v=104"></script>
+<script src="js/views.js?v=104"></script>
+<script src="js/hero.js?v=104"></script>
+<script src="js/shop.js?v=104"></script>
+<script src="js/offers.js?v=104"></script>
+<script src="js/clinic.js?v=104"></script>
+<script src="js/student.js?v=104"></script>
+<script src="js/sky.js?v=104"></script>
+<script src="js/motion.js?v=104"></script>
 </body>
 </html>

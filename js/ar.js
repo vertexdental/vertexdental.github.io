@@ -1131,5 +1131,12 @@ const AR = {
 "Write a name and choose 2 items or more.":"اكتب اسمًا واختر مادتين أو أكثر.",
 "Offer added":"تمت إضافة العرض",
 "Offer ended":"انتهى العرض",
-"Could not read that photo.":"تعذّرت قراءة الصورة."
+"Could not read that photo.":"تعذّرت قراءة الصورة.",
+"Offers on the slider":"العروض على السلايدر",
+"Every offer here shows on the slider of the doctors' and students' Home page.":"كل عرض هنا يظهر على سلايدر الصفحة الرئيسية للأطباء والطلاب.",
+"Offers now":"العروض الآن",
+"End":"أنهِ",
+"No offers yet":"لا توجد عروض بعد",
+"My Home":"صفحتي",
+"Buy for yourself, like a doctor":"اشترِ لنفسك مثل الطبيب"
 };

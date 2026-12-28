@@ -62,6 +62,7 @@ const thumb = (k, r) => k === "item" && r ? `<img src="${esc(r.img)}" alt="" loa
 const empty = (h, p = "") => `<div class="empty"><h3>${h}</h3>${p ? `<p>${p}</p>` : ""}</div>`;
 const fig = (label, n, cls = "") => `<div class="fig ${cls}"><span>${label}</span><b dir="ltr"><span data-count="${Math.round(n)}">${num(n)}</span> <small>IQD</small></b></div>`;
 const seg = (act, cur, list) => `<div class="seg" role="group">${list.map(([k, l]) => `<button type="button" data-a="${act}" data-v="${k}" aria-pressed="${String(cur) === String(k)}">${l}</button>`).join("")}</div>`;
+const owShop = () => !!ME && ME.role === "owner" && !REAL;   // the owner shops like a real doctor: cart, orders and courses all work
 const hxMode = () => !!ME && custTabs()[0][0] === "home";   // doctors: the Home page leads to every page, so there is no bottom bar
 const hxBack = () => `<a class="hx-back" href="#home" aria-label="${tr("Home")}">${I.back}</a>`;
 const owBack = () => !!ME && ME.role === "owner" && !REAL && route().k === "work" && route().p !== "o/home";
@@ -93,14 +94,14 @@ const NAV = {
   family:[["f/home","Money","data"]],
   washer:[["x/wash","Car wash","car"]]
 };
-const ALL_PAGES = {owner:["o/home","o/money","o/ds","o/sales","o/sell","o/stock","o/buy","o/ok","o/data","x/map","x/wash"], admin:["a/rc","a/new","a/ok","a/money","a/cat","x/map","x/wash"], rep:["r/home","r/new","r/cat","x/map","x/wash"], family:["f/home"], washer:["x/wash"]};
+const ALL_PAGES = {owner:["o/home","o/money","o/mkt","o/ds","o/sales","o/sell","o/stock","o/buy","o/ok","o/data","x/map","x/wash"], admin:["a/rc","a/new","a/ok","a/money","a/cat","x/map","x/wash"], rep:["r/home","r/new","r/cat","x/map","x/wash"], family:["f/home"], washer:["x/wash"]};
 const NEEDS = {"a/new":"rc", "r/new":"rc", "a/ok":"posts", "r/cat":"cat", "a/cat":"cat", "a/money":"money", "x/wash":"xd"};   // page -> permission it needs
 const allowed = k => !NEEDS[k] || can(NEEDS[k]) || (k === "x/wash" && !!ME && ME.role === "admin");   // admins always run the car wash too
 const PAGES = new Proxy(ALL_PAGES, {get:(o, r) => o[r] && o[r].filter(allowed)});
 const navOf = r => NAV[r].filter(([k]) => allowed(k));
 const HOME = r => "#" + PAGES[r][0];
 function custTabs() {
-  const role = PAGES[ME.role] ? U.view : ME.role, xd = !PAGES[ME.role] && can("xd") ? [["x/wash","XDust","car"]] : [];
+  const role = PAGES[ME.role] ? (owShop() ? "doctor" : U.view) : ME.role, xd = !PAGES[ME.role] && can("xd") ? [["x/wash","XDust","car"]] : [];
   if (role === "doctor") return [...xd, ["home","Home","home"], ["shop","Shop","shop"],["courses","Courses","courses"],["community","Community","community"],["patients","My patients","patients"],["orders","My orders","orders"]];
   return [...xd, ["home","Home","home"], ["shop","Shop","shop"],["scourses","Student courses","courses"],["community","Community","community"],["planner","University planner","planner"],["stage","My stage","stage"],["orders","My orders","orders"]];
 }
@@ -116,7 +117,7 @@ function route() {
   const ok = custTabs().map(t => t[0]);
   return {k:"store", p:ok.includes(h) ? h : ok[0]};
 }
-const VIEWS = {"o/home":() => vOwnerHome(), "o/money":() => vMoney(), "x/map":vSurvey, "x/wash":vWash, "f/home":vFamily, "o/wolf":vWolf, "a/money":() => head(tr("Money")) + dOver(), "a/cat":() => vCatalogue(), "o/sales":() => (U.ds = "sales", vDS()), "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":() => (U.ds = "stock", vDS()), "o/ds":vDS, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "o/data":() => (U.ds = U.ds === "stock" ? "money" : U.ds, vDS()), "a/rc":vMine, "r/home":vRepHome, "r/cat":vCatalogue};
+const VIEWS = {"o/home":() => vOwnerHome(), "o/money":() => vMoney(), "o/mkt":() => vMarketing(), "x/map":vSurvey, "x/wash":vWash, "f/home":vFamily, "o/wolf":vWolf, "a/money":() => head(tr("Money")) + dOver(), "a/cat":() => vCatalogue(), "o/sales":() => (U.ds = "sales", vDS()), "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":() => (U.ds = "stock", vDS()), "o/ds":vDS, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "o/data":() => (U.ds = U.ds === "stock" ? "money" : U.ds, vDS()), "a/rc":vMine, "r/home":vRepHome, "r/cat":vCatalogue};
 
 let lastR = "";
 const VXP = new Set(["o/ds", "o/sales", "o/stock", "o/data", "o/ok", "x/map"]);   // the owner's Vertex part
@@ -167,8 +168,8 @@ function render() {
     if (/sell|new|buy/.test(r.p)) bar = `<div class="bar-act" id="bar">${draftBar(r.p === "o/buy" ? "buy" : "sell")}</div>`;
   } else {
     nav = custTabs().map(([k, l, ic]) => ({href:"#" + k, l, ic, on:k === r.p, n:0}));
-    body = `${PAGES[ME.role] ? `<div class="banner info"><b>${tr("Customer view")}</b>${seg("view", U.view, [["doctor", tr("Doctor")], ["student", tr("Student")]])}<a class="btn sm pri" href="${HOME(ME.role)}">${I.back}${tr("Back")}</a></div>` : ""}${({home:vHomeX, patients:vPatients, planner:vPlanner, scourses:vSCourses, shop:vShop, stage:vStage, courses:vCourses, community:vCommunity, orders:vOrders, "x/wash":vWash}[r.p] || vShop)()}`;
-    if (!PAGES[ME.role] && r.p !== "orders" && r.p !== "x/wash" && (!hxMode() || r.p === "shop" || r.p === "home")) bar = shopBar();
+    body = `${PAGES[ME.role] && !owShop() ? `<div class="banner info"><b>${tr("Customer view")}</b>${seg("view", U.view, [["doctor", tr("Doctor")], ["student", tr("Student")]])}<a class="btn sm pri" href="${HOME(ME.role)}">${I.back}${tr("Back")}</a></div>` : ""}${({home:vHomeX, patients:vPatients, planner:vPlanner, scourses:vSCourses, shop:vShop, stage:vStage, courses:vCourses, community:vCommunity, orders:vOrders, "x/wash":vWash}[r.p] || vShop)()}`;
+    if ((!PAGES[ME.role] || owShop()) && r.p !== "orders" && r.p !== "x/wash" && (!hxMode() || r.p === "shop" || r.p === "home")) bar = shopBar();
   }
   const links = nav.map(x => `<a href="${x.href}" ${x.on ? 'aria-current="page"' : ""}>${I[x.ic]}<span>${tr(x.l)}</span>${x.n ? `<b class="dot">${x.n}</b>` : ""}</a>`).join("");
   app.innerHTML = `${topBar(r.k === "work", links)}<main class="wrap${r.k + r.p !== lastR ? " fade" : ""}">${body}</main>${bar}<nav class="dock" aria-label="${tr("Menu")}">${links}</nav>`;
@@ -182,9 +183,9 @@ function render() {
   afterRender();
 }
 function topBar(work, links) {
-  const n = cartCount(), cust = !PAGES[ME.role];
+  const n = cartCount(), cust = !PAGES[ME.role] || (owShop() && !work);
   return `${REAL ? `<div class="asbar"><span>👁 <b>${esc(ME.name)}</b> · ${roleName(ME.role)}</span><button class="btn sm" type="button" data-a="asback">${I.back}${esc(REAL.name)}</button></div>` : ""}<header class="top ${work ? "room" : ""}"><div class="wrap">
-    <a class="logo${hxMode() || work ? " ldark" : ""}" href="${cust ? "#" + custTabs()[0][0] : HOME(ME.role)}" aria-label="Vertex Dental Supply"><img src="${hxMode() || work ? "img/logo-dark.png" : "img/logo.jpg"}" alt="Vertex Dental Supply"></a>
+    <a class="logo${hxMode() || work ? " ldark" : ""}" href="${cust && !owShop() ? "#" + custTabs()[0][0] : HOME(ME.role)}" aria-label="Vertex Dental Supply"><img src="${hxMode() || work ? "img/logo-dark.png" : "img/logo.jpg"}" alt="Vertex Dental Supply"></a>
     <nav class="tabs" aria-label="${tr("Menu")}">${links}</nav><div style="flex:1"></div>
     <div class="tlang" role="group" aria-label="Language">${LANGS.map(([k]) => `<button type="button" data-a="lang" data-v="${k}" aria-pressed="${lang === k}" lang="${k === "ku" ? "ckb" : k}">${k === "en" ? "EN" : k === "ar" ? "ع" : "کو"}</button>`).join("")}</div>
     ${cust ? `<button class="icon" type="button" data-a="cart" aria-label="${tr("Cart")}">${I.cart}<b ${n ? "" : "hidden"}>${n}</b></button>` : ""}
@@ -1412,7 +1413,7 @@ function menuDlg() {
     ${owner ? `<h3 class="h2" style="margin-top:6px">👁 ${tr("See as")}</h3><div class="asgrid">${D.users.filter(u => u.role !== "owner" && !u.demo && (u.role === "admin" || u.role === "rep" || u.role === "washer")).map(u => `<button class="btn" type="button" data-a="viewas" data-v="${u.id}"><b>${esc(u.name)}</b><small>${roleName(u.role)}</small></button>`).join("")}
       <button class="btn" type="button" data-a="viewdemo" data-v="doctor"><b>${tr("Doctor")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="student"><b>${tr("Student")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="washer"><b>🚗 ${tr("Car wash worker")}</b><small>${tr("Example")}</small></button></div>` : ""}
     <div class="list">
-      ${hxMode() && !PAGES[ME.role] ? `<a class="li" href="#orders" data-a="close">${I.orders}<div class="tx"><b>${tr("My orders")}</b><span>${tr("Your orders and their status")}</span></div></a>` : ""}
+      ${hxMode() && (!PAGES[ME.role] || owShop()) ? `<a class="li" href="#orders" data-a="close">${I.orders}<div class="tx"><b>${tr("My orders")}</b><span>${tr("Your orders and their status")}</span></div></a>` : ""}
       ${staff ? `<a class="li" href="#shop" data-a="close">${I.shop}<div class="tx"><b>${tr("Customer view")}</b></div></a>` : ""}
       ${ME.role === "doctor" || ME.role === "student" ? `<button class="li" type="button" data-a="myhero"><span class="hmenu">${heroSVG({...hdef(), ...(ME.hero || {}), role:ME.role, sex:ME.sex || "m", col:ME.col || "blue"}, {mini:true})}</span><div class="tx"><b>${tr("My character")}</b><span>${tr("Change your face, hair and colour")}</span></div></button>` : ""}
       ${ME.role === "student" ? `<button class="li" type="button" data-a="streq">${I.stage}<div class="tx"><b>${tr("Stage {0}", ME.stage || 1)}</b><span>${ME.stageReq && ME.stageReq.to ? "⏳ " + tr("Waiting for Vertex to approve stage {0}", ME.stageReq.to) : tr("Ask to change your stage")}</span></div></button>` : ""}${false ? `<div class="li">${I.stage}<div class="tx"><b>${tr("Stage")}</b></div><select data-i="mystage" style="width:90px">${STAGES.map(s => `<option value="${s}" ${ME.stage === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>` : ""}
@@ -1571,7 +1572,7 @@ const A = {
   view(v) { U.view = v; const h = location.hash.slice(1); if (!custTabs().some(t => t[0] === h)) location.hash = "#shop"; else render(); },
   cart: cartDlg,
   cadd(v) {
-    if (PAGES[ME.role]) {
+    if (PAGES[ME.role] && !(owShop() && route().k === "store")) {
       const [k2, id2] = v.split(":"); if (k2 === "course") return toast(tr("Sold out"));
       const d = D2.sell, r = ref(k2, id2), ex = d.lines.find(l => l.kind === k2 && l.ref === id2); if (!r) return;
       if (ex) ex.qty++; else d.lines.push({kind:k2, ref:id2, qty:1, price:r.price});

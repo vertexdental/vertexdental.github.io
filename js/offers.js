@@ -12,7 +12,7 @@ const ofMoney = (o, n) => o.cur === "$" ? `<span class="nowrap" dir="ltr">$${num
 const ofMoneyS = (o, n) => o.cur === "$" ? "$" + num(n) : num(n);
 const ofImg = o => o.img || (o.offer === "item" && prod(o.ref) ? prod(o.ref).img : o.offer === "pack" && o.items && o.items[0] && prod(o.items[0][0]) ? prod(o.items[0][0]).img : o.offer === "course" ? "img/course-jassem.jpg?v=2" : "img/logo-dark.png");
 const ofOwner = () => typeof isOwner === "function" && isOwner();
-const ofTools = id => ofOwner() ? `<div class="of-tools"><button type="button" data-of="new" aria-label="${tr("New offer")}">${sxPlus}</button>${id ? `<button type="button" class="of-rm" data-of="rm" data-v="${id}" aria-label="${tr("End offer")}"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>` : ""}</div>` : "";
+const ofTools = id => false ? `<div class="of-tools"><button type="button" data-of="new" aria-label="${tr("New offer")}">${sxPlus}</button>${id ? `<button type="button" class="of-rm" data-of="rm" data-v="${id}" aria-label="${tr("End offer")}"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>` : ""}</div>` : "";
 
 /* the slides */
 function ofSlides() {
@@ -111,3 +111,18 @@ document.addEventListener("change", async e => {
   const f = e.target.files && e.target.files[0]; if (!f) return;
   try { OF.img = await shrinkBig(f); ofDlg(); } catch (_) { toast(tr("Could not read that photo.")); }
 });
+
+/* Marketing: the owner's page for the offers (Home → Marketing) */
+function vMarketing() {
+  const made = new Set(D.packages.filter(k => k.offer === "item").map(k => k.ref));
+  const L = offers().map(o => ({id:o.id, o, kind:o.offer, name:o.offer === "item" && prod(o.ref) ? prod(o.ref).name : o.name, img:ofImg(o), was:o.was, price:o.price}))
+    .concat(D.products.filter(p => p.was > p.price && !made.has(p.id)).map(p => ({id:p.id, o:{cur:"IQD"}, kind:"item", name:p.name, img:p.img, was:p.was, price:p.price})));
+  const kn = {item:"🦷 " + tr("One item"), pack:"📦 " + tr("Many items"), course:"🎓 " + tr("A course")};
+  return `${head("📣 " + tr("Marketing"))}
+  <p class="note" style="margin:-6px 0 14px">${tr("Every offer here shows on the slider of the doctors' and students' Home page.")}</p>
+  <button class="mk-new" type="button" data-of="new">${sxPlus}<span>${tr("New offer")}</span></button>
+  <h2 class="h2" style="margin-top:20px">${tr("Offers now")} · ${L.length}</h2>
+  ${L.length ? `<div class="mk-list">${L.map((x, i) => `<article class="mk-c" style="animation-delay:${.05 + i * .05}s"><img src="${esc(x.img || "img/logo-dark.png")}" alt=""><div><small>${kn[x.kind] || ""}${x.kind === "pack" ? " · " + tr("{0} items together", (x.o.items || []).length) : ""}</small><b dir="auto">${esc(x.name || "")}</b>
+    <span class="mk-pr"><s dir="ltr">${ofMoneyS(x.o, x.was)}</s> <em dir="ltr">${ofMoneyS(x.o, x.price)}</em> <i>−${Math.round((1 - x.price / x.was) * 100)}%</i></span></div>
+    <button class="btn no sm" type="button" data-of="rm" data-v="${x.id}">${tr("End")}</button></article>`).join("")}</div>` : `<div class="cl-empty">📣 ${tr("No offers yet")}</div>`}`;
+}
