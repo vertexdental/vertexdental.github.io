@@ -72,7 +72,7 @@ function vHomeX() {
     ${door("shop", "wide d-shop", "shop", "Shop", tr("{0} products", L.length), `<span class="hx-stack">${pk.map(p => `<i><img src="${esc(p.img)}" alt=""></i>`).join("")}</span>`, 0)}
     ${stu ? door("scourses", "d-course d-sc", "courses", "Student courses", tr("Courses and kits for your stage"), `<span class="hx-demo">🎓</span>`, 1) : door("courses", "d-course", "courses", "Courses", tr("Your door to the dental world"), `<img class="hx-dimg" src="img/course-jassem.jpg?v=2" alt="">`, 1)}
     ${door("community", "d-comm", "community", "Community", tr(stu ? "Talk with students and doctors" : "Talk with other doctors"), `<span class="hx-demo">💬</span>`, 2)}
-    ${stu ? door("planner", "wide d-ord d-plan", "planner", "University planner", hxPlanSub(), `<span class="hx-demo">📚</span>`, 3) : door("patients", "wide d-ord", "patients", "My patients", tr("Appointments and patient history"), `<span class="hx-demo">🗓️</span>`, 3)}
+    ${stu ? door("planner", "wide d-ord d-plan", "planner", "University planner", hxPlanSub(), `<span class="hx-demo">📚</span>`, 3) : door("patients", "wide d-ord", "patients", "My patients", tr("Appointments and patient history"), `<span class="hx-demo">🗓️</span>`, 3)}${!stu && ME.speaker && typeof semCalc === "function" ? door("mycourse", "wide d-course", "courses", "My course money", tr("Your 20%") + ": $" + num(semCalc().spk), `<span class="hx-demo">🎤</span>`, 4) : ""}
   </div></div>`;
 }
 /* the offers slider: the phone's own smooth swipe; it moves on by itself every 5 s, and waits while the finger is on it */
@@ -217,6 +217,7 @@ function vOwnerHome() {
     <div class="ow-act"><a class="ow-btn go" href="#o/sell">${I.plus}<span>${tr("New sale")}</span></a><button class="ow-btn red" type="button" data-a="expedit" data-v="">−<span>${tr("Add spend")}</span></button></div></div>
   <div class="hx-doors">
     ${door("o/ds", "wide d-shop", "data", "Stock", tr("Items, buy list and packages"), `<span class="hx-demo">📦</span>`, 0)}
+    ${door("x/sem", "wide d-course", "courses", "Smart Start", tr("Course buyers and money"), `<span class="hx-demo">🎓</span>`, 1)}
     ${door("o/mkt", "wide d-comm", "plus", "Marketing", tr("Offers on the slider"), `<span class="hx-demo">📣</span>`, 1)}
     ${door("x/map", "d-course", "map", "Survey", tr("Clinics on the map"), `<span class="hx-demo">🗺️</span>`, 1)}
     ${door("shop", "d-comm", "shop", "Shop", tr("Buy for yourself, like a doctor"), `<span class="hx-demo">🛍️</span>`, 3)}
@@ -239,6 +240,7 @@ function vTeamHome() {
     ${door(adm ? "a/rc" : "r/mine", "wide d-shop", "sell", adm ? "Receipts" : "My receipts", tr("Your sales and their status"), "🧾", 0)}
     ${door(adm ? "a/cat" : "r/cat", "d-course", "book", "Catalogue", tr("Show the doctors"), "📚", 1)}
     ${door("x/map", "d-comm", "map", "Survey", tr("Clinics on the map"), "🗺️", 2)}
+    ${door("x/sem", "wide d-course", "courses", "Smart Start", tr("Course buyers and money"), "🎓", 3)}
     ${adm ? door("a/ok", "d-comm", "ok", "Posts", n ? tr("{0} waiting", n) : tr("All clear"), "💬", 3) + door("x/wash", "d-ord", "car", "Car wash", tr("Money only"), "🚗", 4) : ""}
   </div></div>`;
 }

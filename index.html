@@ -1456,6 +1456,14 @@ html[dir=rtl] .ow-more svg{transform:none}
 .fm-c{display:block}.fm-c.vx{background:linear-gradient(135deg,#1d4ed8cc,#4f46e5cc)}.fm-c.xd{background:linear-gradient(135deg,#ea580ccc,#db2777cc)}.fm-c.tot{background:linear-gradient(135deg,#059669cc,#0e7490cc)}
 .fm-c{color:#fff;border:0}.fm-c .hx-k{color:#ffffffd9}.fm-c .ow-big{margin:6px 0 0!important}.fm-c .ow-big small{color:#ffffffb3}
 .fm-arch{display:block;margin:16px auto 30px;height:46px;padding:0 22px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:800 15px inherit;font-family:inherit;cursor:pointer}
+.sm-hero{display:grid;gap:4px;padding:20px;border-radius:28px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#05111c;animation:sxIn .7s cubic-bezier(.22,1,.36,1) both}
+.sm-hero span{font-weight:800;font-size:14px;opacity:.8}.sm-hero b{font-size:38px;font-weight:900;letter-spacing:-.02em}.sm-hero small{font-size:12.5px;font-weight:700;opacity:.75;line-height:1.5}
+.sm-add{width:100%;margin-top:10px}
+.sm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.sm-c{display:grid;gap:2px;padding:14px;border-radius:22px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-align:start;font:inherit;animation:sxIn .7s cubic-bezier(.22,1,.36,1) both}
+.sm-c span{font-size:13px;font-weight:800;color:var(--mut)}.sm-c b{font-size:22px;font-weight:900}.sm-c small{font-size:12px;color:var(--mut)}
+.sm-c.spk{background:linear-gradient(135deg,#f59e0b33,#ea580c33)}.sm-c.chair{cursor:pointer}
+html.shopx #semx{padding:0 14px 30px}html.wk #semx{padding:0 0 30px}
 </style>
 </head>
 <body>
@@ -1472,7 +1480,7 @@ html[dir=rtl] .ow-more svg{transform:none}
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 107;
+const APPV = 108;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -1480,16 +1488,17 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=107"></script>
-<script src="js/ku.js?v=107"></script>
-<script src="js/core.js?v=107"></script>
-<script src="js/views.js?v=107"></script>
-<script src="js/hero.js?v=107"></script>
-<script src="js/shop.js?v=107"></script>
-<script src="js/offers.js?v=107"></script>
-<script src="js/clinic.js?v=107"></script>
-<script src="js/student.js?v=107"></script>
-<script src="js/sky.js?v=107"></script>
-<script src="js/motion.js?v=107"></script>
+<script src="js/ar.js?v=108"></script>
+<script src="js/ku.js?v=108"></script>
+<script src="js/core.js?v=108"></script>
+<script src="js/views.js?v=108"></script>
+<script src="js/hero.js?v=108"></script>
+<script src="js/shop.js?v=108"></script>
+<script src="js/offers.js?v=108"></script>
+<script src="js/sem.js?v=108"></script>
+<script src="js/clinic.js?v=108"></script>
+<script src="js/student.js?v=108"></script>
+<script src="js/sky.js?v=108"></script>
+<script src="js/motion.js?v=108"></script>
 </body>
 </html>
