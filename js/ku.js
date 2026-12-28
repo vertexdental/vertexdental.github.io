@@ -1101,5 +1101,6 @@ const KU = {
 "{0} waiting":"{0} چاوەڕێن",
 "Clinics on the map":"کلینیکەکان لەسەر نەخشە",
 "See it like a doctor":"وەک دکتۆرێک ببینە",
-"Today: {0} washes":"ئەمڕۆ: {0} شوشتن"
+"Today: {0} washes":"ئەمڕۆ: {0} شوشتن",
+"Notifications":"ئاگادارکردنەوەکان"
 };

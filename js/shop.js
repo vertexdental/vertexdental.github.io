@@ -207,18 +207,17 @@ function vOwnerHome() {
   const now = Date.now(), hr = new Date().getHours(), td = stats(sod().getTime(), now + 1), mo = stats(som().getTime(), now + 1), n = okCount();
   const hello = tr(hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening"), nm = (ME.name || "").split(" ")[0];
   const dk = dayK(now), wash = D.xdust.filter(x => x.k === "wash" && dayK(x.at) === dk), wIn = wTot(wash);
+  const bd = typeof bdayList === "function" ? bdayList(1).length : 0, bell = n + bd;
   const door = (h, cls, ic, t, sub, art, i) => `<a class="hx-door ${cls}" href="#${h}" style="animation-delay:${.14 + i * .07}s"><span class="hx-di">${I[ic]}</span><b>${tr(t)}</b><small>${sub}</small>${art}<span class="hx-go">${I.back}</span></a>`;
   return `<div id="ownx">
-  <div class="sx-greet"><div class="sx-av"><b>${esc(initials(ME.name))}</b></div><div class="sx-hi"><small>${hello} <span class="sx-wave">👋</span></small><b><bdi>${esc(nm)}</bdi></b></div>${sxPal()}</div>
+  <div class="sx-greet"><div class="sx-av"><b>${esc(initials(ME.name))}</b></div><div class="sx-hi"><small>${hello} <span class="sx-wave">👋</span></small><b><bdi>${esc(nm)}</bdi></b></div><a class="sx-ib ow-bell${bell ? " on" : ""}" href="#o/ok" aria-label="${tr("Notifications")}"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>${bell ? `<em>${bell}</em>` : ""}</a>${sxPal()}</div>
   <a class="ow-sum" href="#o/ds"><span class="hx-k">📊 ${tr("Today")}</span><b class="ow-big" dir="ltr">${num(td.sales)} <small>IQD</small></b>
     <div class="ow-row"><span><i>${tr("This month")}</i><b dir="ltr">${num(mo.sales)}</b></span><span><i>${tr("Waiting")}</i><b>${n}</b></span><span><i>🚗 ${tr("Car wash")}</i><b dir="ltr">${num(wIn)}</b></span></div></a>
-  ${bdayBanner()}
   <div class="hx-doors">
     ${door("o/ds", "wide d-shop", "data", "Dashboard", tr("Sales, money, stock and spends"), `<span class="hx-demo">📊</span>`, 0)}
     ${door("o/sell", "d-course", "plus", "New sale", tr("Make a receipt"), `<span class="hx-demo">🧾</span>`, 1)}
-    ${door("o/ok", "d-comm" + (n ? " ow-hot" : ""), "ok", "Approve", n ? tr("{0} waiting", n) : tr("All clear"), `<span class="hx-demo">${n ? `<em class="ow-n">${n}</em>` : "✅"}</span>`, 2)}
-    ${door("x/map", "d-course", "map", "Survey", tr("Clinics on the map"), `<span class="hx-demo">🗺️</span>`, 3)}
-    ${door("shop", "d-comm", "shop", "Shop", tr("See it like a doctor"), `<span class="hx-demo">🛍️</span>`, 4)}
+    ${door("x/map", "d-comm", "map", "Survey", tr("Clinics on the map"), `<span class="hx-demo">🗺️</span>`, 2)}
+    ${door("shop", "wide d-course", "shop", "Shop", tr("See it like a doctor"), `<span class="hx-demo">🛍️</span>`, 3)}
     ${door("x/wash", "wide d-ord", "car", "Car wash", tr("Today: {0} washes", wash.length) + " · " + num(wIn) + " IQD", `<span class="hx-demo">🚗</span>`, 5)}
   </div></div>`;
 }

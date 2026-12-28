@@ -164,7 +164,6 @@ function render() {
   if (r.k === "work") {
     nav = navOf(ME.role).map(([k, l, ic, sub = []]) => ({href:"#" + k, l, ic, on:k === r.p || sub.includes(r.p), n:k.endsWith("/ok") || k === "o/ds" ? okCount() : 0}));
     body = VIEWS[r.p]();
-    if (ME.role === "owner" && VXP.has(r.p) && r.p !== "o/ok") body = bdayBanner() + body;
     if (/sell|new|buy/.test(r.p)) bar = `<div class="bar-act" id="bar">${draftBar(r.p === "o/buy" ? "buy" : "sell")}</div>`;
   } else {
     nav = custTabs().map(([k, l, ic]) => ({href:"#" + k, l, ic, on:k === r.p, n:0}));
@@ -662,8 +661,9 @@ function vApprove() {
   const live = D.posts.filter(p => p.status === "approved").sort((a, b) => b.at - a.at).slice(0, 15);
   const sr = owner ? stReqs() : [], all = rc.length + od.length + ps.length + cm.length + sr.length;
   const tabs = owner ? `<div class="chips" data-keep="atab" style="margin-bottom:14px"><button class="chip" type="button" data-a="aptab" data-v="ok" aria-pressed="${U.aptab !== "people"}">✅ ${tr("Approve")}${all ? ` <span class="pill p-pending">${all}</span>` : ""}</button><button class="chip" type="button" data-a="aptab" data-v="people" aria-pressed="${U.aptab === "people"}">👥 ${tr("People")}</button></div>` : "";
-  if (owner && U.aptab === "people") return head(tr("Approve")) + tabs + dTeam();
-  return `${head(tr("Approve"))}${tabs}
+  const nh = owner ? head("🔔 " + tr("Notifications")) + bdayBanner() : head(tr("Approve"));
+  if (owner && U.aptab === "people") return nh + tabs + dTeam();
+  return `${nh}${tabs}
   ${all ? "" : `<div class="allok">${I.ok}<b>${tr("All clear")}</b></div>`}
   ${sec(tr("Receipts"), rc.length, rc.map(t => `<article class="ocard"><div class="row" style="justify-content:space-between"><div><b dir="ltr">${t.id}</b> · <b>${esc((user(t.by) || {}).name || "")}</b><div class="note">${fmtTime(t.at)}${t.party ? ` · <bdi>${esc(t.party)}</bdi>` : ""}</div></div>${pill(t.status)}</div>
       <div class="olines">${t.lines.map(l => `<div><span dir="ltr" class="en">${l.qty} × ${esc(l.name)}</span><span dir="ltr">${num(l.qty * l.price)}</span></div>`).join("")}${t.disc ? `<div><span>${tr("Discount")}</span><span class="dn" dir="ltr">−${num(t.disc)}</span></div>` : ""}</div>

@@ -1416,6 +1416,10 @@ html.wk .vxbar .chip,html.wk [data-keep=dstab] .chip{justify-content:center;padd
 #ownx .hx-doors{margin-top:14px}
 .ow-n{font-style:normal;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#f97316,#ef4444);color:#fff;font-size:30px;font-weight:900;box-shadow:0 10px 30px #ef444466}
 #ownx{padding-bottom:30px}
+.ow-bell{position:relative;margin-inline-end:8px;text-decoration:none}.ow-bell svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ow-bell em{position:absolute;top:-4px;inset-inline-end:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#ef4444;color:#fff;font:800 11.5px/20px system-ui;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+.ow-bell.on svg{animation:owRing 4s ease-in-out infinite;transform-origin:50% 10%}
+@keyframes owRing{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(9deg)}94%{transform:rotate(-7deg)}97%{transform:rotate(3deg)}}
 </style>
 </head>
 <body>
@@ -1432,7 +1436,7 @@ html.wk .vxbar .chip,html.wk [data-keep=dstab] .chip{justify-content:center;padd
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 98;
+const APPV = 99;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -1440,15 +1444,15 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=98"></script>
-<script src="js/ku.js?v=98"></script>
-<script src="js/core.js?v=98"></script>
-<script src="js/views.js?v=98"></script>
-<script src="js/hero.js?v=98"></script>
-<script src="js/shop.js?v=98"></script>
-<script src="js/clinic.js?v=98"></script>
-<script src="js/student.js?v=98"></script>
-<script src="js/sky.js?v=98"></script>
-<script src="js/motion.js?v=98"></script>
+<script src="js/ar.js?v=99"></script>
+<script src="js/ku.js?v=99"></script>
+<script src="js/core.js?v=99"></script>
+<script src="js/views.js?v=99"></script>
+<script src="js/hero.js?v=99"></script>
+<script src="js/shop.js?v=99"></script>
+<script src="js/clinic.js?v=99"></script>
+<script src="js/student.js?v=99"></script>
+<script src="js/sky.js?v=99"></script>
+<script src="js/motion.js?v=99"></script>
 </body>
 </html>

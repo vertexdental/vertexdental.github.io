@@ -1102,5 +1102,6 @@ const AR = {
 "{0} waiting":"{0} بالانتظار",
 "Clinics on the map":"العيادات على الخريطة",
 "See it like a doctor":"شاهده كطبيب",
-"Today: {0} washes":"اليوم: {0} غسلة"
+"Today: {0} washes":"اليوم: {0} غسلة",
+"Notifications":"الإشعارات"
 };
