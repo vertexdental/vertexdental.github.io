@@ -1185,5 +1185,6 @@ const AR = {
 "You earned":"ربحت",
 "Badge":"الباج",
 "Receipt no.":"رقم الوصل",
-"Badge no.":"رقم الباج"
+"Badge no.":"رقم الباج",
+"Speaker":"محاضر"
 };

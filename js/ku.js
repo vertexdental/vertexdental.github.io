@@ -1184,5 +1184,6 @@ const KU = {
 "You earned":"ئەوەی قازانجت کرد",
 "Badge":"باج",
 "Receipt no.":"ژمارەی وەسڵ",
-"Badge no.":"ژمارەی باج"
+"Badge no.":"ژمارەی باج",
+"Speaker":"وتاربێژ"
 };

@@ -185,7 +185,7 @@ function render() {
 }
 function topBar(work, links) {
   const n = cartCount(), cust = !PAGES[ME.role] || (owShop() && !work);
-  return `${REAL ? `<div class="asbar"><span>👁 <b>${esc(ME.name)}</b> · ${roleName(ME.role)}</span><button class="btn sm" type="button" data-a="asback">${I.back}${esc(REAL.name)}</button></div>` : ""}<header class="top ${work ? "room" : ""}"><div class="wrap">
+  return `${REAL ? `<div class="asbar"><span>👁 <b>${esc(ME.name)}</b> · ${ME.speaker ? "🎤 " + tr("Speaker") : roleName(ME.role)}</span><button class="btn sm" type="button" data-a="asback">${I.back}${esc(REAL.name)}</button></div>` : ""}<header class="top ${work ? "room" : ""}"><div class="wrap">
     <a class="logo${hxMode() || work ? " ldark" : ""}" href="${cust && !owShop() ? "#" + custTabs()[0][0] : HOME(ME.role)}" aria-label="Vertex Dental Supply"><img src="${hxMode() || work ? "img/logo-dark.png" : "img/logo.jpg"}" alt="Vertex Dental Supply"></a>
     <nav class="tabs" aria-label="${tr("Menu")}">${links}</nav><div style="flex:1"></div>
     <div class="tlang" role="group" aria-label="Language">${LANGS.map(([k]) => `<button type="button" data-a="lang" data-v="${k}" aria-pressed="${lang === k}" lang="${k === "ku" ? "ckb" : k}">${k === "en" ? "EN" : k === "ar" ? "ع" : "کو"}</button>`).join("")}</div>
@@ -1457,7 +1457,7 @@ function menuDlg() {
   const li = (a, ic, label, v = "", cls = "") => `<button class="li ${cls}" type="button" data-a="${a}" data-v="${v}">${I[ic]}<div class="tx"><b>${label}</b></div></button>`;
   openDlg(`<div class="dlg menu">${dhead(esc(ME.name))}<div class="in"><p class="muted">${roleName(ME.role)}${ME.role === "student" ? " · " + tr("Stage {0}", ME.stage) : ""} · <span dir="ltr">${esc(ME.email)}</span></p>
     ${hxMode() ? "" : langBtns()}
-    ${owner ? `<h3 class="h2" style="margin-top:6px">👁 ${tr("See as")}</h3><div class="asgrid">${D.users.filter(u => u.role !== "owner" && !u.demo && (u.role === "admin" || u.role === "rep" || u.role === "washer")).map(u => `<button class="btn" type="button" data-a="viewas" data-v="${u.id}"><b>${esc(u.name)}</b><small>${roleName(u.role)}</small></button>`).join("")}
+    ${owner ? `<h3 class="h2" style="margin-top:6px">👁 ${tr("See as")}</h3><div class="asgrid">${D.users.filter(u => u.role !== "owner" && !u.demo && (u.role === "admin" || u.role === "rep" || u.role === "washer" || u.role === "family" || (u.role === "doctor" && u.speaker))).map(u => `<button class="btn" type="button" data-a="viewas" data-v="${u.id}"><b>${esc(u.name)}</b><small>${u.speaker ? "🎤 " + tr("Speaker") : roleName(u.role)}</small></button>`).join("")}
       <button class="btn" type="button" data-a="viewdemo" data-v="doctor"><b>${tr("Doctor")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="student"><b>${tr("Student")}</b><small>${tr("Example")}</small></button><button class="btn" type="button" data-a="viewdemo" data-v="washer"><b>🚗 ${tr("Car wash worker")}</b><small>${tr("Example")}</small></button></div>` : ""}
     <div class="list">
       ${hxMode() && (!PAGES[ME.role] || owShop()) ? `<a class="li" href="#orders" data-a="close">${I.orders}<div class="tx"><b>${tr("My orders")}</b><span>${tr("Your orders and their status")}</span></div></a>` : ""}
@@ -1594,7 +1594,7 @@ const A = {
   async vsend(v, b) { b.disabled = true; try { await sendCheck(); toast(tr("Sent. Check your email.")); } catch (e) { toast(authErr(e)); } b.disabled = false; },
   async forgot(v, b) { const e = $("#authF").elements.email.value.trim(); U.aem = e; U.aok = ""; if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { U.err = tr("Write your email first, then tap Forgot password."); render(); return; }
     if (b) { b.disabled = true; b.textContent = "…"; } const err = await resetPw(e); U.err = err; U.aok = err ? "" : e.toLowerCase(); render(); },
-  viewas(v) { const u = user(v); if (!u || !isOwner()) return; REAL = ME; ME = u; try { localStorage.setItem(KEY + "-as", u.id); } catch {} U.sn = 40; loadCart(); closeDlg(); location.hash = PAGES[u.role] ? HOME(u.role) : "#shop"; render(); toast("👁 " + u.name); },
+  viewas(v) { const u = user(v); if (!u || !isOwner()) return; REAL = ME; ME = u; try { localStorage.setItem(KEY + "-as", u.id); } catch {} U.sn = 40; loadCart(); closeDlg(); location.hash = PAGES[u.role] ? HOME(u.role) : u.speaker ? "#mycourse" : "#home"; render(); toast("👁 " + u.name); },
   viewdemo(v) {
     const id = "u-demo-" + v; let u = user(id);
     if (!u) { u = {id, name:v === "doctor" ? "Example Doctor" : v === "washer" ? "Example Car wash worker" : "Example Student", perms:v === "washer" ? ["xd"] : [], email:id + "@example", phone:"", role:v, stage:v === "student" ? 1 : 0, target:0, on:true, demo:true, at:Date.now()}; D.users.push(u); save(); }
