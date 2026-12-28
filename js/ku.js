@@ -1095,5 +1095,11 @@ const KU = {
 "Or come to the hall":"یان وەرە بۆ هۆڵەکە",
 "Saturday 23 January 2027":"شەممە 23ی کانوونی دووەمی 2027",
 "Book with our reps: Dr Alan, Dr Omer, Dr Aso":"لای نوێنەرەکانمان بگرە: د. ئالان، د. عومەر، د. ئاسۆ",
-"Dashboard":"داشبۆرد"
+"Dashboard":"داشبۆرد",
+"Sales, money, stock and spends":"فرۆشتن، پارە، کۆگا و خەرجی",
+"Make a receipt":"وەسڵێک دروست بکە",
+"{0} waiting":"{0} چاوەڕێن",
+"Clinics on the map":"کلینیکەکان لەسەر نەخشە",
+"See it like a doctor":"وەک دکتۆرێک ببینە",
+"Today: {0} washes":"ئەمڕۆ: {0} شوشتن"
 };

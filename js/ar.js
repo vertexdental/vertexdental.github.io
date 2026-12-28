@@ -1096,5 +1096,11 @@ const AR = {
 "Or come to the hall":"أو احضر في القاعة",
 "Saturday 23 January 2027":"السبت 23 كانون الثاني 2027",
 "Book with our reps: Dr Alan, Dr Omer, Dr Aso":"احجز عند مندوبينا: د. ئالان، د. عمر، د. آسو",
-"Dashboard":"لوحة التحكم"
+"Dashboard":"لوحة التحكم",
+"Sales, money, stock and spends":"المبيعات والمال والمخزون والمصاريف",
+"Make a receipt":"اعمل وصلًا",
+"{0} waiting":"{0} بالانتظار",
+"Clinics on the map":"العيادات على الخريطة",
+"See it like a doctor":"شاهده كطبيب",
+"Today: {0} washes":"اليوم: {0} غسلة"
 };

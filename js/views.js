@@ -64,7 +64,8 @@ const fig = (label, n, cls = "") => `<div class="fig ${cls}"><span>${label}</spa
 const seg = (act, cur, list) => `<div class="seg" role="group">${list.map(([k, l]) => `<button type="button" data-a="${act}" data-v="${k}" aria-pressed="${String(cur) === String(k)}">${l}</button>`).join("")}</div>`;
 const hxMode = () => !!ME && custTabs()[0][0] === "home";   // doctors: the Home page leads to every page, so there is no bottom bar
 const hxBack = () => `<a class="hx-back" href="#home" aria-label="${tr("Home")}">${I.back}</a>`;
-const head = (title, btn = "") => `<div class="head">${hxMode() && route().k === "store" ? hxBack() : ""}<h1>${title}</h1>${btn}</div>`;
+const owBack = () => !!ME && ME.role === "owner" && !REAL && route().k === "work" && route().p !== "o/home";
+const head = (title, btn = "") => `<div class="head">${hxMode() && route().k === "store" ? hxBack() : owBack() ? `<a class="hx-back" href="#o/home" aria-label="${tr("Home")}">${I.back}</a>` : ""}<h1>${title}</h1>${btn}</div>`;
 function ring(v, t, lg) {
   const p = t > 0 ? Math.min(1, v / t) : 0, r = 40, c = 2 * Math.PI * r;
   return `<div class="ring ${lg ? "lg" : ""}"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="${r}"/><circle class="fg" cx="50" cy="50" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${c.toFixed(1)}" data-off="${(c * (1 - p)).toFixed(1)}" style="${p >= 1 ? "stroke:var(--blue)" : ""}"/></svg><span>${t > 0 ? Math.round(v / t * 100) + "%" : "–"}</span></div>`;
@@ -86,13 +87,13 @@ const okCount = () => waitPosts().length + waitCmts().length + (isOwner() ? wait
 
 /* ---------- Routing ---------- */
 const NAV = {
-  owner:[["o/ds","Vertex","tooth",["o/sales","o/sell","o/buy","o/stock","o/data","o/ok","x/map"]],["x/wash","Car wash","car"]],
+  owner:[["o/home","Home","home"],["o/ds","Vertex","tooth",["o/sales","o/sell","o/buy","o/stock","o/data","o/ok","x/map"]],["x/wash","Car wash","car"]],
   admin:[["a/rc","Receipts","sell",["a/new"]],["a/ok","Approve","ok"],["a/money","Money","data"],["a/cat","Catalogue","book"],["x/map","Survey","map"],["x/wash","Car wash","car"],["shop","Shop","shop"]],
   rep:[["r/home","My month","target"],["r/new","New receipt","plus"],["r/cat","Catalogue","book"],["x/map","Survey","map"],["x/wash","Car wash","car"],["shop","Shop","shop"]],
   family:[["f/home","Money","data"]],
   washer:[["x/wash","Car wash","car"]]
 };
-const ALL_PAGES = {owner:["o/ds","o/sales","o/sell","o/stock","o/buy","o/ok","o/data","x/map","x/wash"], admin:["a/rc","a/new","a/ok","a/money","a/cat","x/map","x/wash"], rep:["r/home","r/new","r/cat","x/map","x/wash"], family:["f/home"], washer:["x/wash"]};
+const ALL_PAGES = {owner:["o/home","o/ds","o/sales","o/sell","o/stock","o/buy","o/ok","o/data","x/map","x/wash"], admin:["a/rc","a/new","a/ok","a/money","a/cat","x/map","x/wash"], rep:["r/home","r/new","r/cat","x/map","x/wash"], family:["f/home"], washer:["x/wash"]};
 const NEEDS = {"a/new":"rc", "r/new":"rc", "a/ok":"posts", "r/cat":"cat", "a/cat":"cat", "a/money":"money", "x/wash":"xd"};   // page -> permission it needs
 const allowed = k => !NEEDS[k] || can(NEEDS[k]) || (k === "x/wash" && !!ME && ME.role === "admin");   // admins always run the car wash too
 const PAGES = new Proxy(ALL_PAGES, {get:(o, r) => o[r] && o[r].filter(allowed)});
@@ -115,7 +116,7 @@ function route() {
   const ok = custTabs().map(t => t[0]);
   return {k:"store", p:ok.includes(h) ? h : ok[0]};
 }
-const VIEWS = {"x/map":vSurvey, "x/wash":vWash, "f/home":vFamily, "o/wolf":vWolf, "a/money":() => head(tr("Money")) + dOver(), "a/cat":() => vCatalogue(), "o/sales":() => (U.ds = "sales", vDS()), "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":() => (U.ds = "stock", vDS()), "o/ds":vDS, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "o/data":() => (U.ds = U.ds === "stock" ? "money" : U.ds, vDS()), "a/rc":vMine, "r/home":vRepHome, "r/cat":vCatalogue};
+const VIEWS = {"o/home":() => vOwnerHome(), "x/map":vSurvey, "x/wash":vWash, "f/home":vFamily, "o/wolf":vWolf, "a/money":() => head(tr("Money")) + dOver(), "a/cat":() => vCatalogue(), "o/sales":() => (U.ds = "sales", vDS()), "o/sell":() => vDraft("sell"), "a/new":() => vDraft("sell"), "r/new":() => vDraft("sell"), "o/stock":() => (U.ds = "stock", vDS()), "o/ds":vDS, "o/buy":() => vDraft("buy"), "o/ok":vApprove, "a/ok":vApprove, "o/data":() => (U.ds = U.ds === "stock" ? "money" : U.ds, vDS()), "a/rc":vMine, "r/home":vRepHome, "r/cat":vCatalogue};
 
 let lastR = "";
 const VXP = new Set(["o/ds", "o/sales", "o/stock", "o/data", "o/ok", "x/map"]);   // the owner's Vertex part
@@ -139,10 +140,11 @@ function render() {
   if (AUTHHOLD) return;
   if (typeof stockSeed1 === "function") { stockSeed1(); stockSeed2(); txClean1(); }
   const r = route(), app = $("#app");
-  if (r.p !== "shop" && r.p !== "home" && r.p !== "courses" && r.p !== "community" && r.p !== "patients" && r.p !== "planner" && r.p !== "scourses" && r.p !== "stage" && r.p !== "orders" && typeof sxApply === "function") sxApply(false);
+  if (r.p !== "shop" && r.p !== "home" && r.p !== "courses" && r.p !== "community" && r.p !== "patients" && r.p !== "planner" && r.p !== "scourses" && r.p !== "stage" && r.p !== "orders" && r.p !== "o/home" && typeof sxApply === "function") sxApply(false);
   const keep = {}; app.querySelectorAll("[data-keep]").forEach(e => { keep[e.dataset.keep] = e.scrollLeft; });
-  document.body.classList.toggle("has-dock", r.k !== "auth" && !(r.k === "store" && hxMode()));
-  document.body.classList.toggle("no-dock", r.k === "store" && hxMode());
+  const owNo = !!ME && ME.role === "owner" && !REAL && r.k === "work";   // the owner moves from the Home page, so no bottom bar
+  document.body.classList.toggle("has-dock", r.k !== "auth" && !(r.k === "store" && hxMode()) && !owNo);
+  document.body.classList.toggle("no-dock", (r.k === "store" && hxMode()) || owNo);
   if (!READY) { document.body.classList.remove("has-dock"); app.innerHTML = `<div class="splash" role="status"><div class="glow"></div><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="slogo"><span class="ring"></span><span class="ring r2"></span><span class="ic"><img src="img/icon-512.png" alt="Vertex Dental Supply"></span></div><div class="name" dir="ltr"><span style="animation-delay:0.45s">V</span><span style="animation-delay:0.53s">E</span><span style="animation-delay:0.61s">R</span><span style="animation-delay:0.69s">T</span><span style="animation-delay:0.77s">E</span><span style="animation-delay:0.85s">X</span></div><div class="vsub" dir="ltr">DENTAL SUPPLY</div><div class="bar"><i></i></div><div class="tips"><span>${tr("Getting your shop ready…")}</span><span>${tr("Loading the latest prices…")}</span><span>${tr("Almost there…")}</span></div></div>`; lastR = ""; return; }
   if (NEEDV && ME) { document.body.classList.remove("has-dock"); app.innerHTML = vVerify(); lastR = ""; pageBg({k:"auth"}); return; }
   if (NEWU || U.hedit || heroNeeded()) {
@@ -162,7 +164,7 @@ function render() {
   if (r.k === "work") {
     nav = navOf(ME.role).map(([k, l, ic, sub = []]) => ({href:"#" + k, l, ic, on:k === r.p || sub.includes(r.p), n:k.endsWith("/ok") || k === "o/ds" ? okCount() : 0}));
     body = VIEWS[r.p]();
-    if (ME.role === "owner" && VXP.has(r.p)) body = vxBar(r.p) + (r.p === "o/ok" ? "" : bdayBanner()) + body;
+    if (ME.role === "owner" && VXP.has(r.p) && r.p !== "o/ok") body = bdayBanner() + body;
     if (/sell|new|buy/.test(r.p)) bar = `<div class="bar-act" id="bar">${draftBar(r.p === "o/buy" ? "buy" : "sell")}</div>`;
   } else {
     nav = custTabs().map(([k, l, ic]) => ({href:"#" + k, l, ic, on:k === r.p, n:0}));
@@ -176,7 +178,7 @@ function render() {
     const on = e.querySelector('[aria-pressed="true"]');
     if (on) { const a = on.getBoundingClientRect(), b = e.getBoundingClientRect(); if (a.left < b.left || a.right > b.right) e.scrollLeft += (a.left < b.left ? a.left - b.left - 16 : a.right - b.right + 16); }
   });
-  wolfScene(false); pageBg(r); document.documentElement.classList.toggle("wk", r.k === "work"); sxApply(!!$("#shopx,#homex,#coursex,#clinicx,#planx,#scoursex") || (r.k === "store" && (r.p === "community" || r.p === "orders" || r.p === "stage") && hxMode())); shopInit(); homeInit();
+  wolfScene(false); pageBg(r); document.documentElement.classList.toggle("wk", r.k === "work" && r.p !== "o/home"); sxApply(!!$("#shopx,#homex,#coursex,#clinicx,#planx,#scoursex,#ownx") || (r.k === "store" && (r.p === "community" || r.p === "orders" || r.p === "stage") && hxMode())); shopInit(); homeInit();
   const key = r.k + r.p; if (key !== lastR) { if (lastR) window.scrollTo(0, 0); lastR = key; }
   afterRender();
 }
@@ -493,7 +495,7 @@ function catDlg(id) {
 
 /* Sell / Buy receipt editor */
 function vDraft(m) {
-  const sell = m === "sell", d = D2[m], back = sell ? (ME.role === "owner" ? "#o/sales" : ME.role === "admin" ? "#a/rc" : "#r/home") : "#o/stock";
+  const sell = m === "sell", d = D2[m], back = sell ? (ME.role === "owner" ? "#o/home" : ME.role === "admin" ? "#a/rc" : "#r/home") : "#o/stock";
   const top = `<div class="head"><div class="row"><a class="icon" href="${back}" aria-label="${tr("Back")}">${I.back}</a><h1>${sell ? tr("New receipt") : tr("Buy stock")}</h1></div>${sell && !isOwner() ? `<span class="pill p-pending">${tr("Needs owner OK")}</span>` : ""}</div>`;
   if (sell) { const c = client(d.cl); if (!c) return top + clinicPick();
     return `${top}<div class="panel row" style="justify-content:space-between;align-items:center;margin-bottom:12px;padding:12px 14px"><div><div class="note">${tr("Step 2 of 3 · Choose the items")}</div><b>🏥 <bdi>${esc(c.name)}</bdi></b> <span class="note" dir="ltr">${esc(c.phone || "")}</span></div><button class="btn sm" type="button" data-a="dclchg">${tr("Change")}</button></div>
