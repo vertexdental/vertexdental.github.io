@@ -1180,5 +1180,9 @@ const KU = {
 "How much the hall costs us for 1 chair. We take it away before Vertex's part.":"هۆڵەکە بۆ هەر کورسییەک چەندمان تێدەچێت. پێش بەشی ڤێرتێکس لێی دەردەکەین.",
 "Write the name and the money.":"ناو و پارەکە بنووسە.",
 "Speaker: sees his Smart Start money (20%)":"وتاربێژ: پارەی Smart Start ی خۆی دەبینێت (20%)",
-"Course buyers and money":"کڕیارانی کۆرس و پارە"
+"Course buyers and money":"کڕیارانی کۆرس و پارە",
+"You earned":"ئەوەی قازانجت کرد",
+"Badge":"باج",
+"Receipt no.":"ژمارەی وەسڵ",
+"Badge no.":"ژمارەی باج"
 };

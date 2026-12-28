@@ -1181,5 +1181,9 @@ const AR = {
 "How much the hall costs us for 1 chair. We take it away before Vertex's part.":"كم تكلفنا القاعة لكل كرسي. نطرحها قبل حصة فيرتكس.",
 "Write the name and the money.":"اكتب الاسم والمبلغ.",
 "Speaker: sees his Smart Start money (20%)":"محاضر: يرى أمواله من Smart Start (20%)",
-"Course buyers and money":"مشترو الدورة والمال"
+"Course buyers and money":"مشترو الدورة والمال",
+"You earned":"ربحت",
+"Badge":"الباج",
+"Receipt no.":"رقم الوصل",
+"Badge no.":"رقم الباج"
 };
