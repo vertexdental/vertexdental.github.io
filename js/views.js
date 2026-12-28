@@ -661,10 +661,9 @@ function vApprove() {
   const live = D.posts.filter(p => p.status === "approved").sort((a, b) => b.at - a.at).slice(0, 15);
   const sr = owner ? stReqs() : [], all = rc.length + od.length + ps.length + cm.length + sr.length;
   const tabs = owner ? `<div class="chips" data-keep="atab" style="margin-bottom:14px"><button class="chip" type="button" data-a="aptab" data-v="ok" aria-pressed="${U.aptab !== "people"}">✅ ${tr("Approve")}${all ? ` <span class="pill p-pending">${all}</span>` : ""}</button><button class="chip" type="button" data-a="aptab" data-v="people" aria-pressed="${U.aptab === "people"}">👥 ${tr("People")}</button></div>` : "";
-  const nh = owner ? head("🔔 " + tr("Notifications")) + bdayBanner() : head(tr("Approve"));
-  if (owner && U.aptab === "people") return nh + tabs + dTeam();
-  return `${nh}${tabs}
-  ${all ? "" : `<div class="allok">${I.ok}<b>${tr("All clear")}</b></div>`}
+  const nh = owner ? head("🔔 " + tr("Notifications")) : head(tr("Approve"));
+  return `${nh}
+  ${all || owner ? "" : `<div class="allok">${I.ok}<b>${tr("All clear")}</b></div>`}
   ${sec(tr("Receipts"), rc.length, rc.map(t => `<article class="ocard"><div class="row" style="justify-content:space-between"><div><b dir="ltr">${t.id}</b> · <b>${esc((user(t.by) || {}).name || "")}</b><div class="note">${fmtTime(t.at)}${t.party ? ` · <bdi>${esc(t.party)}</bdi>` : ""}</div></div>${pill(t.status)}</div>
       <div class="olines">${t.lines.map(l => `<div><span dir="ltr" class="en">${l.qty} × ${esc(l.name)}</span><span dir="ltr">${num(l.qty * l.price)}</span></div>`).join("")}${t.disc ? `<div><span>${tr("Discount")}</span><span class="dn" dir="ltr">−${num(t.disc)}</span></div>` : ""}</div>
       <div class="tot g"><span>${tr("Total")}</span><span dir="ltr">${moneyT(t.total)}</span></div>
@@ -677,6 +676,7 @@ function vApprove() {
       <div class="row">${p.status === "pending" ? `<button class="btn go sm" type="button" data-a="pset" data-v="${p.id}|approved">${tr("OK")}</button>` : `<button class="btn sm" type="button" data-a="pkeep" data-v="${p.id}">${tr("Keep")}</button>`}<button class="btn no sm" type="button" data-a="pset" data-v="${p.id}|hidden">${tr("Hide")}</button></div></article>`).join(""))}
   ${sec(tr("Comments"), cm.length, cm.map(([p, c]) => `<article class="post"><div class="note" dir="auto">↳ ${esc(p.text.slice(0, 70))}${p.text.length > 70 ? "…" : ""}</div><div><b dir="auto">${esc(c.author)}</b></div><p class="txt" dir="auto">${esc(c.text)}</p>
       <div class="row"><button class="btn go sm" type="button" data-a="cset" data-v="${p.id}|${c.id}|approved">${tr("OK")}</button><button class="btn no sm" type="button" data-a="cset" data-v="${p.id}|${c.id}|hidden">${tr("Hide")}</button></div></article>`).join(""))}
+  ${owner ? `<div class="ow-team">${dTeam()}</div>` : ""}
   ${live.length ? `<section class="sec"><h2 class="h2">${tr("Live posts")}</h2><div class="stack">${live.map(p => `<article class="post"><div>${roomP(p)} <b dir="auto">${esc(p.author)}</b> <button class="btn no sm" type="button" data-a="pset" data-v="${p.id}|hidden" style="float:inline-end">${tr("Hide")}</button></div><p class="txt" dir="auto">${esc(p.text)}</p>
       ${(p.comments || []).filter(c => c.status === "approved" || !c.status).map(c => `<div class="cmt row" style="justify-content:space-between;flex-wrap:nowrap"><span><b dir="auto">${esc(c.author)}</b>${vxb(c)}: <span dir="auto">${esc(c.text)}</span></span><button class="btn no sm" type="button" data-a="cset" data-v="${p.id}|${c.id}|hidden">${tr("Hide")}</button></div>`).join("")}</article>`).join("")}</div></section>` : ""}`;
 }
