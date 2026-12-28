@@ -1138,5 +1138,17 @@ const AR = {
 "End":"أنهِ",
 "No offers yet":"لا توجد عروض بعد",
 "My Home":"صفحتي",
-"Buy for yourself, like a doctor":"اشترِ لنفسك مثل الطبيب"
+"Buy for yourself, like a doctor":"اشترِ لنفسك مثل الطبيب",
+"Car wash money":"مال المغسلة",
+"Earned":"الدخل",
+"Spent":"المصروف",
+"Net profit = earned − spent":"صافي الربح = الدخل − المصروف",
+"Workers":"العمال",
+"New service":"خدمة جديدة",
+"washes":"غسلات",
+"Add earning":"أضف دخل",
+"No tasks today":"لا مهام اليوم",
+"{0} steps":"{0} خطوات",
+"Services":"الخدمات",
+"{0} services":"{0} خدمات"
 };

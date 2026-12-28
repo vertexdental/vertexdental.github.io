@@ -1137,5 +1137,17 @@ const KU = {
 "End":"کۆتایی",
 "No offers yet":"هێشتا ئۆفەر نییە",
 "My Home":"پەڕەکەم",
-"Buy for yourself, like a doctor":"بۆ خۆت بکڕە، وەک دکتۆرێک"
+"Buy for yourself, like a doctor":"بۆ خۆت بکڕە، وەک دکتۆرێک",
+"Car wash money":"پارەی شوشتنگا",
+"Earned":"داهات",
+"Spent":"خەرجی",
+"Net profit = earned − spent":"قازانجی پاک = داهات − خەرجی",
+"Workers":"کرێکاران",
+"New service":"خزمەتگوزاریی نوێ",
+"washes":"شوشتن",
+"Add earning":"داهات زیاد بکە",
+"No tasks today":"ئەمڕۆ ئەرک نییە",
+"{0} steps":"{0} هەنگاو",
+"Services":"خزمەتگوزارییەکان",
+"{0} services":"{0} خزمەتگوزاری"
 };

@@ -220,6 +220,6 @@ function vOwnerHome() {
     ${door("o/mkt", "wide d-comm", "plus", "Marketing", tr("Offers on the slider"), `<span class="hx-demo">📣</span>`, 1)}
     ${door("x/map", "d-course", "map", "Survey", tr("Clinics on the map"), `<span class="hx-demo">🗺️</span>`, 1)}
     ${door("shop", "d-comm", "shop", "Shop", tr("Buy for yourself, like a doctor"), `<span class="hx-demo">🛍️</span>`, 3)}
-    ${door("x/wash", "wide d-ord", "car", "Car wash", tr("Today: {0} washes", wash.length) + " · " + num(wIn) + " IQD", `<span class="hx-demo">🚗</span>`, 5)}
+    ${door("x/wash", "wide d-ord", "car", "Car wash", tr("This month") + " · " + tr("Net profit") + ": " + num(xdProfit(som().getTime(), Date.now() + 1)) + " IQD", `<span class="hx-demo">🚗</span>`, 5)}
   </div></div>`;
 }

@@ -1450,6 +1450,11 @@ html[dir=rtl] .ow-more svg{transform:none}
 .mk-c small{color:var(--soft);font-weight:700;font-size:12px}.mk-c b{font-size:15px;line-height:1.3}
 .mk-pr{font-size:14px}.mk-pr s{color:var(--soft)}.mk-pr em{font-style:normal;font-weight:900;color:var(--green)}.mk-pr i{font-style:normal;font-weight:800;color:#fb923c;margin-inline-start:4px}
 .ow-home{display:inline-flex;align-items:center;gap:6px;margin:10px 14px 0;padding:0 14px 0 10px;height:38px;border-radius:99px;background:var(--card);color:var(--ink);font-weight:800;font-size:14px;text-decoration:none;border:1px solid var(--line)}.ow-home svg{width:18px;height:18px}
+#washx .ow-sum{margin:0;width:100%;text-align:start;font:inherit;cursor:pointer}#washx .ow-act{margin:10px 0 0}#washx .hx-doors{margin:14px -14px 0}
+#washx .hx-door{border:0;text-align:start;font:inherit;color:#fff;cursor:pointer}
+.big .fig.neg b{color:#ff8a7a}
+#washx .ow-sum{background:linear-gradient(135deg,#1d4ed8cc,#4f46e5cc 55%,#0e7490cc);border:0;color:#fff}#washx .ow-sum .ow-pl,#washx .ow-sum .hx-k{color:#ffffffcc}
+#washx .hx-door:not(.wide) b{font-size:20px;padding-inline-end:46px;line-height:1.15}
 </style>
 </head>
 <body>
@@ -1466,7 +1471,7 @@ html[dir=rtl] .ow-more svg{transform:none}
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 104;
+const APPV = 105;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -1474,16 +1479,16 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=104"></script>
-<script src="js/ku.js?v=104"></script>
-<script src="js/core.js?v=104"></script>
-<script src="js/views.js?v=104"></script>
-<script src="js/hero.js?v=104"></script>
-<script src="js/shop.js?v=104"></script>
-<script src="js/offers.js?v=104"></script>
-<script src="js/clinic.js?v=104"></script>
-<script src="js/student.js?v=104"></script>
-<script src="js/sky.js?v=104"></script>
-<script src="js/motion.js?v=104"></script>
+<script src="js/ar.js?v=105"></script>
+<script src="js/ku.js?v=105"></script>
+<script src="js/core.js?v=105"></script>
+<script src="js/views.js?v=105"></script>
+<script src="js/hero.js?v=105"></script>
+<script src="js/shop.js?v=105"></script>
+<script src="js/offers.js?v=105"></script>
+<script src="js/clinic.js?v=105"></script>
+<script src="js/student.js?v=105"></script>
+<script src="js/sky.js?v=105"></script>
+<script src="js/motion.js?v=105"></script>
 </body>
 </html>

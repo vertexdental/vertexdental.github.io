@@ -309,49 +309,75 @@ function washSum() {
   <p class="note" style="margin:-8px 0 14px">${tr("Green = profit (money in minus spends).")}</p>
   ${Object.keys(ppl).length ? `<h2 class="h2">${tr("Workers this month")}</h2><div class="list" style="margin-bottom:16px">${Object.entries(ppl).sort((a, b) => b[1][1] - a[1][1]).map(([n, [c, m]]) => `<div class="li"><span class="tb user">${esc(initials(n))}</span><div class="tx"><b>${esc(n)}</b><span class="note">${c} 🚗</span></div><b dir="ltr">${num(m)}</b></div>`).join("")}</div>` : ""}`;
 }
-/* The car wash page. Tabs: washes, tasks, spends, how to wash, money (owner, admins). */
+/* The car wash, like the owner's Home: the month's money in one card, two small buttons, and doors.
+   U.xw: "" (home) · "money" · "tasks" · "guide" · "svc" */
+const xdMonth = i => { const n = new Date(), f = new Date(n.getFullYear(), n.getMonth() - i, 1); return [f, new Date(f.getFullYear(), f.getMonth() + 1, 1)]; };
 function vWash() {
   const boss = ME.role === "owner" || ME.role === "admin", today = dayK(Date.now()), X = D.xdust, mine = x => boss || x.by === ME.id;
   const svcs = X.filter(x => x.k === "svc").sort((a, b) => (a.at || 0) - (b.at || 0));
   const tasks = X.filter(x => x.k === "task").sort((a, b) => (a.at || 0) - (b.at || 0)), tDay = tasks.filter(t => t.day === today), tRt = tasks.filter(t => !t.day);
   const steps = X.filter(x => x.k === "step").sort((a, b) => (a.n || 0) - (b.n || 0) || (a.at || 0) - (b.at || 0));
-  const washes = X.filter(x => x.k === "wash" && dayK(x.at) === today && mine(x)).sort((a, b) => b.at - a.at);
-  const spends = X.filter(x => x.k === "spend" && dayK(x.at) === today && mine(x)).sort((a, b) => b.at - a.at);
   const ticks = X.filter(x => x.k === "tick" && x.day === today);
-  const tabs = [["wash", "🚗 " + tr("Washes")], ["tasks", "✅ " + tr("Tasks")], ["spend", "💸 " + tr("Spends")], ["guide", "📖 " + tr("How to wash")], ...(boss ? [["money", "📊 " + tr("Profit")]] : [])];
-  const tab = tabs.some(t => t[0] === U.xw) ? U.xw : "wash", del = id => boss ? `<button class="x" type="button" data-a="xwdel" data-v="${id}" aria-label="${tr("Delete")}">×</button>` : "";
+  const del = id => boss ? `<button class="x" type="button" data-a="xwdel" data-v="${id}" aria-label="${tr("Delete")}">×</button>` : "";
   const nT = tDay.length + tRt.length, nDone = [...tDay, ...tRt].filter(t => ticks.some(k => k.task === t.id && (boss || k.by === ME.id))).length;
   const taskRow = t => { const who = ticks.filter(k => k.task === t.id), me = who.some(k => k.by === ME.id);
     return `<div class="li"><label class="ck" style="flex:1"><input type="checkbox" data-i="wtick" data-v="${t.id}" ${me ? "checked" : ""}> <bdi>${esc(t.text)}</bdi></label>${boss && who.length ? `<span class="note">✅ ${who.map(k => esc(k.byName || "")).join(", ")}</span>` : ""}${del(t.id)}</div>`; };
-  let body = "";
-  if (tab === "wash") body = `<form class="panel stack" id="washF" style="margin-bottom:16px"><h2 class="h2" style="margin:0">${tr("New wash")}</h2>
-    ${svcs.length ? `<div class="chips" style="flex-wrap:wrap">${svcs.map(x => `<button class="chip" type="button" data-a="wsvc" data-v="${x.id}" aria-pressed="${WF.svc === x.id}">${esc(x.name)} · <span dir="ltr">${num(x.price)}</span></button>`).join("")}</div>` : ""}
-    <label class="f">${tr("Car")}<input type="text" name="car" value="${esc(WF.car)}" placeholder="${tr("e.g. white Prado")}" dir="auto"></label>
-    <label class="f">${tr("Money")} (IQD)<input type="number" inputmode="numeric" name="price" min="0" step="1000" value="${esc(WF.price)}" placeholder="0"></label>
-    ${steps.length ? `<p class="note" style="margin:0">📖 ${tr("Before you save, you tick all {0} steps of the wash.", steps.length)}</p>` : ""}
-    <button class="btn pri" type="submit">${I.plus}${tr("Save")}</button></form>
-    <div class="big">${fig(tr("Today") + " · " + washes.length + " 🚗", wTot(washes), "hero")}</div>
-    ${washes.length ? `<div class="list" style="margin:14px 0 16px">${washes.map(w => `<div class="li"><span class="tb">🚗</span><div class="tx"><b><bdi>${esc(w.svc || tr("Wash"))}</bdi>${w.car ? " · <bdi>" + esc(w.car) + "</bdi>" : ""}</b><span class="note">${fmtTime(w.at)} · ${esc(w.byName || "")}${w.steps ? " · 📖 " + w.steps + "/" + w.steps : ""}</span></div><b dir="ltr">${num(w.price)}</b>${del(w.id)}</div>`).join("")}</div>` : `<p class="muted" style="margin-top:12px">${tr("Nothing yet")}</p>`}
-    ${boss ? `<section class="panel stack"><div class="lbl">${tr("Services and prices")}</div>
-      ${svcs.map(x => `<div class="row" style="justify-content:space-between"><span><bdi>${esc(x.name)}</bdi> · <b dir="ltr">${num(x.price)}</b></span>${del(x.id)}</div>`).join("")}
-      <form id="wsvcF" class="row" style="gap:8px"><input type="text" name="name" placeholder="${tr("Service, e.g. Inside + outside")}" dir="auto" style="flex:2"><input type="number" inputmode="numeric" name="price" placeholder="IQD" step="1000" min="0" style="flex:1"><button class="btn sm pri" type="submit" aria-label="${tr("Add")}">${I.plus}</button></form></section>` : ""}`;
-  else if (tab === "tasks") body = `<h2 class="h2">📅 ${tr("Today's tasks")}</h2>${tDay.length ? `<div class="list" style="margin-bottom:16px">${tDay.map(taskRow).join("")}</div>` : `<p class="muted">${tr("Nothing yet")}</p>`}
+  const sub = (t, btn = "") => `<div class="head"><button class="hx-back" type="button" data-a="xwtab" data-v="" aria-label="${tr("Back")}">${I.back}</button><h1>${t}</h1>${btn}</div>`;
+  const washRow = w => `<div class="li"><span class="tb">🚗</span><div class="tx"><b><bdi>${esc(w.svc || tr("Wash"))}</bdi>${w.car ? " · <bdi>" + esc(w.car) + "</bdi>" : ""}</b><span class="note">${fmtTime(w.at)} · ${esc(w.byName || "")}</span></div><b dir="ltr" class="up">+${num(w.price)}</b>${del(w.id)}</div>`;
+  const spRow = w => `<div class="li"><span class="tb">💸</span><div class="tx"><b><bdi>${esc(w.note || "")}</bdi></b><span class="note">${fmtTime(w.at)} · ${esc(w.byName || "")}</span></div><b dir="ltr" class="dn">−${num(w.amount)}</b>${del(w.id)}</div>`;
+  const tab = U.xw === "money" && boss ? "money" : ["tasks", "guide"].includes(U.xw) || (U.xw === "svc" && boss) ? U.xw : "";
+
+  if (tab === "money") {
+    const mi = +U.xm || 0, [f, t] = xdMonth(mi), F = f.getTime(), T = t.getTime(), a = xdIn(F, T).sort((x, y) => y.at - x.at), b = xdOut(F, T).sort((x, y) => y.at - x.at), net = wTot(a) - wSpend(b), ppl = {};
+    a.forEach(w => { const k = w.byName || "?"; ppl[k] = ppl[k] || [0, 0]; ppl[k][0]++; ppl[k][1] += +w.price || 0; });
+    return `${sub("💰 " + tr("Car wash money"))}
+    <div class="chips" data-keep="xm" style="margin:0 0 14px">${[0, 1, 2, 3, 4, 5].map(k => `<button class="chip" type="button" data-a="xwm" data-v="${k}" aria-pressed="${mi === k}">${fmtMonth(xdMonth(k)[0])}</button>`).join("")}</div>
+    <div class="big">${fig(tr("Net profit"), net, "hero" + (net < 0 ? " neg" : ""))}${fig(tr("Earned") + " · " + a.length + " 🚗", wTot(a))}${fig(tr("Spent"), wSpend(b), "red")}</div>
+    <p class="note" style="margin:6px 0 16px">${tr("Net profit = earned − spent")}</p>
+    ${Object.keys(ppl).length ? `<h2 class="h2">👷 ${tr("Workers")}</h2><div class="list" style="margin-bottom:16px">${Object.entries(ppl).sort((x, y) => y[1][1] - x[1][1]).map(([n, [c, m]]) => `<div class="li"><span class="tb user">${esc(initials(n))}</span><div class="tx"><b>${esc(n)}</b><span class="note">${c} 🚗</span></div><b dir="ltr">${num(m)}</b></div>`).join("")}</div>` : ""}
+    <h2 class="h2">🚗 ${tr("Earned")}</h2>${a.length ? `<div class="list" style="margin-bottom:16px">${a.map(washRow).join("")}</div>` : `<p class="muted">${tr("Nothing yet")}</p>`}
+    <h2 class="h2">💸 ${tr("Spent")}</h2>${b.length ? `<div class="list">${b.map(spRow).join("")}</div>` : `<p class="muted">${tr("Nothing yet")}</p>`}`;
+  }
+  if (tab === "tasks") return `${sub("✅ " + tr("Tasks"))}<h2 class="h2">📅 ${tr("Today's tasks")}</h2>${tDay.length ? `<div class="list" style="margin-bottom:16px">${tDay.map(taskRow).join("")}</div>` : `<p class="muted">${tr("Nothing yet")}</p>`}
     <h2 class="h2">🔁 ${tr("Routine (every day)")}</h2>${tRt.length ? `<div class="list" style="margin-bottom:16px">${tRt.map(taskRow).join("")}</div>` : `<p class="muted">${tr("Nothing yet")}</p>`}
     ${boss ? `<form id="wtaskF" class="panel stack"><div class="lbl">${tr("Give a task")}</div><input type="text" name="text" placeholder="${tr("e.g. Clean the floor")}" dir="auto" required>
       <div class="chips" role="group">${[["day", "📅 " + tr("Only today")], ["rt", "🔁 " + tr("Every day")]].map(([k, l]) => `<button class="chip" type="button" data-a="xwtt" data-v="${k}" aria-pressed="${(U.xwtt || "day") === k}">${l}</button>`).join("")}</div>
       <button class="btn pri" type="submit">${I.plus}${tr("Add")}</button></form>` : ""}`;
-  else if (tab === "spend") body = `<form class="panel stack" id="wspF" style="margin-bottom:16px"><h2 class="h2" style="margin:0">${tr("New spend")}</h2>
-    <label class="f">${tr("What for?")}<input type="text" name="note" placeholder="${tr("e.g. soap, water, electricity")}" dir="auto" required></label>
-    <label class="f">${tr("Money")} (IQD)<input type="number" inputmode="numeric" name="amount" min="0" step="250" placeholder="0" required></label>
-    <button class="btn pri" type="submit">${I.plus}${tr("Save")}</button></form>
-    <div class="big">${fig(tr("Spends today"), wSpend(spends), "hero")}</div>
-    ${spends.length ? `<div class="list" style="margin-top:14px">${spends.map(w => `<div class="li"><span class="tb">💸</span><div class="tx"><b><bdi>${esc(w.note || "")}</bdi></b><span class="note">${fmtTime(w.at)} · ${esc(w.byName || "")}</span></div><b dir="ltr">${num(w.amount)}</b>${del(w.id)}</div>`).join("")}</div>` : `<p class="muted" style="margin-top:12px">${tr("Nothing yet")}</p>`}`;
-  else if (tab === "guide") body = `<p class="note" style="margin:0 0 12px">${tr("Do every step, in this order, for every car.")}</p>
+  if (tab === "guide") return `${sub("📖 " + tr("How to wash"))}<p class="note" style="margin:0 0 12px">${tr("Do every step, in this order, for every car.")}</p>
     ${steps.length ? `<ol class="list wsteps">${steps.map((x, i) => `<li class="li"><span class="tb">${i + 1}</span><div class="tx"><b dir="auto">${esc(x.text)}</b></div>${boss && i ? `<button class="x" type="button" data-a="xwup" data-v="${x.id}" aria-label="${tr("Up")}">↑</button>` : ""}${del(x.id)}</li>`).join("")}</ol>` : `<p class="muted">${tr("No steps yet.")}</p>`}
     ${boss ? `<form id="wstepF" class="row" style="gap:8px;margin-top:12px"><input type="text" name="text" placeholder="${tr("e.g. Wash the wheels first")}" dir="auto" style="flex:1" required><button class="btn sm pri" type="submit" aria-label="${tr("Add")}">${I.plus}</button></form>` : ""}`;
-  else body = washSum();
-  return `${head("🚗 " + tr("XDust Car Wash"))}
-  <div class="chips" data-keep="xw" role="group" style="flex-wrap:wrap;margin:0 0 14px">${tabs.map(([k, l]) => `<button class="chip" type="button" data-a="xwtab" data-v="${k}" aria-pressed="${tab === k}">${l}${k === "tasks" && nT ? ` <b dir="ltr">${nDone}/${nT}</b>` : ""}</button>`).join("")}</div>${body}`;
+  if (tab === "svc") return `${sub("🏷️ " + tr("Services and prices"))}
+    ${svcs.length ? `<div class="list" style="margin-bottom:14px">${svcs.map(x => `<div class="li"><span class="tb">🚿</span><div class="tx"><b><bdi>${esc(x.name)}</bdi></b></div><b dir="ltr">${num(x.price)}</b>${del(x.id)}</div>`).join("")}</div>` : `<p class="muted">${tr("Nothing yet")}</p>`}
+    <form id="wsvcF" class="panel stack"><div class="lbl">${tr("New service")}</div><input type="text" name="name" placeholder="${tr("Service, e.g. Inside + outside")}" dir="auto"><input type="number" inputmode="numeric" name="price" placeholder="IQD" step="1000" min="0"><button class="btn pri" type="submit">${I.plus}${tr("Add")}</button></form>`;
+
+  /* home */
+  const [f0, t0] = xdMonth(0), mA = xdIn(f0.getTime(), t0.getTime()), mB = xdOut(f0.getTime(), t0.getTime()), net = wTot(mA) - wSpend(mB);
+  const myDay = X.filter(x => x.k === "wash" && dayK(x.at) === today && mine(x)).sort((a, b) => b.at - a.at);
+  const door = (v, cls, t, sb, art, i) => `<button class="hx-door ${cls}" type="button" data-a="xwtab" data-v="${v}" style="animation-delay:${.14 + i * .07}s"><b>${t}</b><small>${sb}</small><span class="hx-demo">${art}</span><span class="hx-go">${I.back}</span></button>`;
+  return `${head("🚗 " + tr("XDust Car Wash"))}<div id="washx">
+  ${boss ? `<button class="ow-sum xw-sum" type="button" data-a="xwtab" data-v="money"><span class="hx-k">💰 ${tr("Money")} · ${fmtMonth(f0)}</span><i class="ow-pl">${tr("Net profit")}</i><b class="ow-big${net < 0 ? " neg" : ""}" dir="ltr">${num(net)} <small>IQD</small></b><span class="ow-more">${tr("See all details")} ${I.back}</span></button>`
+    : `<div class="ow-sum xw-sum"><span class="hx-k">🚗 ${tr("Today")}</span><b class="ow-big" dir="ltr">${myDay.length} <small>${tr("washes")}</small></b></div>`}
+  <div class="ow-act"><button class="ow-btn go" type="button" data-a="xwnew">${I.plus}<span>${tr("Add earning")}</span></button><button class="ow-btn red" type="button" data-a="xwsp">−<span>${tr("Add spend")}</span></button></div>
+  <div class="hx-doors">
+    ${door("tasks", "wide d-course", tr("Tasks"), nT ? tr("{0} of {1} done today", nDone, nT) : tr("No tasks today"), "📋", 0)}
+    ${door("guide", boss ? "d-comm" : "wide d-comm", tr("How to wash"), tr("{0} steps", steps.length), "🧽", 1)}
+    ${boss ? door("svc", "d-ord", tr("Services"), tr("{0} services", svcs.length), "🚿", 2) : ""}
+  </div>
+  ${!boss && myDay.length ? `<h2 class="h2" style="margin-top:18px">${tr("My washes today")}</h2><div class="list">${myDay.map(washRow).join("")}</div>` : ""}</div>`;
+}
+/* Add earning / Add spend: a small window. The owner and admins can also pick an older day. */
+function xwDlg(k) {
+  const boss = ME.role === "owner" || ME.role === "admin", svcs = D.xdust.filter(x => x.k === "svc").sort((a, b) => (a.at || 0) - (b.at || 0));
+  const day = boss ? `<label class="f">${tr("Day")}<input type="date" name="day" value="${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}" max="${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)}"></label>` : "";
+  if (k === "wash") { WF.svc = ""; return openDlg(`<form class="dlg" id="washF">${dhead("➕ " + tr("Add earning"))}<div class="in">
+    ${svcs.length ? `<div class="chips" style="flex-wrap:wrap">${svcs.map(x => `<button class="chip" type="button" data-a="wsvc2" data-v="${x.id}" aria-pressed="false">${esc(x.name)} · <span dir="ltr">${num(x.price)}</span></button>`).join("")}</div>` : ""}
+    <label class="f">${tr("Car")}<input type="text" name="car" placeholder="${tr("e.g. white Prado")}" dir="auto"></label>
+    <label class="f">${tr("Money")} (IQD)<input type="number" inputmode="numeric" name="price" min="0" step="1000" placeholder="0"></label>${day}</div>
+    <footer><button class="btn go wide" type="submit">${I.plus}${tr("Save")}</button></footer></form>`); }
+  openDlg(`<form class="dlg" id="wspF">${dhead("➖ " + tr("Add spend"))}<div class="in">
+    <label class="f">${tr("What for?")}<input type="text" name="note" placeholder="${tr("e.g. soap, water, electricity")}" dir="auto" required></label>
+    <label class="f">${tr("Money")} (IQD)<input type="number" inputmode="numeric" name="amount" min="0" step="250" placeholder="0" required></label>${day}</div>
+    <footer><button class="btn no wide" type="submit">${tr("Save")}</button></footer></form>`);
 }
 /* Before a wash is saved: tick every step */
 function washStepsDlg() {
@@ -1588,7 +1614,12 @@ const A = {
   farch() { famArch(); },
   wsvc(v) { const f = $("#washF"); if (f) { WF.car = f.elements.car.value; } const x = D.xdust.find(y => y.id === v); if (!x) return; if (WF.svc === v) { WF.svc = ""; WF.price = ""; } else { WF.svc = v; WF.price = String(x.price || ""); } render(); },
   xwdel(v, b) { if (!arm(b)) return; D.xdust = D.xdust.filter(x => x.id !== v); save(); render(); },
-  xwtab(v) { U.xw = v; render(); },
+  xwtab(v) { U.xw = v; render(); scrollTo(0, 0); },
+  xwm(v) { U.xm = +v; render(); },
+  xwnew() { xwDlg("wash"); },
+  xwsp() { xwDlg("spend"); },
+  wsvc2(v, b) { const f = $("#washF"), x = D.xdust.find(y => y.id === v); if (!f || !x) return; const on = b.getAttribute("aria-pressed") !== "true";
+    f.querySelectorAll("[data-a=wsvc2]").forEach(c => c.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", String(on)); WF.svc = on ? v : ""; f.elements.price.value = on ? (x.price || "") : ""; },
   xwtt(v) { const f = $("#wtaskF"), t = f ? f.elements.text.value : ""; U.xwtt = v; render(); const g = $("#wtaskF"); if (g) g.elements.text.value = t; },
   xwup(v) { const st = D.xdust.filter(x => x.k === "step").sort((a, b) => (a.n || 0) - (b.n || 0) || (a.at || 0) - (b.at || 0)), i = st.findIndex(x => x.id === v); if (i < 1) return;
     [st[i - 1], st[i]] = [st[i], st[i - 1]]; st.forEach((x, j) => { x.n = j + 1; }); save(); render(); },
@@ -1932,12 +1963,13 @@ document.addEventListener("submit", async e => {
     D2.sell.cl = c.id; save(); render(); scrollTo(0, 0); return;
   }
   if (f.id === "washF" || f.id === "wsvcF" || f.id === "wtaskF" || f.id === "wspF" || f.id === "wstepF") {
-    const g = n => f.elements[n] ? f.elements[n].value.trim() : "", base = {by:ME.id, byName:ME.name, at:Date.now()};
+    const g = n => f.elements[n] ? f.elements[n].value.trim() : "", dy = g("day"), base = {by:ME.id, byName:ME.name, at:dy && dy !== new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10) ? new Date(dy + "T12:00").getTime() : Date.now()};
+    const boss = ME.role === "owner" || ME.role === "admin", inDlg = !!f.closest("dialog");
     if (f.id === "washF") { const price = Math.round(+g("price") || 0); if (!price) return toast(tr("Write the money.")); const sv = D.xdust.find(x => x.id === WF.svc);
-      if (D.xdust.some(x => x.k === "step")) { WF.car = g("car"); WF.price = String(price); WF.ok = {}; return washStepsDlg(); }
-      D.xdust.push({...base, id:uid("w"), k:"wash", svc:sv ? sv.name : "", car:g("car"), price}); WF.svc = ""; WF.car = ""; WF.price = ""; toast("🚗 ✓"); }
+      if (!boss && D.xdust.some(x => x.k === "step")) { WF.car = g("car"); WF.price = String(price); WF.ok = {}; return washStepsDlg(); }
+      D.xdust.push({...base, id:uid("w"), k:"wash", svc:sv ? sv.name : "", car:g("car"), price}); WF.svc = ""; WF.car = ""; WF.price = ""; toast("🚗 ✓"); if (inDlg) closeDlg(); }
     else if (f.id === "wsvcF") { if (!g("name")) return; D.xdust.push({...base, id:uid("v"), k:"svc", name:g("name"), price:Math.round(+g("price") || 0)}); }
-    else if (f.id === "wspF") { const amount = Math.round(+g("amount") || 0); if (!amount || !g("note")) return toast(tr("Write the money.")); D.xdust.push({...base, id:uid("e"), k:"spend", note:g("note"), amount}); toast("💸 ✓"); }
+    else if (f.id === "wspF") { const amount = Math.round(+g("amount") || 0); if (!amount || !g("note")) return toast(tr("Write the money.")); D.xdust.push({...base, id:uid("e"), k:"spend", note:g("note"), amount}); toast("💸 ✓"); if (inDlg) closeDlg(); }
     else if (f.id === "wstepF") { if (!g("text")) return; const n = D.xdust.filter(x => x.k === "step").length + 1; D.xdust.push({...base, id:uid("p"), k:"step", text:g("text"), n}); }
     else { if (!g("text")) return; D.xdust.push({...base, id:uid("q"), k:"task", text:g("text"), ...((U.xwtt || "day") === "day" ? {day:dayK(Date.now())} : {})}); }
     save(); render(); return;
