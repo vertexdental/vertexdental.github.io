@@ -1470,6 +1470,11 @@ html.shopx #semx{padding:0 14px 30px}html.wk #semx{padding:0 0 30px}
 .sm-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.sm-tags i{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--ink);white-space:nowrap}
 .sm-no{flex:none;min-width:46px;padding:8px 6px;border-radius:14px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#05111c;font-weight:900;font-size:15px;text-align:center}
 .sm-big{font-size:44px!important}
+.sx-prof{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;margin-bottom:16px;border-radius:22px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.sx-prof.miss{border-color:#f59e0b;background:linear-gradient(135deg,#f59e0b22,transparent)}
+.sx-pf{flex:none;width:56px;height:56px;border-radius:50%;overflow:hidden;background:var(--soft);display:grid;place-items:center;font-size:30px}.sx-pf svg{width:100%;height:100%}
+.sx-pt{flex:1;display:grid;gap:2px}.sx-pt b{font-size:16px;font-weight:800}.sx-pt small{font-size:13px;color:var(--mut)}.sx-pg{flex:none;opacity:.6;transform:scaleX(-1)}[dir=rtl] .sx-pg{transform:none}
+.sx-ib.dot{position:relative}.sx-ib.dot::after{content:"";position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 2px var(--bg,#0b1220)}
 </style>
 </head>
 <body>
@@ -1486,7 +1491,7 @@ html.shopx #semx{padding:0 14px 30px}html.wk #semx{padding:0 0 30px}
 <script src="js/fb/firestore.js"></script>
 <script>
 /* Auto update: when a newer version is online, load it (the phone may keep an old copy of this page). */
-const APPV = 118;
+const APPV = 119;
 function checkUpdate() {
   fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(j => {
     if (j && j.v > APPV && sessionStorage.getItem("vxupd") !== String(j.v)) { sessionStorage.setItem("vxupd", j.v); location.replace(location.pathname + "?v=" + j.v + location.hash); }
@@ -1494,17 +1499,17 @@ function checkUpdate() {
 }
 checkUpdate(); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 </script>
-<script src="js/ar.js?v=118"></script>
-<script src="js/ku.js?v=118"></script>
-<script src="js/core.js?v=118"></script>
-<script src="js/views.js?v=118"></script>
-<script src="js/hero.js?v=118"></script>
-<script src="js/shop.js?v=118"></script>
-<script src="js/offers.js?v=118"></script>
-<script src="js/sem.js?v=118"></script>
-<script src="js/clinic.js?v=118"></script>
-<script src="js/student.js?v=118"></script>
-<script src="js/sky.js?v=118"></script>
-<script src="js/motion.js?v=118"></script>
+<script src="js/ar.js?v=119"></script>
+<script src="js/ku.js?v=119"></script>
+<script src="js/core.js?v=119"></script>
+<script src="js/views.js?v=119"></script>
+<script src="js/hero.js?v=119"></script>
+<script src="js/shop.js?v=119"></script>
+<script src="js/offers.js?v=119"></script>
+<script src="js/sem.js?v=119"></script>
+<script src="js/clinic.js?v=119"></script>
+<script src="js/student.js?v=119"></script>
+<script src="js/sky.js?v=119"></script>
+<script src="js/motion.js?v=119"></script>
 </body>
 </html>

@@ -94,8 +94,9 @@ function heroSVG(c, o = {}) {
 const HSTEPS = ["lang", "who", "sex", "face", "hair", "style", "info", "place", "done"];
 const heroSteps = () => U.hedit ? HSTEPS.filter(s => s !== "who") : HSTEPS;
 const HSAY = {lang:"Hi! 👋", who:"Let's start!", sex:"Nice to meet you!", face:"Looking good! 😊", hair:"Wow, cool hair! 😎", style:"Pick your colour!", info:"Almost done!", place:"Last step!", done:"Welcome! 🎉"};
-/* Doctors and students must have a full profile, old accounts too (29 Dec 2026): character, name, phone, birthday and city */
-function heroNeeded() { return !!(ME && !REAL && !ME.demo && (ME.role === "doctor" || ME.role === "student") && (!ME.hero || !ME.name || !normPhone(ME.phone) || !ME.bday || !ME.city)); }
+/* The profile is not forced on old accounts (29 Dec 2026): they open it from the 🎨 Theme button. New accounts still make it at sign up. */
+const heroMissing = () => !!(ME && !REAL && !ME.demo && (ME.role === "doctor" || ME.role === "student") && (!ME.hero || !ME.name || !normPhone(ME.phone) || !ME.bday || !ME.city));
+function heroNeeded() { return false; }
 function hopts(key, list, pic, vals) {
   return `<div class="hrow${key === "col" ? " wrap" : ""}" data-keep="h-${key}">${list.map((v, i) => { const val = vals ? vals[i] : pic ? v : i;
     return `<button type="button" class="ht ${pic ? "pic" : "dot"}" data-a="hset" data-k="${key}" data-v="${val}" aria-pressed="${H[key] == val}" ${pic ? "" : `style="--c:${v}"`}>${pic ? pic(val) : ""}</button>`; }).join("")}</div>`;

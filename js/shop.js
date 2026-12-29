@@ -23,7 +23,7 @@ const sxOffPct = p => Math.round((1 - p.price / p.was) * 100);
 function sxSig() { return [lang, sxTheme(), U.cat, D.products.map(p => p.id + p.on + (p.stock > 0) + p.price + (p.was || 0) + p.img + p.name).join(), D.courses.filter(c => c.on).length, D.packages.filter(k => k.offer).map(k => k.id + k.price + k.on).join()].join("|"); }
 const sxPlus = `<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>`, sxCheck = `<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>`;
 const sxAdd = p => `<button class="sx-add" type="button" data-sx="add" data-v="${p.id}" aria-label="${tr("Add")}">${sxPlus}</button>`;
-const sxPal = () => `<button class="sx-ib" type="button" data-sx="pal" aria-label="${tr("Theme")}"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1.1.2-2.2 1.4-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/></svg></button>`;
+const sxPal = () => `<button class="sx-ib${typeof heroMissing === "function" && heroMissing() ? " dot" : ""}" type="button" data-sx="pal" aria-label="${tr("Theme")}"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1.1.2-2.2 1.4-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/></svg></button>`;
 const sxCatTitle = () => U.cat === "All" ? "🦷 " + tr("All products") : (SX_CATIC[U.cat] || "🦷") + " " + tr(U.cat);
 
 /* ---------- Shop ---------- */
@@ -168,7 +168,8 @@ function sxAddTo(id, btn, from) {
 }
 function sxSheet() {
   const t = sxTheme();
-  openDlg(`<div class="dlg sx-sheet">${dhead("🎨 " + tr("Theme"))}<div class="in"><div class="sx-th">${SX_THEMES.map(([k, n, g]) => `<button type="button" data-sx="theme" data-v="${k}" class="${k === t ? "on" : ""}"><i style="background:${g}"></i>${tr(n)}</button>`).join("")}</div></div></div>`);
+  const me = ME && !REAL && (ME.role === "doctor" || ME.role === "student"), miss = me && heroMissing();
+  openDlg(`<div class="dlg sx-sheet">${dhead("🎨 " + tr("Theme"))}<div class="in">${me ? `<button class="sx-prof${miss ? " miss" : ""}" type="button" data-a="myhero"><span class="sx-pf">${ME.hero ? heroSVG({...hdef(), ...ME.hero, role:ME.role, sex:ME.sex || "m", col:ME.col || "blue"}) : "🧑‍⚕️"}</span><span class="sx-pt"><b>${tr("My profile")}</b><small>${miss ? "⚠️ " + tr("Please finish your profile") : tr("Character, name, phone, birthday, city")}</small></span><span class="sx-pg">${I.back}</span></button>` : ""}<div class="sx-th">${SX_THEMES.map(([k, n, g]) => `<button type="button" data-sx="theme" data-v="${k}" class="${k === t ? "on" : ""}"><i style="background:${g}"></i>${tr(n)}</button>`).join("")}</div></div></div>`);
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-sx]"); if (!b) return; const k = b.dataset.sx, v = b.dataset.v;

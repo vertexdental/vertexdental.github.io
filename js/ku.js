@@ -1245,5 +1245,8 @@ const KU = {
 "Your account is deleted.":"هەژمارەکەت سڕایەوە.",
 "Could not delete. Try again.":"نەتوانرا بسڕدرێتەوە. دووبارە هەوڵ بدەوە.",
 "Enter a phone number, like 0770 123 4567. Outside Iraq, start with + (like +1 416 555 1234).":"ژمارەی مۆبایل بنووسە، وەک 0770 123 4567. لە دەرەوەی عێراق بە + دەست پێبکە (وەک +1 416 555 1234).",
-"Outside Iraq":"دەرەوەی عێراق"
+"Outside Iraq":"دەرەوەی عێراق",
+"My profile":"پرۆفایلەکەم",
+"Please finish your profile":"تکایە پرۆفایلەکەت تەواو بکە",
+"Character, name, phone, birthday, city":"کارەکتەر، ناو، مۆبایل، لەدایکبوون، شار"
 };

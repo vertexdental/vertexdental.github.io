@@ -1246,5 +1246,8 @@ const AR = {
 "Your account is deleted.":"تم حذف حسابك.",
 "Could not delete. Try again.":"تعذر الحذف. حاول مرة أخرى.",
 "Enter a phone number, like 0770 123 4567. Outside Iraq, start with + (like +1 416 555 1234).":"أدخل رقم هاتف، مثل 0770 123 4567. خارج العراق ابدأ بـ + (مثل +1 416 555 1234).",
-"Outside Iraq":"خارج العراق"
+"Outside Iraq":"خارج العراق",
+"My profile":"ملفي",
+"Please finish your profile":"يرجى إكمال ملفك",
+"Character, name, phone, birthday, city":"الشخصية، الاسم، الهاتف، الميلاد، المدينة"
 };
