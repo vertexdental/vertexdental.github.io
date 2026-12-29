@@ -94,7 +94,8 @@ function heroSVG(c, o = {}) {
 const HSTEPS = ["lang", "who", "sex", "face", "hair", "style", "info", "place", "done"];
 const heroSteps = () => U.hedit ? HSTEPS.filter(s => s !== "who") : HSTEPS;
 const HSAY = {lang:"Hi! 👋", who:"Let's start!", sex:"Nice to meet you!", face:"Looking good! 😊", hair:"Wow, cool hair! 😎", style:"Pick your colour!", info:"Almost done!", place:"Last step!", done:"Welcome! 🎉"};
-function heroNeeded() { return !!(ME && !REAL && (ME.role === "doctor" || ME.role === "student") && !ME.hero); }
+/* Doctors and students must have a full profile, old accounts too (29 Dec 2026): character, name, phone, birthday and city */
+function heroNeeded() { return !!(ME && !REAL && !ME.demo && (ME.role === "doctor" || ME.role === "student") && (!ME.hero || !ME.name || !normPhone(ME.phone) || !ME.bday || !ME.city)); }
 function hopts(key, list, pic, vals) {
   return `<div class="hrow${key === "col" ? " wrap" : ""}" data-keep="h-${key}">${list.map((v, i) => { const val = vals ? vals[i] : pic ? v : i;
     return `<button type="button" class="ht ${pic ? "pic" : "dot"}" data-a="hset" data-k="${key}" data-v="${val}" aria-pressed="${H[key] == val}" ${pic ? "" : `style="--c:${v}"`}>${pic ? pic(val) : ""}</button>`; }).join("")}</div>`;
@@ -186,7 +187,7 @@ Object.assign(A, {
     if (e) { U.err = e; heroUpd(true); uiSound("no"); const p = $("#hPanel"); if (p) { p.classList.add("shake"); setTimeout(() => p.classList.remove("shake"), 600); } return; }
     if (s === "done") return heroFinish(b); heroGo(1); },
   hback() { if (H.step > 0) return heroGo(-1);
-    if (U.hedit && ME && ME.hero) { U.hedit = false; render(); return; }
+    if (U.hedit && ME && !heroNeeded()) { U.hedit = false; render(); return; }
     if (NEWU) { NEWU = null; signOut(); } },
   myhero() { closeDlg(); heroOpen(true); render(); }
 });
