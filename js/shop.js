@@ -168,7 +168,7 @@ function sxAddTo(id, btn, from) {
 }
 function sxSheet() {
   const t = sxTheme();
-  const me = ME && !REAL && (ME.role === "doctor" || ME.role === "student"), miss = me && heroMissing();
+  const me = !!ME && !REAL, miss = me && heroMissing();
   openDlg(`<div class="dlg sx-sheet">${dhead("🎨 " + tr("Theme"))}<div class="in">${me ? `<button class="sx-prof${miss ? " miss" : ""}" type="button" data-a="myhero"><span class="sx-pf">${ME.hero ? heroSVG({...hdef(), ...ME.hero, role:ME.role, sex:ME.sex || "m", col:ME.col || "blue"}) : "🧑‍⚕️"}</span><span class="sx-pt"><b>${tr("My profile")}</b><small>${miss ? "⚠️ " + tr("Please finish your profile") : tr("Character, name, phone, birthday, city")}</small></span><span class="sx-pg">${I.back}</span></button>` : ""}<div class="sx-th">${SX_THEMES.map(([k, n, g]) => `<button type="button" data-sx="theme" data-v="${k}" class="${k === t ? "on" : ""}"><i style="background:${g}"></i>${tr(n)}</button>`).join("")}</div></div></div>`);
 }
 document.addEventListener("click", e => {
@@ -213,7 +213,7 @@ function vOwnerHome() {
   const bd = typeof bdayList === "function" ? bdayList(1).length : 0, bell = n + bd;
   const door = (h, cls, ic, t, sub, art, i) => `<a class="hx-door ${cls}" href="#${h}" style="animation-delay:${.14 + i * .07}s"><span class="hx-di">${I[ic]}</span><b>${tr(t)}</b><small>${sub}</small>${art}<span class="hx-go">${I.back}</span></a>`;
   return `<div id="ownx">
-  <div class="sx-greet"><div class="sx-av"><b>${esc(initials(ME.name))}</b></div><div class="sx-hi"><small>${hello} <span class="sx-wave">👋</span></small><b><bdi>${esc(nm)}</bdi></b></div><a class="sx-ib ow-bell${bell ? " on" : ""}" href="#o/ok" aria-label="${tr("Notifications")}"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>${bell ? `<em>${bell}</em>` : ""}</a>${sxPal()}</div>
+  <div class="sx-greet"><div class="sx-av">${myAv()}</div><div class="sx-hi"><small>${hello} <span class="sx-wave">👋</span></small><b><bdi>${esc(nm)}</bdi></b></div><a class="sx-ib ow-bell${bell ? " on" : ""}" href="#o/ok" aria-label="${tr("Notifications")}"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>${bell ? `<em>${bell}</em>` : ""}</a>${sxPal()}</div>
   <div class="ow-mon"><a class="ow-sum" href="#o/money"><span class="hx-k">💰 ${tr("Money")} · ${fmtMonth(som())}</span><i class="ow-pl">${tr("Net profit")}</i><b class="ow-big${mo.net < 0 ? " neg" : ""}" dir="ltr">${num(mo.net)} <small>IQD</small></b>${typeof semCalc === "function" && semBuys().length ? `<span class="ow-usd">🎓 Smart Start · ${tr("Vertex keeps")} <b dir="ltr">$${num(Math.round(semCalc().net))}</b></span>` : ""}<span class="ow-more">${tr("See all details")} ${I.back}</span></a>
     <div class="ow-act"><a class="ow-btn go" href="#o/sell">${I.plus}<span>${tr("New sale")}</span></a><button class="ow-btn red" type="button" data-a="expedit" data-v="">−<span>${tr("Add spend")}</span></button></div></div>
   <div class="hx-doors">
@@ -244,7 +244,7 @@ function vTeamHome() {
     cP ? door(`${P}/ok`, "d-comm", "ok", "Posts", n ? tr("{0} waiting", n) : tr("All clear"), "💬", i++) : "",
     can("xd") ? door("x/wash", "d-ord", "car", "Car wash", tr("Money only"), "🚗", i++) : ""].join("");
   return `<div id="ownx">
-  <div class="sx-greet"><div class="sx-av"><b>${esc(initials(ME.name))}</b></div><div class="sx-hi"><small>${tr(hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening")} <span class="sx-wave">👋</span></small><b><bdi>${esc(nm)}</bdi></b></div>${cP ? `<a class="sx-ib ow-bell${n ? " on" : ""}" href="#${P}/ok" aria-label="${tr("Approve posts")}"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>${n ? `<em>${n}</em>` : ""}</a>` : ""}</div>
+  <div class="sx-greet"><div class="sx-av">${myAv()}</div><div class="sx-hi"><small>${tr(hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening")} <span class="sx-wave">👋</span></small><b><bdi>${esc(nm)}</bdi></b></div>${cP ? `<a class="sx-ib ow-bell${n ? " on" : ""}" href="#${P}/ok" aria-label="${tr("Approve posts")}"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>${n ? `<em>${n}</em>` : ""}</a>` : ""}</div>
   ${card || btns.length ? `<div class="ow-mon">${card}${btns.length ? `<div class="ow-act"${btns.length < 2 ? ' style="grid-template-columns:1fr"' : ""}>${btns.join("")}</div>` : ""}</div>` : ""}
   ${doors ? `<div class="hx-doors">${doors}</div>` : `<div class="cl-empty" style="margin-top:20px">🔒 ${tr("The owner has not given you any access yet.")}</div>`}</div>`;
 }

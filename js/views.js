@@ -412,7 +412,7 @@ const famCard = (cls, logo, name, n) => `<section class="famc ${cls}"><div class
 function vFamily() {
   const r = famMonth(som());
   const hr = new Date().getHours(), nm = (ME.name || "").split(" ")[0];
-  return `<div id="ownx"><div class="sx-greet"><div class="sx-av"><b>${esc(initials(ME.name))}</b></div><div class="sx-hi"><small>${tr(hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening")} <span class="sx-wave">👋</span></small><b><bdi>${esc(nm)}</bdi></b></div></div>
+  return `<div id="ownx"><div class="sx-greet"><div class="sx-av">${myAv()}</div><div class="sx-hi"><small>${tr(hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening")} <span class="sx-wave">👋</span></small><b><bdi>${esc(nm)}</bdi></b></div></div>
   <div class="fm-k">💰 ${tr("Net profit")} · ${fmtMonth(som())}</div>
   ${[["vx", "🦷", "Vertex Dental", r.vx], ["xd", "🚗", "XDust Car Wash", r.xd]].map(([c, ic, n, v], i) => `<div class="ow-sum fm-c ${c}" style="animation-delay:${.1 + i * .08}s"><span class="hx-k">${ic} ${n}</span><b class="ow-big${v < 0 ? " neg" : ""}" dir="ltr">${v < 0 ? "−" : ""}${num(Math.abs(v))} <small>IQD</small></b></div>`).join("")}
   <div class="ow-sum fm-c tot" style="animation-delay:.26s"><span class="hx-k">➕ ${tr("Both together")}</span><b class="ow-big" dir="ltr">${num(r.vx + r.xd)} <small>IQD</small></b></div>
@@ -435,6 +435,8 @@ function vCommunity() {
 }
 const visCmts = p => (p.comments || []).filter(c => c.status === "approved" || !c.status || (c.status === "pending" && c.by === ME.id));
 const vxb = x => x.vx || ["owner", "admin", "rep"].includes((user(x.by) || {}).role) ? `<span class="vxb" title="Vertex Dental">✓ Vertex</span>` : "";
+/* My face on Home: the character if made, else my initials */
+const myAv = () => ME.hero ? heroSVG({...hdef(), ...ME.hero, role:ME.role, sex:ME.sex || "m", col:ME.col || "blue"}, {mini:true}) : `<b>${esc(initials(ME.name))}</b>`;
 const myFace = () => ME.hero ? {...ME.hero, role:ME.role, sex:ME.sex || "m", col:ME.col || "blue", ...(ME.role === "student" ? {stage:ME.stage || 1} : {})} : null;
 const pface = (x, big) => { const f = x.f || (x.by === ME.id ? myFace() : null); return `<span class="pav${big ? " big" : ""}">${f ? heroSVG({...hdef(), ...f}, {mini:true}) : `<b>${esc(initials(x.author || "?"))}</b>`}</span>`; };
 const pname = x => (x.f && x.f.role === "doctor" ? tr("Dr.") + " " : "") + (x.author || "");
@@ -1464,7 +1466,7 @@ function menuDlg() {
     <div class="list">
       ${hxMode() && (!PAGES[ME.role] || owShop()) ? `<a class="li" href="#orders" data-a="close">${I.orders}<div class="tx"><b>${tr("My orders")}</b><span>${tr("Your orders and their status")}</span></div></a>` : ""}
       ${staff ? `<a class="li" href="#shop" data-a="close">${I.shop}<div class="tx"><b>${tr("Customer view")}</b></div></a>` : ""}
-      ${ME.role === "doctor" || ME.role === "student" ? `<button class="li" type="button" data-a="myhero"><span class="hmenu">${heroSVG({...hdef(), ...(ME.hero || {}), role:ME.role, sex:ME.sex || "m", col:ME.col || "blue"}, {mini:true})}</span><div class="tx"><b>${tr("My character")}</b><span>${tr("Change your face, hair and colour")}</span></div></button>` : ""}
+      ${ME ? `<button class="li" type="button" data-a="myhero"><span class="hmenu">${heroSVG({...hdef(), ...(ME.hero || {}), role:ME.role, sex:ME.sex || "m", col:ME.col || "blue"}, {mini:true})}</span><div class="tx"><b>${tr("My character")}</b><span>${tr("Change your face, hair and colour")}</span></div></button>` : ""}
       ${ME.role === "student" ? `<button class="li" type="button" data-a="streq">${I.stage}<div class="tx"><b>${tr("Stage {0}", ME.stage || 1)}</b><span>${ME.stageReq && ME.stageReq.to ? "⏳ " + tr("Waiting for Vertex to approve stage {0}", ME.stageReq.to) : tr("Ask to change your stage")}</span></div></button>` : ""}${false ? `<div class="li">${I.stage}<div class="tx"><b>${tr("Stage")}</b></div><select data-i="mystage" style="width:90px">${STAGES.map(s => `<option value="${s}" ${ME.stage === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>` : ""}
       ${owner ? li("csv", "file", tr("Excel: sales"), "tx") + li("csv", "file", tr("Excel: stock"), "stock") + li("csv", "file", tr("Excel: spends"), "exp") + li("json", "pdf", tr("Backup")) + `<label class="li" style="cursor:pointer;position:relative">${I.file}<div class="tx"><b>${tr("Restore backup")}</b></div><input type="file" accept=".json,application/json" data-i="restore" class="vh"></label>` : ""}
       ${hxMode() ? `<button class="li" type="button" data-sx="pal"><i class="lem">🎨</i><div class="tx"><b>${tr("Theme")}</b><span>${tr("Choose your colours")}</span></div></button>${INSTALL ? `<button class="li" type="button" data-a="install"><i class="lem">📲</i><div class="tx"><b>${tr("Install the app")}</b><span>${tr("Open Vertex from your home screen")}</span></div></button>` : ""}` : ""}

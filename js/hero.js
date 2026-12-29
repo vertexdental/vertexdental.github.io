@@ -92,7 +92,7 @@ function heroSVG(c, o = {}) {
 
 /* The steps */
 const HSTEPS = ["lang", "who", "sex", "face", "hair", "style", "info", "place", "done"];
-const heroSteps = () => U.hedit ? HSTEPS.filter(s => s !== "who") : HSTEPS;
+const heroSteps = () => U.hedit ? HSTEPS.filter(s => s !== "who" && (s !== "place" || H.role === "doctor" || H.role === "student")) : HSTEPS;   // owner and team: no clinic step
 const HSAY = {lang:"Hi! 👋", who:"Let's start!", sex:"Nice to meet you!", face:"Looking good! 😊", hair:"Wow, cool hair! 😎", style:"Pick your colour!", info:"Almost done!", place:"Last step!", done:"Welcome! 🎉"};
 /* The profile is not forced on old accounts (29 Dec 2026): they open it from the 🎨 Theme button. New accounts still make it at sign up. */
 const heroMissing = () => !!(ME && !REAL && !ME.demo && (ME.role === "doctor" || ME.role === "student") && (!ME.hero || !ME.name || !normPhone(ME.phone) || !ME.bday || !ME.city));
@@ -158,12 +158,15 @@ async function heroFinish(btn) {
       const u = {id:NEWU.uid, email:NEWU.email, role:H.role === "student" ? "student" : "doctor", stage:H.role === "student" ? H.stage : 0, target:0, on:true, at:Date.now(), ...info};
       await FB.db.collection("users").doc(NEWU.uid).set(split("users", u)[0]);
       NEWU = null; ME = u; D.users = [u]; startAll(u); loadCart();
-    } else { Object.assign(ME, info); if (ME.role === "student") ME.stage = H.stage; const me = D.users.find(x => x.id === ME.id); if (me && me !== ME) Object.assign(me, info, {stage:ME.stage}); save(); }
+    } else { const pro = ME.role === "doctor" || ME.role === "student"; if (!pro) { delete info.uni; delete info.clinic; delete info.area; }
+      Object.assign(ME, info); if (ME.role === "student") ME.stage = H.stage; const me = D.users.find(x => x.id === ME.id); if (me && me !== ME) Object.assign(me, info, {stage:ME.stage});
+      if (ON) await FB.db.collection("users").doc(ME.id).set(split("users", me || ME)[0]);   // everyone saves their own profile (owner, team, washer, family too)
+      save(); }
   } catch (e) { console.warn(e); await wait; btn.disabled = false; btn.classList.remove("busy"); U.err = authErr(e); heroUpd(true); uiSound("no"); return; }
   await wait; uiSound("ok"); const root = $("#skyRoot"); if (root) root.classList.add("sk-out"); await new Promise(r => setTimeout(r, 900));
   const fresh = !U.hedit; try { localStorage.removeItem("vx-hero"); } catch {} H = hdef(); U.hedit = false; U.err = "";
   if (fresh) await heroWelcome();
-  location.hash = "#" + custTabs()[0][0]; render(); toast(tr("Welcome, {0}", ME.name));
+  location.hash = PAGES[ME.role] ? HOME(ME.role) : "#" + custTabs()[0][0]; render(); toast(tr("Welcome, {0}", ME.name));
 }
 function heroGo(d) {
   const st = heroSteps(), p = $("#hPanel"), n = Math.max(0, Math.min(st.length - 1, H.step + d));
