@@ -1244,5 +1244,7 @@ const AR = {
 "Your account, your profile, your patients and your planner will be deleted for ever. Orders stay in our records for accounting.":"سيتم حذف حسابك وملفك ومرضاك ومخططك نهائيًا. تبقى الطلبات في سجلاتنا للحسابات.",
 "Delete for ever":"حذف نهائي",
 "Your account is deleted.":"تم حذف حسابك.",
-"Could not delete. Try again.":"تعذر الحذف. حاول مرة أخرى."
+"Could not delete. Try again.":"تعذر الحذف. حاول مرة أخرى.",
+"Enter a phone number, like 0770 123 4567. Outside Iraq, start with + (like +1 416 555 1234).":"أدخل رقم هاتف، مثل 0770 123 4567. خارج العراق ابدأ بـ + (مثل +1 416 555 1234).",
+"Outside Iraq":"خارج العراق"
 };

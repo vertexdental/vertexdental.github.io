@@ -1243,5 +1243,7 @@ const KU = {
 "Your account, your profile, your patients and your planner will be deleted for ever. Orders stay in our records for accounting.":"هەژمار، پرۆفایل، نەخۆشەکان و پلانەکەت بۆ هەمیشە دەسڕدرێنەوە. داواکارییەکان بۆ ژمێریاری لای ئێمە دەمێننەوە.",
 "Delete for ever":"سڕینەوە بۆ هەمیشە",
 "Your account is deleted.":"هەژمارەکەت سڕایەوە.",
-"Could not delete. Try again.":"نەتوانرا بسڕدرێتەوە. دووبارە هەوڵ بدەوە."
+"Could not delete. Try again.":"نەتوانرا بسڕدرێتەوە. دووبارە هەوڵ بدەوە.",
+"Enter a phone number, like 0770 123 4567. Outside Iraq, start with + (like +1 416 555 1234).":"ژمارەی مۆبایل بنووسە، وەک 0770 123 4567. لە دەرەوەی عێراق بە + دەست پێبکە (وەک +1 416 555 1234).",
+"Outside Iraq":"دەرەوەی عێراق"
 };

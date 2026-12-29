@@ -1679,7 +1679,7 @@ const A = {
   cmeth(v) { CF.method = v; cartDlg(); },
   send() {
     const lines = cartLines(); if (!lines.length) return;
-    const phone = normPhone(CF.phone ?? ME.phone); if (!phone) return toast(tr("Enter a phone number, like 0770 123 4567."));
+    const phone = normPhone(CF.phone ?? ME.phone); if (!phone) return toast(tr("Enter a phone number, like 0770 123 4567. Outside Iraq, start with + (like +1 416 555 1234)."));
     const city = CF.city ?? ME.city ?? ""; if (!city) return toast(tr("Choose your city."));
     if (lines.some(l => l.kind !== "course") && !inKRG(city)) return toast(tr("We send items only in Kurdistan: Sulaymaniyah, Erbil, Duhok and their towns. Courses are open to everyone."));
     if (CF.method === "delivery" && CF.address.trim().length < 4) return toast(tr("Enter your address."));
@@ -1877,7 +1877,7 @@ const A = {
       <label class="f">${tr("Phone")}<input type="tel" name="phone" value="${esc(q.phone || ME.phone || "")}" inputmode="tel" dir="ltr" placeholder="0770 123 4567" required></label></div>
       <footer>${q.to ? `<button class="btn no" type="button" data-a="stcancel">${tr("Cancel request")}</button>` : ""}<button class="btn pri" type="button" data-a="stsend">${tr("Send")}</button></footer></form>`);
   },
-  stsend() { const f = $("#stF"), ph = normPhone(f.elements.phone.value); if (!ph) return toast(tr("Enter a phone number, like 0770 123 4567."));
+  stsend() { const f = $("#stF"), ph = normPhone(f.elements.phone.value); if (!ph) return toast(tr("Enter a phone number, like 0770 123 4567. Outside Iraq, start with + (like +1 416 555 1234)."));
     ME.stageReq = {to:+f.elements.to.value, phone:ph, at:Date.now()}; save(); closeDlg(); toast("⏳ " + tr("Sent. Vertex will check it soon.")); render(); },
   stcancel() { delete ME.stageReq; save(); closeDlg(); render(); },
   stok(v) { const u = user(v); if (!u || !u.stageReq) return; u.stage = u.stageReq.to; delete u.stageReq; save(); toast("✓"); render(); },

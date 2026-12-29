@@ -17,7 +17,7 @@ const HGLASS = ["none", "round", "square"];
 const KCITY = [["Sulaymaniyah", ["Sulaymaniyah", "Halabja", "Ranya", "Qaladze", "Dukan", "Kalar", "Chamchamal", "Darbandikhan", "Penjwen", "Said Sadiq"]],
   ["Erbil", ["Erbil", "Koya", "Shaqlawa", "Soran", "Choman", "Mergasor", "Khabat"]],
   ["Duhok", ["Duhok", "Zakho", "Amedi", "Akre", "Semel", "Shekhan", "Bardarash"]]];
-const OCITY = ["Kirkuk", "Baghdad", "Mosul", "Basra", "Other"];
+const OCITY = ["Kirkuk", "Baghdad", "Mosul", "Basra", "Other", "Outside Iraq"];
 const HCITY = [...KCITY.flatMap(x => x[1]), ...OCITY];
 const inKRG = c => KCITY.some(x => x[1].includes(c));
 const cityOpts = cur => `<option value="">—</option>${KCITY.map(([g, L]) => `<optgroup label="${tr(g)} ✓">${L.map(c => `<option value="${c}" ${cur === c ? "selected" : ""}>${tr(c)}</option>`).join("")}</optgroup>`).join("")}<optgroup label="${tr("Outside Kurdistan (courses only)")}">${OCITY.map(c => `<option value="${c}" ${cur === c ? "selected" : ""}>${tr(c === "Other" ? "Other city" : c)}</option>`).join("")}</optgroup>`;
@@ -138,7 +138,7 @@ function heroUpd(full) {
 function heroCheck(s) {
   if (s === "info") {
     if ((H.name || "").trim().length < 2) return tr("Enter your full name.");
-    if (!normPhone(H.phone)) return tr("Enter a phone number, like 0770 123 4567.");
+    if (!normPhone(H.phone)) return tr("Enter a phone number, like 0770 123 4567. Outside Iraq, start with + (like +1 416 555 1234).");
     if (!H.bday) return tr("Choose your birthday.");
     if (!H.city) return tr("Choose your city.");
   }

@@ -38,7 +38,13 @@ const fmtTime = t => new Date(t).toLocaleString(loc(), {day:"numeric", month:"sh
 const fmtMonth = t => new Date(t).toLocaleDateString(loc(), {month:"long", year:"numeric"});
 const uid = p => p + "-" + Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2, 6);
 const initials = n => String(n || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
-const normPhone = v => { let d = String(v || "").replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, ""); if (d.startsWith("00964")) d = d.slice(5); else if (d.startsWith("964")) d = d.slice(3); else if (d.startsWith("0")) d = d.slice(1); return /^7\d{9}$/.test(d) ? "+964 " + d.slice(0,3) + " " + d.slice(3,6) + " " + d.slice(6) : ""; };
+/* Iraq numbers: 0770 123 4567 → +964 770 123 4567. Other countries (29 Dec 2026): start with + or 00, like +1 416 555 1234 */
+const normPhone = v => { const raw = String(v || "").replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[۰-۹]/g, c => "۰۱۲۳۴۵۶۷۸۹".indexOf(c)).trim(); let d = raw.replace(/\D/g, "");
+  const intl = raw.startsWith("+") || d.startsWith("00");
+  if (d.startsWith("00")) d = d.slice(2);
+  if (intl && !d.startsWith("964")) return /^[1-9]\d{6,14}$/.test(d) ? "+" + d : "";
+  if (d.startsWith("964")) d = d.slice(3); else if (d.startsWith("0")) d = d.slice(1);
+  return /^7\d{9}$/.test(d) ? "+964 " + d.slice(0,3) + " " + d.slice(3,6) + " " + d.slice(6) : ""; };
 const okUrl = u => /^https:\/\/[^\s<>"']+$/i.test(String(u || ""));
 async function sha(s) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 const salt = () => [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, "0")).join("");
