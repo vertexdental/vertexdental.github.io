@@ -305,8 +305,9 @@ const xdPct = w => w.cut ?? (((D.users.find(u => u.id === w.by) || (ME && ME.id 
 const xdS = w => Math.round((+w.price || 0) * xdPct(w) / 100), wShare = a => a.reduce((s, w) => s + xdS(w), 0);
 const xdProfit = (f, t) => { const a = xdIn(f, t); return wTot(a) - wShare(a) - wSpend(xdOut(f, t)); };
 /* A worker's cash: they keep the car money until the month ends, then give Vertex the money minus their share and spends */
+const XCASH0 = new Date(2026, 11, 1).getTime();   // cash is counted from 1 Dec 2026: older months were already settled
 function xdCash(u) {
-  const X = D.xdust.filter(x => x.by === u.id), W = X.filter(x => x.k === "wash"), h = u.xh || [];
+  const X = D.xdust.filter(x => x.by === u.id && x.at >= XCASH0), W = X.filter(x => x.k === "wash"), h = u.xh || [];
   const E = wTot(W), S = wShare(W), P = wSpend(X.filter(x => x.k === "spend")), G = h.reduce((s, x) => s + (+x.amount || 0), 0), K = h.reduce((s, x) => s + (+x.keep || 0), 0);
   return {held:E - P - G - K, owe:E - S - P - G, share:S - K, last:h[h.length - 1]};
 }
