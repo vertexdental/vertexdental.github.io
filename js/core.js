@@ -175,6 +175,7 @@ function split(c, r) {
   if (c === "products" || c === "courses") { sec = {cost:o.cost || 0}; delete o.cost; }
   if (c === "tx") { sec = {costTotal:o.costTotal || 0, lc:(o.lines || []).map(l => l.cost || 0)}; delete o.costTotal; (o.lines || []).forEach(l => { delete l.cost; }); }
   const d = {j:JSON.stringify(o)}; for (const k of TOP[c] || []) d[k] = k === "perms" ? (c === "users" ? permsOf(o) : o[k]) : o[k] ?? null;
+  if (c === "users") for (const k of ["speaker", "seller"]) if (!o[k]) delete d[k];   // only when ticked: a new account must not carry them (rules)
   return [d, sec && JSON.stringify(sec)];
 }
 function joinRec(c, d, sj) {
