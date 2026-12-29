@@ -300,7 +300,16 @@ const wTot = a => a.reduce((s, w) => s + (+w.price || 0), 0);
 /* XDust money: washes in, spends out */
 const wSpend = a => a.reduce((s, w) => s + (+w.amount || 0), 0);
 const xdIn = (f, t) => D.xdust.filter(x => x.k === "wash" && x.at >= f && x.at < t), xdOut = (f, t) => D.xdust.filter(x => x.k === "spend" && x.at >= f && x.at < t);
-const xdProfit = (f, t) => wTot(xdIn(f, t)) - wSpend(xdOut(f, t));
+/* Workers keep a share of every car they wash (30% unless the owner sets another). The share of washes the owner adds is 0. */
+const xdPct = w => w.cut ?? (((D.users.find(u => u.id === w.by) || (ME && ME.id === w.by ? ME : {})).role === "washer") ? 30 : 0);
+const xdS = w => Math.round((+w.price || 0) * xdPct(w) / 100), wShare = a => a.reduce((s, w) => s + xdS(w), 0);
+const xdProfit = (f, t) => { const a = xdIn(f, t); return wTot(a) - wShare(a) - wSpend(xdOut(f, t)); };
+/* A worker's cash: they keep the car money until the month ends, then give Vertex the money minus their share and spends */
+function xdCash(u) {
+  const X = D.xdust.filter(x => x.by === u.id), W = X.filter(x => x.k === "wash"), h = u.xh || [];
+  const E = wTot(W), S = wShare(W), P = wSpend(X.filter(x => x.k === "spend")), G = h.reduce((s, x) => s + (+x.amount || 0), 0), K = h.reduce((s, x) => s + (+x.keep || 0), 0);
+  return {held:E - P - G - K, owe:E - S - P - G, share:S - K, last:h[h.length - 1]};
+}
 function washSum() {
   const now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), end = t0 + 864e5;
   const per = [[tr("Today"), t0], [tr("Last 7 days"), t0 - 6 * 864e5], [tr("This month"), new Date(now.getFullYear(), now.getMonth(), 1).getTime()]];
@@ -354,32 +363,40 @@ function vWash() {
     <form id="wsvcF" class="panel stack"><div class="lbl">${tr("New service")}</div><input type="text" name="name" placeholder="${tr("Service, e.g. Inside + outside")}" dir="auto"><input type="number" inputmode="numeric" name="price" placeholder="IQD" step="1000" min="0"><button class="btn pri" type="submit">${I.plus}${tr("Add")}</button></form>`;
 
   /* home */
-  const [f0, t0] = xdMonth(0), mA = xdIn(f0.getTime(), t0.getTime()), mB = xdOut(f0.getTime(), t0.getTime()), net = wTot(mA) - wSpend(mB);
+  const [f0, t0] = xdMonth(0), net = xdProfit(f0.getTime(), t0.getTime()), cash = boss ? null : xdCash(ME), myMo = X.filter(x => x.k === "wash" && x.by === ME.id && x.at >= f0.getTime());
   const myDay = X.filter(x => x.k === "wash" && dayK(x.at) === today && mine(x)).sort((a, b) => b.at - a.at);
   const door = (v, cls, t, sb, art, i) => `<button class="hx-door ${cls}" type="button" data-a="xwtab" data-v="${v}" style="animation-delay:${.14 + i * .07}s"><b>${t}</b><small>${sb}</small><span class="hx-demo">${art}</span><span class="hx-go">${I.back}</span></button>`;
   return `${head("🚗 " + tr("XDust Car Wash"))}<div id="washx">
   ${boss ? `<button class="ow-sum xw-sum" type="button" data-a="xwtab" data-v="money"><span class="hx-k">💰 ${tr("Money")} · ${fmtMonth(f0)}</span><i class="ow-pl">${tr("Net profit")}</i><b class="ow-big${net < 0 ? " neg" : ""}" dir="ltr">${num(net)} <small>IQD</small></b><span class="ow-more">${tr("See all details")} ${I.back}</span></button>`
-    : `<div class="ow-sum xw-sum"><span class="hx-k">🚗 ${tr("Today")}</span><b class="ow-big" dir="ltr">${myDay.length} <small>${tr("washes")}</small></b></div>`}
+    : `<div class="ow-sum xw-sum"><span class="hx-k">💵 ${tr("Money with you")}</span><b class="ow-big" dir="ltr">${num(cash.held)} <small>IQD</small></b>
+      <span class="xw-my"><span>🚗 ${tr("Today")}: <b>${myDay.length}</b> · ${tr("you earned")} <b dir="ltr">${num(wShare(myDay))}</b></span><span>📅 ${tr("This month")}: <b>${myMo.length}</b> · ${tr("you earned")} <b dir="ltr">${num(wShare(myMo))}</b></span></span>
+      <span class="xw-give"><span>${tr("Your share ({0}%)", ME.cut ?? 30)}<b dir="ltr">${num(cash.share)}</b></span><span>${tr("Give Vertex at month end")}<b dir="ltr">${num(cash.owe)}</b></span></span></div>`}
   <div class="ow-act"><button class="ow-btn go" type="button" data-a="xwnew">${I.plus}<span>${tr("Add earning")}</span></button><button class="ow-btn red" type="button" data-a="xwsp">−<span>${tr("Add spend")}</span></button></div>
   <div class="hx-doors">
     ${door("tasks", "wide d-course", tr("Tasks"), nT ? tr("{0} of {1} done today", nDone, nT) : tr("No tasks today"), "📋", 0)}
     ${door("guide", boss ? "d-comm" : "wide d-comm", tr("How to wash"), tr("{0} steps", steps.length), "🧽", 1)}
     ${boss ? door("svc", "d-ord", tr("Services"), tr("{0} services", svcs.length), "🚿", 2) : ""}
   </div>
-  ${!boss && myDay.length ? `<h2 class="h2" style="margin-top:18px">${tr("My washes today")}</h2><div class="list">${myDay.map(washRow).join("")}</div>` : ""}</div>`;
+  ${!boss && myDay.length ? `<h2 class="h2" style="margin-top:18px">${tr("My washes today")}</h2><div class="list">${myDay.map(w => washRow(w).replace('</div><b dir="ltr" class="up">', ` · 💵 ${tr("you")} +${num(xdS(w))}</span></div><b dir="ltr" class="up">`).replace('</span> · 💵', ' · 💵')).join("")}</div>` : ""}</div>`;
 }
 function vWashMoney(ro) {
   const del = id => ro ? "" : `<button class="x" type="button" data-a="xwdel" data-v="${id}" aria-label="${tr("Delete")}">×</button>`;
   const washRow = w => `<div class="li"><span class="tb">🚗</span><div class="tx"><b><bdi>${esc(w.svc || tr("Wash"))}</bdi>${w.car ? " · <bdi>" + esc(w.car) + "</bdi>" : ""}</b><span class="note">${fmtTime(w.at)} · ${esc(w.byName || "")}</span></div><b dir="ltr" class="up">+${num(w.price)}</b>${del(w.id)}</div>`;
   const spRow = w => `<div class="li"><span class="tb">💸</span><div class="tx"><b><bdi>${esc(w.note || "")}</bdi></b><span class="note">${fmtTime(w.at)} · ${esc(w.byName || "")}</span></div><b dir="ltr" class="dn">−${num(w.amount)}</b>${del(w.id)}</div>`;
-  const mi = +U.xm || 0, [f, t] = xdMonth(mi), F = f.getTime(), T = t.getTime(), a = xdIn(F, T).sort((x, y) => y.at - x.at), b = xdOut(F, T).sort((x, y) => y.at - x.at), net = wTot(a) - wSpend(b), ppl = {};
-  a.forEach(w => { const k = w.byName || "?"; ppl[k] = ppl[k] || [0, 0]; ppl[k][0]++; ppl[k][1] += +w.price || 0; });
+  const mi = +U.xm || 0, [f, t] = xdMonth(mi), F = f.getTime(), T = t.getTime(), a = xdIn(F, T).sort((x, y) => y.at - x.at), b = xdOut(F, T).sort((x, y) => y.at - x.at), sh = wShare(a), net = wTot(a) - sh - wSpend(b), ppl = {};
+  a.forEach(w => { const k = w.by || w.byName || "?"; ppl[k] = ppl[k] || [w.byName || "?", 0, 0, 0]; ppl[k][1]++; ppl[k][2] += +w.price || 0; ppl[k][3] += xdS(w); });
+  const wk = D.users.filter(u => u.role === "washer" && !u.demo), got = D.users.flatMap(u => (u.xh || []).filter(x => x.at >= F && x.at < T).map(x => ({...x, who:u.name})));
   const top = ro ? head("🚗 " + tr("Car wash money")) : `<div class="head"><button class="hx-back" type="button" data-a="xwtab" data-v="" aria-label="${tr("Back")}">${I.back}</button><h1>💰 ${tr("Car wash money")}</h1></div>`;
   return `${top}
     <div class="chips" data-keep="xm" style="margin:0 0 14px">${[0, 1, 2, 3, 4, 5].map(k => `<button class="chip" type="button" data-a="xwm" data-v="${k}" aria-pressed="${mi === k}">${fmtMonth(xdMonth(k)[0])}</button>`).join("")}</div>
-    <div class="big">${fig(tr("Net profit"), net, "hero" + (net < 0 ? " neg" : ""))}${fig(tr("Earned") + " · " + a.length + " 🚗", wTot(a))}${fig(tr("Spent"), wSpend(b), "red")}</div>
-    <p class="note" style="margin:6px 0 16px">${tr("Net profit = earned − spent")}</p>
-    ${Object.keys(ppl).length ? `<h2 class="h2">👷 ${tr("Workers")}</h2><div class="list" style="margin-bottom:16px">${Object.entries(ppl).sort((x, y) => y[1][1] - x[1][1]).map(([n, [c, m]]) => `<div class="li"><span class="tb user">${esc(initials(n))}</span><div class="tx"><b>${esc(n)}</b><span class="note">${c} 🚗</span></div><b dir="ltr">${num(m)}</b></div>`).join("")}</div>` : ""}
+    <div class="big">${fig(tr("Net profit"), net, "hero" + (net < 0 ? " neg" : ""))}${fig(tr("Earned") + " · " + a.length + " 🚗", wTot(a))}${fig(tr("Workers' share"), sh, "red")}${fig(tr("Spent"), wSpend(b), "red")}</div>
+    <p class="note" style="margin:6px 0 16px">${tr("Net profit = earned − workers' share − spent")}</p>
+    ${wk.length ? `<h2 class="h2">💵 ${tr("Money with the workers")}</h2><div class="xw-cash" style="margin-bottom:8px">${wk.map(u => { const c = xdCash(u);
+      return `<div class="xw-wk"><div class="xw-wh"><span class="tb user">${esc(initials(u.name))}</span><b>${esc(u.name)}</b>${c.last ? `<small>${tr("Last paid")} ${fmtDate(c.last.at)}</small>` : ""}</div>
+        <div class="xw-3"><span><small>${tr("With them")}</small><b dir="ltr">${num(c.held)}</b></span><span><small>${tr("Their share")}</small><b dir="ltr">${num(c.share)}</b></span><span class="g"><small>${tr("To give Vertex")}</small><b dir="ltr">${num(c.owe)}</b></span></div>
+        ${ro ? "" : `<button class="btn go xw-pay" type="button" data-a="xwpay" data-v="${u.id}">💵 ${tr("Take the money")}</button>`}</div>`; }).join("")}</div>
+    ${got.length ? `<p class="note" style="margin:0 0 16px">✅ ${tr("Received this month")}: <b dir="ltr">${num(got.reduce((s, x) => s + (+x.amount || 0), 0))} IQD</b> · ${got.map(x => esc(x.who) + " " + fmtDate(x.at)).join(", ")}</p>` : `<div style="height:8px"></div>`}` : ""}
+    ${Object.keys(ppl).length ? `<h2 class="h2">👷 ${tr("Workers")}</h2><div class="list" style="margin-bottom:16px">${Object.values(ppl).sort((x, y) => y[2] - x[2]).map(([n, c, m, k]) => `<div class="li"><span class="tb user">${esc(initials(n))}</span><div class="tx"><b>${esc(n)}</b><span class="note">${c} 🚗${k ? ` · ${tr("their share")} <span dir="ltr">${num(k)}</span>` : ""}</span></div><b dir="ltr">${num(m)}</b></div>`).join("")}</div>` : ""}
     <h2 class="h2">🚗 ${tr("Earned")}</h2>${a.length ? `<div class="list" style="margin-bottom:16px">${a.map(washRow).join("")}</div>` : `<p class="muted">${tr("Nothing yet")}</p>`}
     <h2 class="h2">💸 ${tr("Spent")}</h2>${b.length ? `<div class="list">${b.map(spRow).join("")}</div>` : `<p class="muted">${tr("Nothing yet")}</p>`}`;
 }
@@ -846,7 +863,7 @@ function userDlg(id) {
     ${me ? "" : `<div><div class="lbl">${tr("Type")}</div><div class="chips" role="group" style="flex-wrap:wrap">${types.map(([k, l]) => `<button class="chip" type="button" data-a="utype" data-v="${k}" aria-pressed="${u.role === k}">${l}</button>`).join("")}</div></div>`}
     ${u.role === "student" ? `<label class="f">${tr("Stage")}<select name="stage">${STAGES.map(x => `<option value="${x}" ${u.stage === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>` : ""}
     ${u.role === "admin" || u.role === "rep" ? `<div><div class="lbl">${tr("What can they do?")}</div>${PERMS.map(([k, l]) => `<label class="ck"><input type="checkbox" data-i="uperm" data-k="${k}" ${u.perms.includes(k) ? "checked" : ""}> ${tr(l)}</label>`).join("")}<label class="ck"><input type="checkbox" name="sell" ${u.seller ? "checked" : ""}> 🎟️ ${tr("Sell the Smart Start course (register people)")}</label><p class="note">${tr("Only what you tick. Their receipts always wait for your OK.")}</p></div>` : ""}
-    ${u.role === "washer" ? `<p class="note">${tr("Sees only the car wash: washes, tasks, spends and how to wash.")}</p>` : ""}
+    ${u.role === "washer" ? `<p class="note">${tr("Sees only the car wash: washes, tasks, spends and how to wash.")}</p><label class="f">💵 ${tr("Worker share (%)")}<input type="number" inputmode="numeric" name="cut" value="${u.cut ?? 30}" min="0" max="100" step="1" dir="ltr"></label>` : ""}
     ${u.role === "family" ? `<p class="note">${tr("Family sees only the money summary: sales, profit, spends and XDust.")}</p>` : ""}
     ${u.role === "doctor" ? `<label class="ck"><input type="checkbox" name="spk" ${u.speaker ? "checked" : ""}> 🎤 ${tr("Speaker: sees his Smart Start money (20%)")}</label>` : ""}
     ${me || u.role === "admin" || u.role === "rep" ? "" : `<div class="lbl">${tr("What can they do?")}</div><label class="ck"><input type="checkbox" name="sell" ${u.seller ? "checked" : ""}> 🎟️ ${tr("Sell the Smart Start course (register people)")}</label><p class="note">${tr("They see only the people they registered.")}</p>`}
@@ -1664,7 +1681,16 @@ const A = {
   xwup(v) { const st = D.xdust.filter(x => x.k === "step").sort((a, b) => (a.n || 0) - (b.n || 0) || (a.at || 0) - (b.at || 0)), i = st.findIndex(x => x.id === v); if (i < 1) return;
     [st[i - 1], st[i]] = [st[i], st[i - 1]]; st.forEach((x, j) => { x.n = j + 1; }); save(); render(); },
   xwsave() { const sv = D.xdust.find(x => x.id === WF.svc), n = D.xdust.filter(x => x.k === "step").length;
-    D.xdust.push({by:ME.id, byName:ME.name, at:Date.now(), id:uid("w"), k:"wash", svc:sv ? sv.name : "", car:WF.car, price:+WF.price, steps:n}); WF.svc = ""; WF.car = ""; WF.price = ""; WF.ok = {}; closeDlg(); save(); render(); toast("🚗 ✓"); },
+    const cut = ME.cut ?? 30, price = +WF.price; D.xdust.push({by:ME.id, byName:ME.name, at:Date.now(), id:uid("w"), k:"wash", svc:sv ? sv.name : "", car:WF.car, price, cut, steps:n}); WF.svc = ""; WF.car = ""; WF.price = ""; WF.ok = {}; closeDlg(); save(); render(); toast("🚗 ✓ · 💵 " + tr("+{0} IQD for you", num(Math.round(price * cut / 100)))); },
+  xwpay(v) { const u = user(v); if (!u) return; const c = xdCash(u);
+    openDlg(`<form class="dlg" id="xpayF" data-v="${u.id}">${dhead("💵 " + tr("Take the money"))}<div class="in stack">
+      <p><b>${esc(u.name)}</b></p>
+      <div class="list"><div class="li"><div class="tx"><b>${tr("With them")}</b></div><b dir="ltr">${num(c.held)}</b></div><div class="li"><div class="tx"><b>${tr("Their share")}</b><span class="note">${tr("They keep this")}</span></div><b dir="ltr" class="dn">−${num(c.share)}</b></div></div>
+      <label class="f">${tr("Money you take (IQD)")}<input type="number" inputmode="numeric" name="amount" value="${Math.max(0, c.owe)}" step="250" min="0" dir="ltr"></label>
+      <p class="note">${tr("After this, their cash goes back to 0 and the money is counted as received by Vertex.")}</p></div>
+      <footer><button class="btn" type="button" data-a="close">${tr("Cancel")}</button><button class="btn pri" type="button" data-a="xwpay2">✓ ${tr("Received")}</button></footer></form>`); },
+  xwpay2() { const f = $("#xpayF"); if (!f) return; const u = user(f.dataset.v); if (!u) return; const c = xdCash(u), amount = Math.round(+f.elements.amount.value || 0);
+    u.xh = [...(u.xh || []), {at:Date.now(), amount, keep:c.share, by:ME.name}]; save(); closeDlg(); render(); toast("💵 ✓ " + num(amount) + " IQD"); },
   async install() { if (!INSTALL) return; closeDlg(); INSTALL.prompt(); try { await INSTALL.userChoice; } catch {} INSTALL = null; },
   a2hs() { localStorage.setItem("vx-a2hs", "1"); render(); },
   again(v) {   // put the same items in the cart again (skips what is gone or sold out)
@@ -1905,6 +1931,7 @@ const A = {
       u.on = g("on").checked;
       if (u.role === "doctor" && g("spk")) u.speaker = g("spk").checked; else delete u.speaker;
       if (g("sell") && g("sell").checked) u.seller = true; else delete u.seller;
+      if (u.role === "washer" && g("cut")) u.cut = Math.max(0, Math.min(100, Math.round(+g("cut").value || 0)));
     }
     save(); closeDlg(); toast("✓"); render();
   },
@@ -2011,7 +2038,7 @@ document.addEventListener("submit", async e => {
     const boss = ME.role === "owner", inDlg = !!f.closest("dialog");
     if (f.id === "washF") { const price = Math.round(+g("price") || 0); if (!price) return toast(tr("Write the money.")); const sv = D.xdust.find(x => x.id === WF.svc);
       if (!boss && D.xdust.some(x => x.k === "step")) { WF.car = g("car"); WF.price = String(price); WF.ok = {}; return washStepsDlg(); }
-      D.xdust.push({...base, id:uid("w"), k:"wash", svc:sv ? sv.name : "", car:g("car"), price}); WF.svc = ""; WF.car = ""; WF.price = ""; toast("🚗 ✓"); if (inDlg) closeDlg(); }
+      const cut = boss ? 0 : ME.cut ?? 30; D.xdust.push({...base, id:uid("w"), k:"wash", svc:sv ? sv.name : "", car:g("car"), price, cut}); WF.svc = ""; WF.car = ""; WF.price = ""; toast(cut ? "🚗 ✓ · 💵 " + tr("+{0} IQD for you", num(Math.round(price * cut / 100))) : "🚗 ✓"); if (inDlg) closeDlg(); }
     else if (f.id === "wsvcF") { if (!g("name")) return; D.xdust.push({...base, id:uid("v"), k:"svc", name:g("name"), price:Math.round(+g("price") || 0)}); }
     else if (f.id === "wspF") { const amount = Math.round(+g("amount") || 0); if (!amount || !g("note")) return toast(tr("Write the money.")); D.xdust.push({...base, id:uid("e"), k:"spend", note:g("note"), amount}); toast("💸 ✓"); if (inDlg) closeDlg(); }
     else if (f.id === "wstepF") { if (!g("text")) return; const n = D.xdust.filter(x => x.k === "step").length + 1; D.xdust.push({...base, id:uid("p"), k:"step", text:g("text"), n}); }
